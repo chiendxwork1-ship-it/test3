@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>NTH In Tem</title>
   <style id="dynamicPrintPage">
-    @page { size: 95mm 45mm; margin: 0; }
+    @page { size: 70mm 50mm; margin: 0; }
   </style>
   <style>
     :root {
@@ -17,135 +17,90 @@
     html, body {
       margin:0; width:100%; min-height:100vh; background:var(--bg); color:var(--ink);
       font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif; font-size:13px; line-height:1.35;
-      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility;
+      -webkit-font-smoothing:antialiased;
     }
-
-    .app { width:100%; min-height:100vh; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .app { width:100%; min-height:100vh; padding:10px; display:flex; flex-direction:column; gap:8px; }
     .box { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
-
-    .bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .bar-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .title { font-size:15px; font-weight:700; letter-spacing:-0.015em; }
-    .meta { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+    .bar { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .group { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .meta { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
 
     button, a.btn {
       appearance:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--ink);
-      border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer;
-      text-decoration:none; display:inline-flex; align-items:center; gap:5px; user-select:none;
-      transition:background-color .12s ease, border-color .12s ease, transform .06s ease;
+      border-radius:6px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer;
+      text-decoration:none; display:inline-flex; align-items:center; gap:4px; user-select:none;
     }
     button:hover, a.btn:hover { background:#f8fafc; border-color:#94a3b8; }
-    button:active, a.btn:active { transform:translateY(1px); background:#f1f5f9; }
+    button:active, a.btn:active { transform:translateY(1px); }
     button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-    button.primary:hover { background:#1e293b; }
     button.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
-    button.ok:hover { background:#14532d; }
     button.danger { background:#fff; border-color:#fecaca; color:var(--err); }
-    button.danger:hover { background:#fef2f2; border-color:#fca5a5; }
 
-    input, select {
-      border:1px solid var(--border-strong); border-radius:6px; padding:6px 8px;
-      font-size:12.5px; color:var(--ink); background:var(--surface); outline:none;
-    }
+    input, select { border:1px solid var(--border-strong); border-radius:6px; padding:5px 8px; font-size:12.5px; color:var(--ink); background:#fff; outline:none; }
     input:focus, select:focus { border-color:var(--accent-2); }
-
     .tag { font-size:11px; font-weight:600; padding:2px 7px; border-radius:4px; background:#f1f5f9; color:var(--muted); font-variant-numeric:tabular-nums; }
     .tag.ok { background:var(--ok-bg); color:var(--ok); }
     .tag.warn { background:var(--warn-bg); color:var(--warn); }
     .tag.err { background:#fef2f2; color:var(--err); }
 
-    .strip { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .workspace { display:grid; grid-template-columns:310px minmax(0,1fr); gap:10px; align-items:start; }
+    @media (max-width:1040px) { .workspace { grid-template-columns:1fr; } }
 
-    .main { width:100%; display:grid; grid-template-columns:320px minmax(0,1fr); gap:10px; align-items:start; }
-    @media (max-width:1040px) { .main { grid-template-columns:1fr; } }
-
-    .label-row { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); margin:10px 0 5px; display:flex; justify-content:space-between; align-items:center; }
-    .label-row:first-child { margin-top:0; }
-
+    .sec { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:10px 0 4px; display:flex; justify-content:space-between; align-items:center; }
+    .sec:first-child { margin-top:0; }
     .seg { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
-    .seg button { padding:4px 8px; font-size:11.5px; font-weight:600; }
+    .seg button { padding:3px 8px; font-size:11.5px; }
     .seg button.active { background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
 
-    .list { display:flex; flex-direction:column; gap:4px; max-height:calc(100vh - 390px); min-height:220px; overflow:auto; }
-    .row-item {
-      border:1px solid var(--border); border-radius:6px; padding:7px 9px; background:var(--surface);
-      display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer;
-    }
-    .row-item:hover { border-color:#94a3b8; }
+    .list { display:flex; flex-direction:column; gap:4px; max-height:calc(100vh - 360px); min-height:220px; overflow:auto; }
+    .row-item { border:1px solid var(--border); border-radius:6px; padding:6px 8px; display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer; }
     .row-item.selected { border-color:var(--accent-2); background:#f0f9ff; }
-    .row-code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .row-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
-    .row-right { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+    .row-code { font-family:ui-monospace,Consolas,monospace; font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .row-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-    .studio { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
-    .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .dim { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:var(--surface); }
-    .dim input { width:48px; border:0; padding:2px; text-align:center; font-weight:700; }
+    .stack { display:flex; flex-direction:column; gap:10px; }
+    .tpl-strip { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:7px; }
+    .dim { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:#fff; }
+    .dim input { width:46px; border:0; padding:1px; text-align:center; font-weight:700; }
 
-    .chips { display:flex; gap:5px; flex-wrap:wrap; align-items:center; padding:6px 8px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; }
-    .field-chip {
-      border:1px solid var(--border-strong); background:var(--surface); color:var(--ink);
-      border-radius:4px; padding:3px 8px; font-size:11.5px; font-weight:600; cursor:grab; user-select:none;
-    }
+    .chips { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+    .field-chip { border:1px solid var(--border-strong); background:#fff; border-radius:4px; padding:3px 8px; font-size:11.5px; font-weight:600; cursor:grab; }
     .field-chip:hover { border-color:var(--accent-2); color:var(--accent-2); }
 
-    .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) 296px; gap:10px; align-items:start; }
+    .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:10px; align-items:start; }
     @media (max-width:980px) { .studio-grid { grid-template-columns:1fr; } }
 
-    .stage {
-      background:#e5e7eb; border:1px solid var(--border-strong); border-radius:8px;
-      padding:16px; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto;
-    }
+    .stage { background:#e5e7eb; border:1px solid var(--border-strong); border-radius:8px; padding:18px; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
     .canvas { position:relative; background:#fff; border:1.5px solid var(--ink); user-select:none; touch-action:none; overflow:visible; }
     .canvas.drop-over { outline:2px solid var(--accent-2); }
-    .zone {
-      position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px;
-      overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab;
-    }
+    .zone { position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px; overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
     .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
     .zone.dragging { cursor:grabbing; z-index:20; border-color:var(--accent-2); }
     .zone.locked { cursor:default; border-style:dotted; }
     .zone.sel { border:1.5px solid var(--accent-2); z-index:10; }
-    .zone.drop-over { border:2px solid var(--ok); background:#f0fdf4; }
     .zone-tag { position:absolute; top:0; left:0; background:var(--ink); color:#fff; font-size:9px; font-weight:700; padding:1px 4px; pointer-events:none; }
     .zone.sel .zone-tag { background:var(--accent-2); }
     .rz { position:absolute; right:0; bottom:0; width:10px; height:10px; background:var(--ink); cursor:nwse-resize; }
     .zone.sel .rz { background:var(--accent-2); }
     .zone.locked .rz { display:none; }
-
-    .zone-toolbar {
-      position:absolute; top:-28px; left:0; z-index:30;
-      display:none; align-items:center; gap:2px;
-      background:var(--ink); color:#fff; border-radius:6px; padding:2px 4px;
-      box-shadow:0 4px 12px rgba(15,23,42,.18); white-space:nowrap;
-    }
+    .zone-toolbar { position:absolute; top:-26px; left:0; z-index:30; display:none; gap:2px; background:var(--ink); border-radius:5px; padding:2px 4px; white-space:nowrap; }
     .zone.sel .zone-toolbar { display:inline-flex; }
-    .zone-toolbar button {
-      border:0; background:transparent; color:#fff; padding:2px 6px;
-      font-size:10.5px; font-weight:600; border-radius:4px; cursor:pointer;
-    }
-    .zone-toolbar button:hover { background:rgba(255,255,255,.16); }
+    .zone-toolbar button { border:0; background:transparent; color:#fff; padding:1px 6px; font-size:10.5px; }
     .zone-toolbar button.danger { color:#fca5a5; }
 
     .insp { border:1px solid var(--border); border-radius:8px; padding:9px 10px; background:#fafafa; display:flex; flex-direction:column; gap:7px; }
-    .insp-section { border-top:1px solid var(--border); padding-top:7px; display:flex; flex-direction:column; gap:5px; }
-    .insp-title { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+    .insp-sec { border-top:1px solid var(--border); padding-top:6px; display:flex; flex-direction:column; gap:5px; }
     .insp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
     .insp-grid label { font-size:11px; font-weight:600; color:var(--muted); display:flex; flex-direction:column; gap:2px; }
     .token-list { display:flex; flex-wrap:wrap; gap:4px; }
-    .token-chip {
-      display:inline-flex; align-items:center; gap:4px;
-      background:#fff; border:1px solid var(--border-strong); color:var(--ink);
-      border-radius:4px; padding:2px 6px; font-size:11px; font-weight:600;
-    }
-    .token-chip button { border:0; background:transparent; color:var(--err); padding:0 2px; font-weight:700; cursor:pointer; line-height:1; }
-    .field-toggle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
-    .field-toggle-btn { padding:4px 5px; font-size:11px; justify-content:center; }
-    .field-toggle-btn.on { background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
+    .token-chip { display:inline-flex; align-items:center; gap:4px; background:#fff; border:1px solid var(--border-strong); border-radius:4px; padding:2px 6px; font-size:11px; font-weight:600; }
+    .token-chip button { border:0; background:transparent; color:var(--err); padding:0 2px; }
+    .field-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+    .field-btn { padding:3px 5px; font-size:11px; justify-content:center; }
+    .field-btn.on { background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
     .align-btn.on { background:var(--ink); border-color:var(--ink); color:#fff; }
 
-    .preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:10px; }
+    .preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px; }
     .tem { border:1px solid var(--border); border-radius:8px; padding:8px; background:#fff; display:flex; flex-direction:column; gap:6px; }
     .tem.done { border-color:#86efac; background:#f0fdf4; }
     .tem-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; max-width:100%; }
@@ -153,18 +108,17 @@
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
     .hide { display:none !important; }
 
-    /* In nhiệt chuẩn: không cần cài/chỉnh thêm trên Chrome/Windows */
     @media print {
       html, body { background:#fff !important; margin:0 !important; padding:0 !important; width:auto !important; min-height:0 !important; }
       .no-print, .tem-foot { display:none !important; }
-      .app, .main, .box { display:block !important; width:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:#fff !important; }
-      .preview { display:block !important; margin:0 !important; padding:0 !important; }
-      .tem { display:block !important; margin:0 !important; padding:0 !important; border:0 !important; background:#fff !important; break-inside:avoid; page-break-inside:avoid; }
+      .app, .workspace, .stack, .box { display:block !important; width:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:#fff !important; }
+      .preview { display:block !important; }
+      .tem { display:block !important; border:0 !important; padding:0 !important; break-inside:avoid; page-break-inside:avoid; }
       .tem.print-roll { page-break-after:always; break-after:page; }
       .tem.print-roll:last-child { page-break-after:auto; break-after:auto; }
-      .tem-sheet { border:0 !important; box-sizing:border-box; }
+      .tem-sheet { border:0 !important; }
       body.print-grid-mode .preview { display:flex !important; flex-wrap:wrap !important; gap:2mm !important; }
-      body.print-grid-mode .tem { display:inline-block !important; page-break-after:auto !important; break-after:auto !important; }
+      body.print-grid-mode .tem { display:inline-block !important; page-break-after:auto !important; }
       body.print-no-border .r-zone { border:0 !important; }
     }
   </style>
@@ -174,8 +128,8 @@
 <body>
 <div class="app">
   <div class="box bar no-print">
-    <div class="bar-left">
-      <span class="title">NTH In Tem</span>
+    <div class="group">
+      <b style="font-size:15px">NTH In Tem</b>
       <span class="meta" id="syncStatus">Đang tải...</span>
     </div>
     <div class="group">
@@ -186,43 +140,26 @@
         <option value="180">3 phút</option>
       </select>
       <button type="button" id="btnToggleStudio">Thu/Mở sửa</button>
-      <button type="button" id="btnSync">Lấy lại</button>
+      <button type="button" id="btnSync">Lấy BE</button>
+      <a class="btn" id="btnOpenSheetTam" href="https://docs.google.com/spreadsheets/d/1SeMsm1PAj4U-b7AZnXGezGZ52XQjlbqC2fgeSpFaHYQ/edit" target="_blank" rel="noopener">Sheet tạm</a>
+      <button type="button" id="btnLoadSheetTam">Nạp Sheet tạm</button>
+      <button type="button" class="danger" id="btnClearSheetTam">Xóa tạm</button>
+      <label class="meta"><input type="checkbox" id="chkAutoClearTam" /> Tự xóa sau in</label>
       <label class="btn" style="cursor:pointer">CSV/JSON<input type="file" id="filePick" accept=".csv,.json" style="display:none" /></label>
-      <select id="printMode" title="Kiểu in">
-        <option value="roll" selected>Cuộn nhiệt (1 tem/trang)</option>
-        <option value="grid">Gộp lưới (nhiều tem/trang)</option>
-      </select>
-      <label class="meta" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
-        <input type="checkbox" id="chkPrintNoBorder" checked /> Bỏ viền khi in
-      </label>
-      <button type="button" class="ok" id="btnPrintSelected">In hàng loạt (<span id="selCnt">0</span>)</button>
     </div>
   </div>
 
-  <div class="strip no-print">
-    <div class="group">
-      <span class="meta" style="font-weight:700;color:var(--ink)">Sheet tạm:</span>
-      <a class="btn" id="btnOpenSheetTam" href="https://docs.google.com/spreadsheets/d/1SeMsm1PAj4U-b7AZnXGezGZ52XQjlbqC2fgeSpFaHYQ/edit" target="_blank" rel="noopener">Mở Sheet</a>
-      <button type="button" id="btnLoadSheetTam">Lấy từ Sheet tạm</button>
-      <button type="button" class="danger" id="btnClearSheetTam">Xóa Sheet tạm</button>
-      <label class="meta" style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
-        <input type="checkbox" id="chkAutoClearTam" /> Tự xóa sau khi in
-      </label>
-    </div>
-    <span class="meta" id="tamStatus">Dán từ dòng 2 rồi bấm "Lấy từ Sheet tạm"</span>
-  </div>
-
-  <div class="main">
+  <div class="workspace">
     <div class="box no-print">
-      <div class="label-row"><span>Khách hàng</span><span class="tag" id="custCount">0</span></div>
+      <div class="sec"><span>1. Khách hàng</span><span class="tag" id="custCount">0</span></div>
       <select id="custSelect" style="width:100%;font-weight:600"></select>
       <div class="seg" id="custChips"></div>
 
-      <div class="label-row"><span>Sheet nguồn</span><span class="tag" id="sheetCount">0</span></div>
+      <div class="sec"><span>2. Sheet nguồn</span><span class="tag" id="sheetCount">0</span></div>
       <select id="sheetSelect" style="width:100%"></select>
       <div class="seg" id="sheetChips"></div>
 
-      <div class="label-row"><span>Ngày</span><input type="date" id="datePicker" style="padding:2px 6px;font-size:11px" /></div>
+      <div class="sec"><span>3. Ngày</span><input type="date" id="datePicker" style="padding:2px 6px;font-size:11px" /></div>
       <div class="seg" id="dateChips">
         <button type="button" class="active" data-dr="ALL">Tất cả</button>
         <button type="button" data-dr="TODAY">Hôm nay</button>
@@ -230,7 +167,7 @@
         <button type="button" data-dr="7D">7 ngày</button>
       </div>
 
-      <div class="label-row">
+      <div class="sec">
         <span>Trường tự động</span>
         <div class="group">
           <button type="button" style="padding:2px 6px;font-size:11px" id="btnClearFields">Bỏ hết</button>
@@ -239,8 +176,8 @@
       </div>
       <div class="seg" id="fieldChips"></div>
 
-      <div class="label-row">
-        <span>Đơn (<span id="rowCount">0</span>)</span>
+      <div class="sec">
+        <span>4. Đơn (<span id="rowCount">0</span>)</span>
         <div class="group">
           <button type="button" style="padding:2px 6px;font-size:11px" id="btnSelAll">Chọn hết</button>
           <button type="button" style="padding:2px 6px;font-size:11px" id="btnClrAll">Bỏ chọn</button>
@@ -250,88 +187,79 @@
       <div class="list" id="queueList"></div>
     </div>
 
-    <div class="box">
-      <div class="studio no-print" id="studioBox">
-        <div class="toolbar">
-          <span class="dim">Rộng <input id="lblW" type="number" value="95" />mm</span>
-          <span class="dim">Cao <input id="lblH" type="number" value="45" />mm</span>
-          <button type="button" id="btnAddText">+ Chữ</button>
-          <button type="button" id="btnAddQr">+ QR</button>
-          <button type="button" id="btnAddBar">+ Barcode</button>
-          <button type="button" id="btnAddZone">+ Tự động</button>
-          <label class="meta" style="display:inline-flex;align-items:center;gap:4px">
-            <input type="checkbox" id="chkSnap" checked /> Lưới 5%
-          </label>
-          <select id="presetSelect">
-            <option value="ORDER_95x45">95×45</option>
-            <option value="NTH_100x24">100×24</option>
-            <option value="QR_80x50">80×50</option>
-          </select>
-          <button type="button" id="btnResetLayout">Đặt lại</button>
+    <div class="stack">
+      <div class="box no-print" id="studioBox">
+        <div class="tpl-strip">
+          <div class="bar">
+            <div class="group">
+              <b style="font-size:12px">Mẫu:</b>
+              <select id="savedTplSelect" style="min-width:165px;font-weight:600"></select>
+              <input id="newTplName" placeholder="Tên mẫu mới (vd: 70x50 tda)..." style="width:180px" />
+              <button type="button" class="primary" id="btnSaveNewTpl">Lưu mới</button>
+              <button type="button" id="btnOverwriteTpl">Ghi đè</button>
+              <button type="button" class="danger" id="btnDeleteTpl">Xóa mẫu</button>
+            </div>
+            <div class="group">
+              <span class="dim">Rộng <input id="lblW" type="number" value="70" />mm</span>
+              <span class="dim">Cao <input id="lblH" type="number" value="50" />mm</span>
+              <select id="presetSelect">
+                <option value="ORDER_95x45">95×45</option>
+                <option value="NTH_100x24">100×24</option>
+                <option value="QR_80x50">80×50</option>
+              </select>
+              <button type="button" id="btnResetLayout">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="bar">
+            <div class="chips" id="dragPalette"></div>
+            <div class="group">
+              <button type="button" id="btnAddText">+ Chữ</button>
+              <button type="button" id="btnAddQr">+ QR</button>
+              <button type="button" id="btnAddBar">+ Barcode</button>
+              <button type="button" id="btnAddZone">+ Tự động</button>
+              <label class="meta"><input type="checkbox" id="chkSnap" checked /> Lưới 5%</label>
+            </div>
+          </div>
         </div>
 
-        <div class="toolbar">
-          <select id="savedTplSelect" style="min-width:165px;font-weight:600"></select>
-          <input id="newTplName" placeholder="Tên mẫu mới..." style="min-width:150px;flex:1" />
-          <button type="button" class="primary" id="btnSaveNewTpl">Lưu mẫu mới</button>
-          <button type="button" id="btnOverwriteTpl">Ghi đè</button>
-          <button type="button" class="danger" id="btnDeleteTpl">Xóa mẫu</button>
-        </div>
-
-        <div class="chips" id="dragPalette"></div>
-
-        <div class="studio-grid">
+        <div class="studio-grid" style="margin-top:8px">
           <div class="stage">
             <div class="bar" style="width:100%">
-              <span class="meta">Kéo ô để dời · Kéo góc để đổi cỡ · Thả thẻ vào ô để chèn</span>
-              <span class="meta" id="stageDims">95 × 45 mm</span>
+              <span class="meta">Kéo ô để dời · Thả thẻ vào ô để chèn</span>
+              <span class="meta" id="stageDims">70 × 50 mm</span>
             </div>
             <div id="canvas" class="canvas"></div>
           </div>
 
-          <div class="insp" id="inspector">
+          <div class="insp">
             <div class="bar">
-              <span style="font-weight:700;font-size:12px" id="inspHeading">Ô đang chọn</span>
+              <b style="font-size:12px" id="inspHeading">Ô đang chọn</b>
               <div class="group">
                 <button type="button" style="padding:2px 7px;font-size:11px" id="btnLockZone">Khóa</button>
                 <button type="button" class="danger" style="padding:2px 7px;font-size:11px" id="btnDelZone">Xóa</button>
               </div>
             </div>
             <select id="zoneSel"></select>
-
-            <div class="insp-section" id="inspFieldsBlock">
-              <div class="insp-title">
-                <span>Trường trong ô này</span>
-                <button type="button" style="padding:1px 5px;font-size:10px" id="btnClearZoneFields">Xóa hết</button>
-              </div>
+            <div class="insp-sec" id="inspFieldsBlock">
+              <div class="bar"><span class="meta" style="font-weight:700">Trường trong ô</span><button type="button" style="padding:1px 5px;font-size:10px" id="btnClearZoneFields">Xóa hết</button></div>
               <div class="token-list" id="zoneTokenList"></div>
-              <div class="field-toggle-grid" id="zoneFieldGrid"></div>
+              <div class="field-grid" id="zoneFieldGrid"></div>
             </div>
-
-            <div class="insp-section">
-              <div class="insp-title"><span>Kiểu & hiển thị</span></div>
+            <div class="insp-sec">
               <div class="insp-grid">
-                <label>Kiểu
-                  <select id="zType">
-                    <option value="TEXT">Chữ</option>
-                    <option value="AUTO_INFO">Theo tích</option>
-                    <option value="BARCODE">Barcode</option>
-                    <option value="QR">QR</option>
-                  </select>
-                </label>
+                <label>Kiểu<select id="zType"><option value="TEXT">Chữ</option><option value="AUTO_INFO">Theo tích</option><option value="BARCODE">Barcode</option><option value="QR">QR</option></select></label>
                 <label id="zFontWrap">Cỡ chữ<input id="zFont" type="number" step="0.5" min="4" max="24" /></label>
               </div>
-              <div class="group" id="zAlignGroup">
+              <div class="group">
                 <button type="button" class="align-btn" data-align="left">Trái</button>
                 <button type="button" class="align-btn" data-align="center">Giữa</button>
                 <button type="button" class="align-btn" data-align="right">Phải</button>
-                <label class="meta" style="display:inline-flex;align-items:center;gap:4px;margin-left:auto"><input type="checkbox" id="zBorder" /> Viền</label>
+                <label class="meta" style="margin-left:auto"><input type="checkbox" id="zBorder" /> Viền</label>
               </div>
               <label class="meta" id="zTextWrap" style="font-weight:600">Nội dung <input id="zText" /></label>
             </div>
-
-            <div class="insp-section">
-              <div class="insp-title"><span>Vị trí & kích thước</span></div>
+            <div class="insp-sec">
               <div class="insp-grid">
                 <label>X (%)<input id="zX" type="number" step="1" /></label>
                 <label>Y (%)<input id="zY" type="number" step="1" /></label>
@@ -343,33 +271,42 @@
         </div>
       </div>
 
-      <div class="bar no-print" style="margin-bottom:8px">
-        <span style="font-weight:700">Xem trước (<span id="prevCnt">0</span>)</span>
-        <div class="group">
-          <span class="tag" id="diagPill">Đang tải...</span>
-          <span class="tag" id="donePill">0 đã in</span>
-          <button type="button" id="btnMarkPrinted">Đánh dấu đã in</button>
+      <div class="box">
+        <div class="bar no-print" style="margin-bottom:8px">
+          <div class="group">
+            <b>Xem trước (<span id="prevCnt">0</span>)</b>
+            <span class="tag" id="diagPill">Đang tải...</span>
+            <span class="tag" id="donePill">0 đã in</span>
+          </div>
+          <div class="group">
+            <select id="printMode">
+              <option value="roll" selected>Cuộn nhiệt (1 tem/trang)</option>
+              <option value="grid">Gộp lưới</option>
+            </select>
+            <label class="meta"><input type="checkbox" id="chkPrintNoBorder" checked /> Bỏ viền khi in</label>
+            <button type="button" id="btnMarkPrinted">Đánh dấu đã in</button>
+            <button type="button" class="ok" id="btnPrintSelected">In hàng loạt (<span id="selCnt">0</span>)</button>
+          </div>
         </div>
+        <div class="preview" id="labelGrid"></div>
       </div>
-      <div class="preview" id="labelGrid"></div>
     </div>
   </div>
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_thermal_v16';
+const LS_KEY = 'nth_qr_unified_v17';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
-
 const FIELD_META = [
-  { key:'order_number', label:'Mã đơn',   token:'{ORDER}' },
-  { key:'customer',     label:'Khách',    token:'{CUST}'  },
-  { key:'source_tab',   label:'Sheet',    token:'{SHEET}' },
-  { key:'date',         label:'Ngày',     token:'{DATE}'  },
-  { key:'batch_id',     label:'Mã lô',    token:'{BATCH}' },
-  { key:'material',     label:'Vật liệu', token:'{MAT}'   },
-  { key:'qty',          label:'SL',       token:'{QTY}'   },
-  { key:'sku',          label:'SKU',      token:'{SKU}'   },
-  { key:'note',         label:'Ghi chú',  token:'{NOTE}'  }
+  { key:'order_number', label:'Mã đơn', token:'{ORDER}' },
+  { key:'customer', label:'Khách', token:'{CUST}' },
+  { key:'source_tab', label:'Sheet', token:'{SHEET}' },
+  { key:'date', label:'Ngày', token:'{DATE}' },
+  { key:'batch_id', label:'Mã lô', token:'{BATCH}' },
+  { key:'material', label:'Vật liệu', token:'{MAT}' },
+  { key:'qty', label:'SL', token:'{QTY}' },
+  { key:'sku', label:'SKU', token:'{SKU}' },
+  { key:'note', label:'Ghi chú', token:'{NOTE}' }
 ];
 const TOGGLE_FIELDS = FIELD_META.filter(f => f.key !== 'order_number');
 const $ = id => document.getElementById(id);
@@ -408,13 +345,61 @@ const normOrd = v => { const s = String(v || '').trim(); return (!s || isUrlLike
 const getSelectedZone = () => TPL.zones.find(x => x.id === SEL_ZONE_ID) || null;
 const parseZoneTokens = text => FIELD_META.filter(f => String(text || '').includes(f.token));
 
+function migrateOldTemplates() {
+  const merged = {};
+  Object.keys(localStorage).filter(k => k.startsWith('nth_qr_')).forEach(k => {
+    try {
+      const p = JSON.parse(localStorage.getItem(k) || 'null');
+      if (p?.savedTemplates && typeof p.savedTemplates === 'object') {
+        Object.assign(merged, p.savedTemplates);
+      }
+    } catch (_) {}
+  });
+  return merged;
+}
+
+function loadState() {
+  const recovered = migrateOldTemplates();
+  SAVED_TEMPLATES = recovered;
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
+    BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
+    SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
+    if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
+    if (s?.savedTemplates) SAVED_TEMPLATES = Object.assign(recovered, s.savedTemplates);
+    ACTIVE_SAVED_TPL = String(s?.activeSavedTpl || '');
+    if (ACTIVE_SAVED_TPL && SAVED_TEMPLATES[ACTIVE_SAVED_TPL]) {
+      TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[ACTIVE_SAVED_TPL]));
+    } else if (s?.tpl?.zones?.length) {
+      TPL = s.tpl;
+    }
+    TPL.zones = (TPL.zones || []).map(z => Object.assign({ locked:false, align:'left' }, z));
+    SEL_ZONE_ID = TPL.zones[0]?.id || '';
+    $('lblW').value = TPL.wMm || 70; $('lblH').value = TPL.hMm || 50;
+    if ($('chkAutoClearTam')) $('chkAutoClearTam').checked = Boolean(s?.autoClearTam);
+    if ($('printMode') && s?.printMode) $('printMode').value = s.printMode;
+    if ($('chkPrintNoBorder') && typeof s?.printNoBorder === 'boolean') $('chkPrintNoBorder').checked = s.printNoBorder;
+  } catch (_) {}
+  if (Object.keys(recovered).length) saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
+      custProfiles:CUST_PROFILES, tpl:TPL, savedTemplates:SAVED_TEMPLATES,
+      activeSavedTpl:ACTIVE_SAVED_TPL, autoClearTam:Boolean($('chkAutoClearTam')?.checked),
+      printMode:$('printMode')?.value || 'roll', printNoBorder:Boolean($('chkPrintNoBorder')?.checked)
+    }));
+  } catch (_) {}
+}
+
 function applyPrintPageSize() {
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
-  const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70));
+  const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
   const mode = $('printMode')?.value || 'roll';
-  $('dynamicPrintPage').textContent = mode === 'grid'
-    ? '@page { size: auto; margin: 4mm; }'
-    : `@page { size: ${wMm}mm ${hMm}mm; margin: 0; }`;
+  $('dynamicPrintPage').textContent = mode === 'grid' ? '@page { size: auto; margin: 4mm; }' : `@page { size: ${wMm}mm ${hMm}mm; margin: 0; }`;
   document.body.classList.toggle('print-grid-mode', mode === 'grid');
   document.body.classList.toggle('print-no-border', Boolean($('chkPrintNoBorder')?.checked));
 }
@@ -438,34 +423,6 @@ function matchDateFilter(r) {
   if (ACTIVE_DATE_RANGE === 'YESTERDAY') return rk === t0 - 864e5;
   if (ACTIVE_DATE_RANGE === '7D') return rk >= t0 - 6 * 864e5;
   return true;
-}
-
-function loadState() {
-  try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-    if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
-    BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
-    SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
-    if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
-    if (s?.savedTemplates && typeof s.savedTemplates === 'object') SAVED_TEMPLATES = s.savedTemplates;
-    ACTIVE_SAVED_TPL = String(s?.activeSavedTpl || '');
-    if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false, align:'left' }, z)); SEL_ZONE_ID = TPL.zones[0].id; }
-    $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
-    if ($('chkAutoClearTam')) $('chkAutoClearTam').checked = Boolean(s?.autoClearTam);
-    if ($('printMode') && s?.printMode) $('printMode').value = s.printMode;
-    if ($('chkPrintNoBorder') && typeof s?.printNoBorder === 'boolean') $('chkPrintNoBorder').checked = s.printNoBorder;
-  } catch (_) {}
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify({
-      rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
-      custProfiles:CUST_PROFILES, tpl:TPL, savedTemplates:SAVED_TEMPLATES,
-      activeSavedTpl:ACTIVE_SAVED_TPL, autoClearTam:Boolean($('chkAutoClearTam')?.checked),
-      printMode:$('printMode')?.value || 'roll', printNoBorder:Boolean($('chkPrintNoBorder')?.checked)
-    }));
-  } catch (_) {}
 }
 
 function fetchJsonp(params, timeoutMs = 12000) {
@@ -524,20 +481,19 @@ async function syncNow(force = true) {
 }
 
 async function loadSheetTam() {
-  $('tamStatus').textContent = 'Đang đọc...';
   try {
     const { data } = await callBackendOp('doc_nhap_tam');
     if (data?.sheet_url) $('btnOpenSheetTam').href = data.sheet_url;
     const n = ingestRows(Array.isArray(data?.items) ? data.items : [], true);
     loadedFromTam = true; ACTIVE_CUST = 'ALL'; ACTIVE_SHEET = 'ALL'; saveState(); render();
-    $('tamStatus').textContent = `Đã nạp ${n} dòng`;
-  } catch (err) { $('tamStatus').textContent = `Lỗi: ${err.message}`; }
+    $('syncStatus').textContent = `Đã nạp ${n} dòng tạm`;
+  } catch (err) { $('syncStatus').textContent = `Lỗi Sheet tạm: ${err.message}`; }
 }
 
 async function clearSheetTam(silent = false) {
   if (!silent && !confirm('Xóa sạch dữ liệu từ dòng 2 trong Sheet tạm?')) return;
-  try { const { data } = await callBackendOp('xoa_nhap_tam'); loadedFromTam = false; $('tamStatus').textContent = `Đã xóa ${data?.cleared ?? 0} dòng`; }
-  catch (err) { $('tamStatus').textContent = `Lỗi: ${err.message}`; }
+  try { const { data } = await callBackendOp('xoa_nhap_tam'); loadedFromTam = false; $('syncStatus').textContent = `Đã xóa ${data?.cleared ?? 0} dòng tạm`; }
+  catch (err) { $('syncStatus').textContent = `Lỗi: ${err.message}`; }
 }
 
 function makeRealQrHtml(text) {
@@ -583,36 +539,9 @@ function toggleFieldOnZone(z, fieldMeta) {
   z.text = lines.join('\n');
 }
 
-function renderZoneInspectorContext(z) {
-  const isCode = z.type === 'QR' || z.type === 'BARCODE';
-  const isAuto = z.type === 'AUTO_INFO';
-  $('zFontWrap').classList.toggle('hide', isCode);
-  $('zTextWrap').classList.toggle('hide', isAuto);
-  $('inspFieldsBlock').classList.toggle('hide', isCode);
-  $('inspHeading').textContent = `Ô: ${z.name}`;
-
-  document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('on', b.dataset.align === (z.align || 'left')));
-
-  const activeSet = isAuto ? new Set(getActiveFieldKeys()) : new Set(parseZoneTokens(z.text).map(f => f.key));
-  $('zoneTokenList').innerHTML = Array.from(activeSet).map(k => {
-    const m = FIELD_META.find(x => x.key === k);
-    return m ? `<span class="token-chip">${m.label}<button type="button" data-rm-field="${k}">×</button></span>` : '';
-  }).join('') || '<span class="meta">Chưa có trường</span>';
-
-  $('zoneFieldGrid').innerHTML = FIELD_META.map(f =>
-    `<button type="button" class="field-toggle-btn ${activeSet.has(f.key)?'on':''}" data-tgl-field="${f.key}">${f.label}</button>`
-  ).join('');
-
-  $('zoneTokenList').querySelectorAll('[data-rm-field]').forEach(btn => {
-    btn.onclick = () => { const m = FIELD_META.find(x => x.key === btn.dataset.rmField); if (!m) return; toggleFieldOnZone(z, m); saveState(); renderEditor(); renderLabels(); };
-  });
-  $('zoneFieldGrid').querySelectorAll('[data-tgl-field]').forEach(btn => {
-    btn.onclick = () => { const m = FIELD_META.find(x => x.key === btn.dataset.tglField); if (!m) return; toggleFieldOnZone(z, m); saveState(); renderEditor(); renderLabels(); };
-  });
-  $('btnClearZoneFields').onclick = () => {
-    if (isAuto) { CUST_PROFILES[getProfileKey()] = []; renderFilters(); } else z.text = '';
-    saveState(); renderEditor(); renderLabels();
-  };
+function renderSavedTemplatesDropdown() {
+  const names = Object.keys(SAVED_TEMPLATES);
+  $('savedTplSelect').innerHTML = `<option value="">Mẫu đã lưu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
 }
 
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true } = {}) {
@@ -626,24 +555,14 @@ function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = tr
   if (rebuildLabels) renderLabels();
 }
 
-function renderSavedTemplatesDropdown() {
-  const sel = $('savedTplSelect'); if (!sel) return;
-  const names = Object.keys(SAVED_TEMPLATES);
-  sel.innerHTML = `<option value="">Mẫu đã lưu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
-}
-
-function syncZoneSelectOptions() {
-  const sel = $('zoneSel'); if (!sel) return;
+function renderPropsOnly() {
+  const sel = $('zoneSel');
   const sig = TPL.zones.map(x => `${x.id}:${x.name}:${x.type}:${x.locked?1:0}`).join('|');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = TPL.zones.map(x => `<option value="${x.id}">${x.locked?'[Khóa] ':''}${x.name}</option>`).join(''); }
   if (SEL_ZONE_ID && sel.value !== SEL_ZONE_ID) sel.value = SEL_ZONE_ID;
-}
-
-function renderPropsOnly() {
-  syncZoneSelectOptions();
-  const z = getSelectedZone(); const lockBtn = $('btnLockZone');
-  if (!z) { if (lockBtn) lockBtn.disabled = true; return; }
-  lockBtn.disabled = false; lockBtn.textContent = z.locked ? 'Mở khóa' : 'Khóa';
+  const z = getSelectedZone(); if (!z) return;
+  $('inspHeading').textContent = `Ô: ${z.name}`;
+  $('btnLockZone').textContent = z.locked ? 'Mở khóa' : 'Khóa';
   if (document.activeElement !== $('zX')) $('zX').value = z.x;
   if (document.activeElement !== $('zY')) $('zY').value = z.y;
   if (document.activeElement !== $('zW')) $('zW').value = z.w;
@@ -652,7 +571,18 @@ function renderPropsOnly() {
   if (document.activeElement !== $('zType')) $('zType').value = z.type || 'TEXT';
   if (document.activeElement !== $('zText')) $('zText').value = z.text || '';
   if (document.activeElement !== $('zBorder')) $('zBorder').checked = Boolean(z.border);
-  renderZoneInspectorContext(z);
+  const isCode = z.type === 'QR' || z.type === 'BARCODE';
+  const isAuto = z.type === 'AUTO_INFO';
+  $('zFontWrap').classList.toggle('hide', isCode);
+  $('zTextWrap').classList.toggle('hide', isAuto);
+  $('inspFieldsBlock').classList.toggle('hide', isCode);
+  document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('on', b.dataset.align === (z.align || 'left')));
+  const activeSet = isAuto ? new Set(getActiveFieldKeys()) : new Set(parseZoneTokens(z.text).map(f => f.key));
+  $('zoneTokenList').innerHTML = Array.from(activeSet).map(k => { const m = FIELD_META.find(x => x.key===k); return m ? `<span class="token-chip">${m.label}<button type="button" data-rm-field="${k}">×</button></span>` : ''; }).join('') || '<span class="meta">Chưa có trường</span>';
+  $('zoneFieldGrid').innerHTML = FIELD_META.map(f => `<button type="button" class="field-btn ${activeSet.has(f.key)?'on':''}" data-tgl-field="${f.key}">${f.label}</button>`).join('');
+  $('zoneTokenList').querySelectorAll('[data-rm-field]').forEach(btn => btn.onclick = () => { const m = FIELD_META.find(x => x.key===btn.dataset.rmField); if (!m) return; toggleFieldOnZone(z, m); saveState(); renderEditor(); renderLabels(); });
+  $('zoneFieldGrid').querySelectorAll('[data-tgl-field]').forEach(btn => btn.onclick = () => { const m = FIELD_META.find(x => x.key===btn.dataset.tglField); if (!m) return; toggleFieldOnZone(z, m); saveState(); renderEditor(); renderLabels(); });
+  $('btnClearZoneFields').onclick = () => { if (isAuto) { CUST_PROFILES[getProfileKey()] = []; renderFilters(); } else z.text = ''; saveState(); renderEditor(); renderLabels(); };
 }
 
 function renderPalette() {
@@ -681,56 +611,40 @@ function renderFilters() {
   $('sheetChips').querySelectorAll('button').forEach(b => b.onclick = () => { ACTIVE_SHEET = b.dataset.s; render(); });
 
   const activeSet = new Set(getActiveFieldKeys());
-  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f => `<label class="meta" style="display:inline-flex;align-items:center;gap:3px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;cursor:pointer"><input type="checkbox" class="f-chk" value="${f.key}" ${activeSet.has(f.key)?'checked':''} /> ${f.label}</label>`).join('');
+  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f => `<label class="meta"><input type="checkbox" class="f-chk" value="${f.key}" ${activeSet.has(f.key)?'checked':''} /> ${f.label}</label>`).join('');
   $('fieldChips').querySelectorAll('.f-chk').forEach(chk => chk.onchange = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); renderEditor(); renderLabels(); });
 }
 
 function renderEditor() {
   renderSavedTemplatesDropdown();
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
   TPL.wMm = wMm; TPL.hMm = hMm; $('stageDims').textContent = `${wMm} × ${hMm} mm`;
   applyPrintPageSize();
   const sc = Math.min(640 / wMm, 240 / hMm, 5.6), cv = $('canvas');
   cv.style.width = Math.round(wMm * sc) + 'px'; cv.style.height = Math.round(hMm * sc) + 'px';
-  const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'68118276PM-2', customer:'GEN', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
+  const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
 
   cv.innerHTML = TPL.zones.map(z => {
     let preview = '';
     if (z.type === 'QR') preview = makeRealQrHtml(expandVar(z.text, sample) || sample.order_number);
     else if (z.type === 'BARCODE') { const u = barcodeUrl(sample.order_number); preview = u ? `<img src="${u}" alt="" style="width:100%;height:70%;object-fit:contain" />` : ''; }
     else preview = `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${renderZoneContent(z, sample)}</div>`;
-    return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#0f172a;':''}">
-      <div class="zone-toolbar" data-toolbar="1">
-        <button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button>
-        <button type="button" data-zt="border">Viền</button>
-        <button type="button" class="danger" data-zt="del">Xóa</button>
-      </div>
-      <span class="zone-tag">${z.name}</span>
-      <div class="zone-inner">${preview}</div>
-      <div class="rz" data-rz="${z.id}"></div>
-    </div>`;
+    return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#0f172a;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
   }).join('');
 
   cv.querySelectorAll('.zone-toolbar button').forEach(btn => {
     btn.onpointerdown = e => e.stopPropagation();
     btn.onclick = e => {
-      e.stopPropagation();
-      const zEl = btn.closest('.zone'); if (!zEl) return;
-      SEL_ZONE_ID = zEl.dataset.id;
+      e.stopPropagation(); const zEl = btn.closest('.zone'); if (!zEl) return; SEL_ZONE_ID = zEl.dataset.id;
       const act = btn.dataset.zt;
       if (act === 'lock') updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas:true, rebuildLabels:false });
       else if (act === 'border') updateSelectedZone(z => { z.border = !z.border; }, { rebuildCanvas:true, rebuildLabels:true });
       else if (act === 'del') { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id||''; renderEditor(); renderLabels(); }
     };
   });
-
   cv.querySelectorAll('.zone').forEach(zEl => {
-    zEl.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); zEl.classList.add('drop-over'); });
-    zEl.addEventListener('dragleave', () => zEl.classList.remove('drop-over'));
-    zEl.addEventListener('drop', e => {
-      e.preventDefault(); e.stopPropagation(); zEl.classList.remove('drop-over');
-      try { const f = JSON.parse(e.dataTransfer.getData('text/plain')); SEL_ZONE_ID = zEl.dataset.id; const z = getSelectedZone(); if (!z) return; toggleFieldOnZone(z, f); saveState(); renderEditor(); renderLabels(); } catch (_) {}
-    });
+    zEl.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); });
+    zEl.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); try { const f = JSON.parse(e.dataTransfer.getData('text/plain')); SEL_ZONE_ID = zEl.dataset.id; const z = getSelectedZone(); if (!z) return; toggleFieldOnZone(z, f); saveState(); renderEditor(); renderLabels(); } catch (_) {} });
   });
   renderPropsOnly();
 }
@@ -746,13 +660,13 @@ function renderLabels() {
   const vis = getFilteredRows(); $('rowCount').textContent = vis.length;
   $('queueList').innerHTML = vis.map(r => {
     const sel = SELECTED.has(r.order_number);
-    return `<div class="row-item ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="row-code">${r.order_number}</div><div class="row-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="row-right"><span class="tag ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span><button type="button" class="ok" style="padding:2px 7px;font-size:11px" data-print-one="${r.order_number}">In</button></div></div>`;
+    return `<div class="row-item ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="row-code">${r.order_number}</div><div class="row-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="group" style="flex-direction:column;align-items:flex-end;gap:2px"><span class="tag ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span><button type="button" class="ok" style="padding:2px 7px;font-size:11px" data-print-one="${r.order_number}">In</button></div></div>`;
   }).join('') || '<div class="meta">Không có đơn khớp.</div>';
-  $('queueList').querySelectorAll('[data-print-one]').forEach(btn => { btn.onclick = e => { e.stopPropagation(); printOne(btn.dataset.printOne); }; });
-  $('queueList').querySelectorAll('.row-item').forEach(row => { row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderLabels(); }; });
+  $('queueList').querySelectorAll('[data-print-one]').forEach(btn => btn.onclick = e => { e.stopPropagation(); printOne(btn.dataset.printOne); });
+  $('queueList').querySelectorAll('.row-item').forEach(row => row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderLabels(); });
 
   const chosen = vis.filter(r => SELECTED.has(r.order_number));
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
   const rollClass = ($('printMode')?.value || 'roll') === 'roll' ? 'print-roll' : '';
   $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length; $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
 
@@ -760,13 +674,10 @@ function renderLabels() {
     const zonesHtml = TPL.zones.map(z => {
       const rawTxt = renderZoneContent(z, r); if (z.type === 'AUTO_INFO' && !rawTxt) return '';
       const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
-      let inner = '';
-      if (z.type === 'BARCODE') { const u = barcodeUrl(r.order_number); inner = u ? `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:contain" />` : ''; }
-      else if (z.type === 'QR') inner = makeRealQrHtml(rawTxt || r.order_number);
-      else inner = `<div style="font-size:${z.font||7}pt;font-weight:700;text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
+      let inner = z.type === 'BARCODE' ? (barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '') : z.type === 'QR' ? makeRealQrHtml(rawTxt || r.order_number) : `<div style="font-size:${z.font||7}pt;font-weight:700;text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
       return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
     }).join('');
-    return `<div class="tem ${rollClass} ${r.printed?'done':''}"><div class="tem-sheet" style="width:${wMm}mm;height:${hMm}mm">${zonesHtml}</div><div class="tem-foot bar" style="font-size:11px"><span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span><span class="group"><button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button><button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button></span></div></div>`;
+    return `<div class="tem ${rollClass} ${r.printed?'done':''}"><div class="tem-sheet" style="width:${wMm}mm;height:${hMm}mm">${zonesHtml}</div><div class="tem-foot bar" style="font-size:11px"><span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span><div class="group"><button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button><button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button></div></div></div>`;
   }).join('') || '<div class="meta">Chọn đơn bên trái để xem trước.</div>';
   saveState();
 }
@@ -777,21 +688,18 @@ window.togglePrint = ord => { const r = ROWS.find(x => x.order_number === ord); 
 window.printOne = ord => { SELECTED = new Set([ord]); renderLabels(); setTimeout(() => finishPrint(false), 60); };
 
 async function finishPrint(batchMode) {
-  applyPrintPageSize();
-  window.print();
+  applyPrintPageSize(); window.print();
   ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; });
   renderLabels();
   if ($('chkAutoClearTam')?.checked && (loadedFromTam || batchMode)) await clearSheetTam(true);
 }
 
 document.addEventListener('pointerdown', e => {
-  const cv = $('canvas'); if (!cv || !cv.contains(e.target)) return;
-  if (e.target.closest('.zone-toolbar')) return;
+  const cv = $('canvas'); if (!cv || !cv.contains(e.target) || e.target.closest('.zone-toolbar')) return;
   const rzId = e.target.dataset?.rz; const zEl = e.target.closest('.zone'); if (!zEl) return;
   SEL_ZONE_ID = zEl.dataset.id; const z = getSelectedZone(); if (!z) return;
   cv.querySelectorAll('.zone').forEach(el => el.classList.toggle('sel', el.dataset.id === SEL_ZONE_ID));
   renderPropsOnly(); if (z.locked) return;
-
   isDraggingZone = true; zEl.classList.add('dragging');
   const rect = cv.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, orig = { x:z.x, y:z.y, w:z.w, h:z.h }, isRz = Boolean(rzId);
   let rafId = null, latestEv = null;
@@ -814,26 +722,15 @@ document.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 });
 
-$('canvas').addEventListener('dragover', e => { e.preventDefault(); $('canvas').classList.add('drop-over'); });
-$('canvas').addEventListener('dragleave', () => $('canvas').classList.remove('drop-over'));
-$('canvas').addEventListener('drop', e => {
-  e.preventDefault(); $('canvas').classList.remove('drop-over');
-  try { const f = JSON.parse(e.dataTransfer.getData('text/plain')), rect = $('canvas').getBoundingClientRect();
-    addZone('TEXT', f.label, `${f.label}: ${f.token}`, 28, 24);
-    const z = getSelectedZone(); if (z) { z.x = snapMaybe(Math.max(0, Math.min(72, ((e.clientX-rect.left)/rect.width)*100))); z.y = snapMaybe(Math.max(0, Math.min(72, ((e.clientY-rect.top)/rect.height)*100))); renderEditor(); renderLabels(); }
-  } catch (_) {}
-});
-
 document.querySelectorAll('.align-btn').forEach(b => b.onclick = () => updateSelectedZone(z => { z.align = b.dataset.align; }, { rebuildCanvas:true, rebuildLabels:true }));
 $('btnAddText').onclick = () => addZone('TEXT', 'Chữ', '{ORDER}', 34, 22);
 $('btnAddQr').onclick = () => addZone('QR', 'QR', '{ORDER}', 22, 76);
 $('btnAddBar').onclick = () => addZone('BARCODE', 'Barcode', '{ORDER}', 45, 45);
 $('btnAddZone').onclick = () => addZone('AUTO_INFO', 'Thông tin', '', 34, 50);
 $('presetSelect').onchange = e => { const p = PRESETS[e.target.value]; if (!p) return; TPL = JSON.parse(JSON.stringify(p)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
-
 $('btnSaveNewTpl').onclick = () => { const name = ($('newTplName').value||'').trim(); if (!name) return $('newTplName').focus(); SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL)); ACTIVE_SAVED_TPL = name; $('newTplName').value = ''; saveState(); renderSavedTemplatesDropdown(); $('syncStatus').textContent = `Đã lưu "${name}"`; };
 $('btnOverwriteTpl').onclick = () => { const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value||''); if (!name || !SAVED_TEMPLATES[name]) return; SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL)); ACTIVE_SAVED_TPL = name; saveState(); $('syncStatus').textContent = `Đã ghi đè "${name}"`; };
-$('savedTplSelect').onchange = e => { const name = decodeURIComponent(e.target.value||''); if (!name || !SAVED_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; return; } TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[name])); TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left' }, z)); SEL_ZONE_ID = TPL.zones[0]?.id||''; ACTIVE_SAVED_TPL = name; $('lblW').value = TPL.wMm||95; $('lblH').value = TPL.hMm||45; saveState(); renderEditor(); renderLabels(); };
+$('savedTplSelect').onchange = e => { const name = decodeURIComponent(e.target.value||''); if (!name || !SAVED_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; return; } TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[name])); TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left' }, z)); SEL_ZONE_ID = TPL.zones[0]?.id||''; ACTIVE_SAVED_TPL = name; $('lblW').value = TPL.wMm||70; $('lblH').value = TPL.hMm||50; saveState(); renderEditor(); renderLabels(); };
 $('btnDeleteTpl').onclick = () => { const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value||''); if (!name || !SAVED_TEMPLATES[name]) return; delete SAVED_TEMPLATES[name]; if (ACTIVE_SAVED_TPL===name) ACTIVE_SAVED_TPL=''; saveState(); renderSavedTemplatesDropdown(); };
 
 $('custSelect').onchange = e => { ACTIVE_CUST = e.target.value; ACTIVE_SHEET = 'ALL'; render(); };
@@ -845,17 +742,12 @@ $('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array
 $('btnToggleStudio').onclick = () => $('studioBox').classList.toggle('hide');
 $('zoneSel').onchange = e => { SEL_ZONE_ID = e.target.value; renderEditor(); };
 $('btnLockZone').onclick = () => updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas:true, rebuildLabels:false });
-
-$('zX').oninput = () => updateSelectedZone(z => { z.x = Math.max(0, Math.min(100-z.w, round1($('zX').value))); });
-$('zY').oninput = () => updateSelectedZone(z => { z.y = Math.max(0, Math.min(100-z.h, round1($('zY').value))); });
-$('zW').oninput = () => updateSelectedZone(z => { z.w = Math.max(10, Math.min(100-z.x, round1($('zW').value))); });
-$('zH').oninput = () => updateSelectedZone(z => { z.h = Math.max(10, Math.min(100-z.y, round1($('zH').value))); });
+['zX','zY','zW','zH'].forEach(id => $(id).oninput = () => updateSelectedZone(z => { z.x=Math.max(0,Math.min(100-z.w,round1($('zX').value))); z.y=Math.max(0,Math.min(100-z.h,round1($('zY').value))); z.w=Math.max(10,Math.min(100-z.x,round1($('zW').value))); z.h=Math.max(10,Math.min(100-z.y,round1($('zH').value))); }));
 $('zFont').oninput = () => updateSelectedZone(z => { z.font = Math.max(4, Math.min(24, Number($('zFont').value||7))); }, { rebuildCanvas:true });
 $('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value; }, { rebuildCanvas:true });
 $('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas:true });
 $('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas:true });
-
-$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; $('presetSelect').value = 'ORDER_95x45'; render(); };
+$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
 $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id||''; renderEditor(); renderLabels(); };
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
@@ -876,9 +768,7 @@ $('filePick').onchange = e => {
   const fr = new FileReader();
   fr.onload = () => {
     const txt = String(fr.result||'');
-    const inc = f.name.toLowerCase().endsWith('.json')
-      ? (Array.isArray(JSON.parse(txt)) ? JSON.parse(txt) : (JSON.parse(txt).items||[]))
-      : txt.split(/\r?\n/).filter(Boolean).map((line, i) => { const c = line.split(',').map(s => s.replace(/^"|"$/g,'').trim()); if (i===0 && /order/i.test(c[0])) return null; return { order_number:c[0], customer:c[1]||'', source_tab:c[2]||'', date:c[3]||'', batch_id:c[4]||'', material:c[5]||'', qty:Number(c[6]||1)||1, sku:c[7]||'', note:c[8]||'' }; }).filter(Boolean);
+    const inc = f.name.toLowerCase().endsWith('.json') ? (Array.isArray(JSON.parse(txt))?JSON.parse(txt):(JSON.parse(txt).items||[])) : txt.split(/\r?\n/).filter(Boolean).map((line, i) => { const c = line.split(',').map(s => s.replace(/^"|"$/g,'').trim()); if (i===0 && /order/i.test(c[0])) return null; return { order_number:c[0], customer:c[1]||'', source_tab:c[2]||'', date:c[3]||'', batch_id:c[4]||'', material:c[5]||'', qty:Number(c[6]||1)||1, sku:c[7]||'', note:c[8]||'' }; }).filter(Boolean);
     ingestRows(inc, false); $('syncStatus').textContent = `Đã nạp ${inc.length} dòng`; render();
   };
   fr.readAsText(f);
