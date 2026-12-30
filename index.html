@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — Chọn & Đồng bộ (Standalone)</title>
+  <title>NTH In Tem Nhanh — Chọn & Đồng bộ (TEST3)</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --txt:#0f172a; --muted:#64748b;
@@ -68,8 +68,8 @@
 <div class="wrap">
   <div class="card top no-print">
     <div>
-      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">Sẵn dữ liệu</span></div>
-      <div class="sync-note" id="syncStatus">Đang dùng dữ liệu có sẵn · Chưa cần backend</div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">TEST3</span></div>
+      <div class="sync-note" id="syncStatus">Sẵn sàng đồng bộ · Có cache dự phòng</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <button class="ghost" id="btnSync">Đồng bộ / Nạp lô</button>
@@ -95,13 +95,13 @@
 
       <div class="queue-list" id="queueList"></div>
 
-      <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
-        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#475569">Tùy chọn (khổ tem & link backend khi có)</summary>
+      <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px" open>
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#475569">Tùy chọn (khổ tem & link backend)</summary>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
           <input id="lblW" type="number" value="100" title="Rộng mm" />
           <input id="lblH" type="number" value="24" title="Cao mm" />
         </div>
-        <input id="apiUrl" placeholder="URL backend (để trống = offline)" style="width:100%;margin-top:6px" />
+        <input id="apiUrl" value="https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec" placeholder="URL backend" style="width:100%;margin-top:6px" />
       </details>
     </div>
 
@@ -120,14 +120,14 @@
 
 <script>
 const LS_KEY = 'nth_qr_quick_print_v1';
+const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const $ = id => document.getElementById(id);
 
 const SEED_DATA = [
-  { order_number:'68115037PM-1', batch_id:'GEN-2612-B1', customer:'GEN', material:'M2', qty:2, note:'Cắt sạch', printed:false },
-  { order_number:'68115037PM-2', batch_id:'GEN-2612-B1', customer:'GEN', material:'M2', qty:1, note:'In xong mới cắt', printed:false },
-  { order_number:'4179606668', batch_id:'TAN-2612-B3', customer:'TÂN', material:'MICA 3MM', qty:3, note:'Hàng gấp', printed:false },
-  { order_number:'E249791-01', batch_id:'WS-STOCK-01', customer:'STOCK', material:'M2', qty:4, note:'Chân đế', printed:false },
-  { order_number:'OANH-GC-01', batch_id:'OANH-GC', customer:'Ms Oanh', material:'M2', qty:2, note:'Mẫu dùng lại', printed:false }
+  { order_number:'68115037PM-1', batch_id:'GEN-1012-M1', customer:'GEN', material:'M2', qty:3, note:'HÚT', printed:false },
+  { order_number:'68115037PM-2', batch_id:'GEN-1012-M1', customer:'GEN', material:'M2', qty:3, note:'HÚT', printed:false },
+  { order_number:'4179606668', batch_id:'WS-1012-M1-CUT', customer:'GEN', material:'Mica trong 2mm', qty:2, note:'Chỉ cắt - bỏ qua In', printed:false },
+  { order_number:'E249791-01', batch_id:'GEN-1012-M2', customer:'TDA', material:'M2', qty:2, note:'Lô bù đơn lỗi', printed:false }
 ];
 
 let ROWS = [];
@@ -140,7 +140,7 @@ function loadInitial() {
     if (saved?.rows?.length) {
       ROWS = saved.rows;
       SELECTED = new Set(saved.selected || ROWS.map(r => r.order_number));
-      if (saved.apiUrl) $('apiUrl').value = saved.apiUrl;
+      $('apiUrl').value = saved.apiUrl || DEFAULT_API;
       if (saved.lblW) $('lblW').value = saved.lblW;
       if (saved.lblH) $('lblH').value = saved.lblH;
       return;
@@ -148,6 +148,7 @@ function loadInitial() {
   } catch (_) {}
   ROWS = SEED_DATA.map(x => ({ ...x }));
   SELECTED = new Set(ROWS.map(r => r.order_number));
+  $('apiUrl').value = DEFAULT_API;
 }
 
 function saveLocal() {
@@ -155,7 +156,7 @@ function saveLocal() {
     localStorage.setItem(LS_KEY, JSON.stringify({
       rows: ROWS,
       selected: Array.from(SELECTED),
-      apiUrl: $('apiUrl').value.trim(),
+      apiUrl: ($('apiUrl').value || '').trim() || DEFAULT_API,
       lblW: $('lblW').value,
       lblH: $('lblH').value
     }));
@@ -196,6 +197,40 @@ function barcodeUrl(code) {
     JsBarcode(svg, code, { format: 'CODE128', displayValue: false, margin: 1, width: 1.25, height: 28 });
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
   } catch (_) { return ''; }
+}
+
+function normalizeIncomingItems(rawItems, prevMap) {
+  const out = [];
+  for (const item of rawItems) {
+    if (item && Array.isArray(item.orders) && item.orders.length) {
+      item.orders.forEach(ordRaw => {
+        const ord = String(ordRaw || '').replace(/^#+/, '').trim().toUpperCase();
+        if (!ord) return;
+        out.push({
+          order_number: ord,
+          batch_id: String(item.batch_id || '').trim(),
+          customer: String(item.customer || prevMap.get(ord)?.customer || '').trim(),
+          material: String(item.material || prevMap.get(ord)?.material || '').trim(),
+          qty: Number(item.qty || item.qty_sheets || 1) || 1,
+          note: String(item.note || '').trim(),
+          printed: Boolean(prevMap.get(ord)?.printed)
+        });
+      });
+    } else {
+      const ord = String(item?.order_number || item?.order_norm || item?.batch_id || '').replace(/^#+/, '').trim().toUpperCase();
+      if (!ord) continue;
+      out.push({
+        order_number: ord,
+        batch_id: String(item.batch_id || '').trim(),
+        customer: String(item.customer || prevMap.get(ord)?.customer || '').trim(),
+        material: String(item.material || prevMap.get(ord)?.material || '').trim(),
+        qty: Number(item.qty || item.qty_sheets || 1) || 1,
+        note: String(item.note || '').trim(),
+        printed: Boolean(prevMap.get(ord)?.printed)
+      });
+    }
+  }
+  return out;
 }
 
 function render() {
@@ -266,29 +301,24 @@ function importFile(file) {
   const fr = new FileReader();
   fr.onload = () => {
     const txt = String(fr.result || '');
+    const prevMap = new Map(ROWS.map(r => [r.order_number, r]));
     let incoming = [];
     if (file.name.toLowerCase().endsWith('.json')) {
       const parsed = JSON.parse(txt);
-      incoming = (Array.isArray(parsed) ? parsed : (parsed.items || [])).map(x => ({
-        order_number: String(x.order_number || x.order || x.ma_don || '').replace(/^#+/, '').trim().toUpperCase(),
-        batch_id: String(x.batch_id || x.ma_lo || '').trim(),
-        customer: String(x.customer || '').trim(),
-        material: String(x.material || '').trim(),
-        qty: Number(x.qty || x.qty_sheets || 1) || 1,
-        note: String(x.note || '').trim(),
-        printed: Boolean(x.printed)
-      })).filter(x => x.order_number);
+      incoming = normalizeIncomingItems(Array.isArray(parsed) ? parsed : (parsed.items || []), prevMap);
     } else {
       const lines = txt.split(/\r?\n/).filter(Boolean);
       incoming = lines.map((line, i) => {
         const c = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
         if (i === 0 && /order/i.test(c[0])) return null;
+        const ord = String(c[0] || '').replace(/^#+/, '').trim().toUpperCase();
+        if (!ord) return null;
         return {
-          order_number: String(c[0] || '').replace(/^#+/, '').trim().toUpperCase(),
+          order_number: ord,
           customer: c[1] || '', batch_id: c[2] || '', material: c[3] || '',
-          qty: Number(c[4] || 1) || 1, note: c[5] || '', printed: false
+          qty: Number(c[4] || 1) || 1, note: c[5] || '', printed: Boolean(prevMap.get(ord)?.printed)
         };
-      }).filter(x => x && x.order_number);
+      }).filter(Boolean);
     }
     if (!incoming.length) return;
     const map = new Map(ROWS.map(r => [r.order_number, r]));
@@ -319,40 +349,25 @@ $('lblW').oninput = render;
 $('lblH').oninput = render;
 
 $('btnSync').onclick = async () => {
-  const url = ($('apiUrl').value || '').trim();
-  if (!url) {
-    $('syncStatus').textContent = `Đã đồng bộ cache cục bộ (${ROWS.length} đơn sẵn sàng)`;
-    render();
-    return;
-  }
-  $('syncStatus').textContent = 'Đang đồng bộ từ backend...';
+  const url = ($('apiUrl').value || '').trim() || DEFAULT_API;
+  $('syncStatus').textContent = 'Đang đồng bộ từ TEST3...';
   try {
-    const res = await fetch(`${url}?op=chi_tiet_don_tem`, { cache: 'no-store' });
+    const res = await fetch(`${url}?op=hang_doi`, { cache: 'no-store' });
     const data = await res.json();
-    const list = Array.isArray(data?.items) ? data.items : [];
-    if (list.length) {
+    const rawList = Array.isArray(data?.items) ? data.items : [];
+    const prevMap = new Map(ROWS.map(r => [r.order_number, r]));
+    const incoming = normalizeIncomingItems(rawList, prevMap);
+    if (incoming.length) {
       const map = new Map(ROWS.map(r => [r.order_number, r]));
-      list.forEach(x => {
-        const ord = String(x.order_number || x.order_norm || '').replace(/^#+/, '').trim().toUpperCase();
-        if (!ord) return;
-        map.set(ord, {
-          order_number: ord,
-          batch_id: x.batch_id || map.get(ord)?.batch_id || '',
-          customer: x.customer || map.get(ord)?.customer || '',
-          material: x.material || map.get(ord)?.material || '',
-          qty: Number(x.qty || 1) || 1,
-          note: x.note || '',
-          printed: map.get(ord)?.printed || false
-        });
-      });
+      incoming.forEach(r => map.set(r.order_number, { ...map.get(r.order_number), ...r }));
       ROWS = Array.from(map.values());
-      SELECTED = new Set(ROWS.map(r => r.order_number));
-      $('syncStatus').textContent = `Đã đồng bộ ${list.length} đơn từ backend`;
+      SELECTED = new Set(ROWS.slice(0, 50).map(r => r.order_number));
+      $('syncStatus').textContent = `Đã đồng bộ ${incoming.length} đơn từ TEST3`;
     } else {
-      $('syncStatus').textContent = 'Backend chưa có dữ liệu mới, vẫn giữ cache hiện tại';
+      $('syncStatus').textContent = 'TEST3 chưa trả về đơn mới, vẫn giữ cache hiện tại';
     }
-  } catch (err) {
-    $('syncStatus').textContent = 'Chưa nối được backend — đang chạy cache cục bộ';
+  } catch (_) {
+    $('syncStatus').textContent = 'Chưa đọc trực tiếp được từ trình duyệt — dùng cache hoặc Nạp CSV/JSON';
   }
   render();
 };
