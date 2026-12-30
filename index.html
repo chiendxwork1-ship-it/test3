@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — Lọc Khách · Sheet · Ngày (TEST3)</title>
+  <title>NTH In Tem Nhanh — Khách · Sheet · Ngày (TEST3)</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --line2:#cbd5e1; --txt:#0f172a; --muted:#64748b;
@@ -40,7 +40,6 @@
     .q-code { font-family:ui-monospace,Consolas,monospace; font-weight:800; font-size:12.5px; }
     .q-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-    /* Trình chỉnh sửa tem */
     .editor-box { background:#f8fafc; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
     .editor-grid { display:grid; grid-template-columns:minmax(0,1.35fr) 310px; gap:10px; align-items:start; }
     @media (max-width:980px) { .editor-grid { grid-template-columns:1fr; } }
@@ -56,7 +55,6 @@
     .props-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
     .props-grid label { font-size:10.5px; font-weight:700; color:#334155; display:flex; flex-direction:column; gap:2px; }
 
-    /* Lưới tem */
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:10px; }
     .tem-wrap { border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; display:flex; flex-direction:column; gap:6px; }
     .tem-wrap.done { border-color:#86efac; background:#f0fdf4; }
@@ -95,7 +93,7 @@
 
   <div class="layout">
     <div class="card no-print">
-      <div class="sec-lbl"><span>1. Khách hàng (từ BE)</span><span id="custCount" class="pill">0</span></div>
+      <div class="sec-lbl"><span>1. Khách hàng (cột A BE)</span><span id="custCount" class="pill">0</span></div>
       <select id="custSelect" style="width:100%;font-weight:700"></select>
       <div class="chips" id="custChips"></div>
 
@@ -196,7 +194,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_editor_v3';
+const LS_KEY = 'nth_qr_editor_v4';
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const ALL_FIELDS = ['customer','source_tab','date','batch_id','material','qty','sku','note'];
 const $ = id => document.getElementById(id);
@@ -231,10 +229,8 @@ const PRESETS = {
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 const SEED_DATA = [
-  { order_number:'68115037PM-1', customer:'GEN', source_tab:'DATA TỔNG', date:todayStr(), batch_id:'GEN-1012-M1', material:'M2', qty:3, sku:'SKU-01', note:'HÚT', printed:false },
-  { order_number:'68115037PM-2', customer:'GEN', source_tab:'Đơn lẻ', date:todayStr(), batch_id:'GEN-1012-M1', material:'M2', qty:3, sku:'SKU-02', note:'HÚT', printed:false },
-  { order_number:'4179606668', customer:'TÂN', source_tab:'43-ĐƠN_LẺ_GỖ_5MM', date:todayStr(), batch_id:'WS-1012-M1-CUT', material:'Mica 2mm', qty:2, sku:'SKU-03', note:'Chỉ cắt', printed:false },
-  { order_number:'E249791-01', customer:'TDA', source_tab:'03-Acrylic', date:todayStr(), batch_id:'GEN-1012-M2', material:'M2', qty:2, sku:'SKU-04', note:'Lô bù', printed:false }
+  { order_number:'68118276PM-2', customer:'GEN', source_tab:'DATA TỔNG', date:'2026-12-28', batch_id:'GEN-1012-M1', material:'M2', qty:1, sku:'GEN 24', note:'', printed:false },
+  { order_number:'68118089PM', customer:'GEN', source_tab:'DATA TỔNG', date:'2026-12-28', batch_id:'GEN-1012-M1', material:'M2', qty:1, sku:'GEN 25', note:'', printed:false }
 ];
 
 let ROWS = [];
@@ -252,8 +248,11 @@ function toDayKey(raw) {
   if (!raw) return '';
   const s = String(raw).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) {
+    const yr = m[3].length === 2 ? ('20' + m[3]) : m[3];
+    return `${yr}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  }
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
@@ -564,23 +563,23 @@ $('btnSync').onclick = async () => {
   const url = ($('apiUrl').value||'').trim() || DEFAULT_API;
   $('syncStatus').textContent = 'Đang đồng bộ Khách · Sheet · Ngày từ BE...';
   try {
-    const res = await fetch(`${url}?op=hang_doi`, { cache:'no-store' });
+    const res = await fetch(`${url}?op=hang_doi&force=1`, { cache:'no-store' });
     const d = await res.json();
     if (Array.isArray(d?.customers)) BE_CUSTOMERS = d.customers.map(c => String(c.customer || c.name || c).trim()).filter(Boolean);
     const raw = Array.isArray(d?.items) ? d.items : [];
     const map = new Map(ROWS.map(r => [r.order_number, r]));
     let added = 0;
     raw.forEach(it => {
-      const list = Array.isArray(it.orders) && it.orders.length ? it.orders : [it.order_number || it.batch_id];
+      const list = Array.isArray(it.orders) && it.orders.length ? it.orders : [it.order_number || it.order_norm || it.batch_id];
       const cust = String(it.customer || '').trim();
       const srcTab = String(it.source_tab || it.sheet_tab || '').trim();
-      const dt = toDayKey(it.date || it.synced_at || it.updated_at || it.created_at) || todayStr();
+      const dt = toDayKey(it.synced_at || it.date || it.updated_at || it.created_at) || todayStr();
       list.forEach(oRaw => {
         const ord = String(oRaw||'').replace(/^#+/,'').trim().toUpperCase();
         if (!ord) return;
         map.set(ord, {
           order_number:ord,
-          customer:cust || map.get(ord)?.customer || '',
+          customer:cust,
           source_tab:srcTab || map.get(ord)?.source_tab || '',
           date:dt,
           batch_id:it.batch_id || '',
@@ -593,8 +592,13 @@ $('btnSync').onclick = async () => {
         added++;
       });
     });
-    if (added) { ROWS = Array.from(map.values()); SELECTED = new Set(ROWS.slice(0,80).map(r => r.order_number)); $('syncStatus').textContent = `Đã đồng bộ ${added} mã từ BE`; }
-    else $('syncStatus').textContent = 'BE chưa trả mã mới, giữ cache hiện tại';
+    if (added) {
+      ROWS = Array.from(map.values());
+      SELECTED = new Set(ROWS.slice(0, 80).map(r => r.order_number));
+      $('syncStatus').textContent = `Đã đồng bộ ${added} mã từ BE`;
+    } else {
+      $('syncStatus').textContent = 'BE chưa trả mã mới, giữ cache hiện tại';
+    }
   } catch (_) {
     $('syncStatus').textContent = 'Không đọc trực tiếp được từ trình duyệt — dùng cache hoặc Nạp CSV/JSON';
   }
