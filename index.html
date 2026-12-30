@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — v9-ISOLATED-STUDIO</title>
+  <title>NTH In Tem Nhanh — v10-SMOOTH-STUDIO</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --line2:#cbd5e1; --txt:#0f172a; --muted:#64748b;
@@ -65,15 +65,17 @@
     }
     .canvas.drop-over { outline:3px dashed #0284c7; background-color:#f0f9ff; }
     .zone {
-      position:absolute; border:1.5px dashed #0284c7; background:rgba(255,255,255,.92);
-      cursor:move; padding:3px 5px; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+      position:absolute; border:1.5px dashed #0284c7; background:rgba(255,255,255,.94);
+      cursor:grab; padding:3px 5px; overflow:hidden; display:flex; flex-direction:column; justify-content:center;
+      will-change:left,top,width,height;
     }
+    .zone.dragging { cursor:grabbing; z-index:25; box-shadow:0 8px 20px rgba(15,23,42,.18); }
     .zone.locked { cursor:default; border-style:dotted; border-color:#64748b; }
-    .zone.sel { border:2px solid #ea580c; background:rgba(255,247,237,.96); z-index:10; }
+    .zone.sel { border:2px solid #ea580c; background:rgba(255,247,237,.97); z-index:10; }
     .zone.drop-over { border:2.5px solid #16a34a; background:rgba(240,253,244,.95); }
     .zone-lbl { position:absolute; top:0; left:0; background:#0f172a; color:#fff; font-size:9px; font-weight:800; padding:1px 4px; pointer-events:none; }
     .zone.sel .zone-lbl { background:#ea580c; }
-    .rz { position:absolute; right:0; bottom:0; width:11px; height:11px; background:#0284c7; cursor:nwse-resize; }
+    .rz { position:absolute; right:0; bottom:0; width:12px; height:12px; background:#0284c7; cursor:nwse-resize; border-top-left-radius:3px; }
     .zone.sel .rz { background:#ea580c; }
     .zone.locked .rz { display:none; }
     .props { background:#fff; border:1px solid var(--line2); border-radius:8px; padding:9px 10px; display:flex; flex-direction:column; gap:6px; }
@@ -105,7 +107,7 @@
 <div class="wrap">
   <div class="card top no-print">
     <div>
-      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v9-ISOLATED-STUDIO</span></div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v10-SMOOTH-STUDIO</span></div>
       <div class="sync-note" id="syncStatus">Đang tự lấy đơn từ BE...</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -174,13 +176,19 @@
     <div class="card">
       <div class="editor-box no-print" id="editorBox">
         <div class="top">
-          <b>Trình thiết kế tem (QR thật ISO · cô lập từng ô · khóa vị trí)</b>
-          <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <b>Trình thiết kế tem</b>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddText">+ Ô chữ</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddQr">+ Ô QR</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddBar">+ Ô Barcode</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddZone">+ Ô tự động</button>
+            <label style="font-size:11px;display:inline-flex;align-items:center;gap:3px;margin:0 4px">
+              <input type="checkbox" id="chkSnap" checked /> Bắt lưới 5%
+            </label>
             <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="ORDER_95x45">95×45</button>
             <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="NTH_100x24">100×24</button>
             <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="QR_80x50">80×50</button>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnResetLayout">Đặt lại bố cục</button>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddZone">+ Ô tự động</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnResetLayout">Đặt lại</button>
           </div>
         </div>
         <div class="palette-bar" id="dragPalette">
@@ -189,7 +197,7 @@
         <div class="editor-grid">
           <div class="stage">
             <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;color:#475569">
-              <span>Bắt lưới 5% · Khóa vị trí để tránh kéo nhầm</span>
+              <span>Kéo mượt theo pixel · Khóa vị trí để tránh kéo nhầm</span>
               <span id="stageDims">95 × 45 mm</span>
             </div>
             <div id="canvas" class="canvas"></div>
@@ -198,7 +206,7 @@
             <div class="top">
               <b style="font-size:12px">Ô đang chọn</b>
               <div style="display:flex;gap:4px">
-                <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnLockZone">Mở khóa</button>
+                <button type="button" class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnLockZone">Khóa vị trí</button>
                 <button type="button" class="err" style="padding:2px 7px;font-size:10.5px" id="btnDelZone">Xóa ô</button>
               </div>
             </div>
@@ -213,10 +221,10 @@
                   <option value="QR">QR Code</option>
                 </select>
               </label>
-              <label>X (%)<input id="zX" type="number" step="5" /></label>
-              <label>Y (%)<input id="zY" type="number" step="5" /></label>
-              <label>Rộng (%)<input id="zW" type="number" step="5" /></label>
-              <label>Cao (%)<input id="zH" type="number" step="5" /></label>
+              <label>X (%)<input id="zX" type="number" step="1" /></label>
+              <label>Y (%)<input id="zY" type="number" step="1" /></label>
+              <label>Rộng (%)<input id="zW" type="number" step="1" /></label>
+              <label>Cao (%)<input id="zH" type="number" step="1" /></label>
             </div>
             <label style="font-size:11px;font-weight:700">Nội dung ô <input id="zText" /></label>
             <label style="font-size:11px;display:flex;align-items:center;gap:5px"><input type="checkbox" id="zBorder" /> Viền khung ô</label>
@@ -238,7 +246,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_editor_v9_isolated';
+const LS_KEY = 'nth_qr_editor_v10_smooth';
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 
 const FIELD_META = [
@@ -290,7 +298,8 @@ let TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45));
 let SEL_ZONE_ID = TPL.zones[0].id;
 let pollTimer = null, isDraggingZone = false;
 
-const snap5 = v => Math.round(Number(v || 0) / 5) * 5;
+const round1 = v => Math.round(Number(v || 0) * 10) / 10;
+const snapMaybe = v => $('chkSnap')?.checked ? Math.round(Number(v || 0) / 5) * 5 : round1(v);
 const isUrlLike = s => /^https?:\/\//i.test(String(s || '').trim());
 const normOrd = v => {
   const s = String(v || '').trim();
@@ -298,24 +307,18 @@ const normOrd = v => {
   return s.replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
 };
 
-function getSelectedZone() {
-  return TPL.zones.find(x => x.id === SEL_ZONE_ID) || null;
-}
+function getSelectedZone() { return TPL.zones.find(x => x.id === SEL_ZONE_ID) || null; }
 
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true } = {}) {
   const z = getSelectedZone();
   if (!z) return;
   mutator(z);
   saveState();
-  if (rebuildCanvas) {
-    renderEditor();
-  } else {
+  if (rebuildCanvas) renderEditor();
+  else {
     const el = $('canvas')?.querySelector(`.zone[data-id="${z.id}"]`);
     if (el) {
-      el.style.left = z.x + '%';
-      el.style.top = z.y + '%';
-      el.style.width = z.w + '%';
-      el.style.height = z.h + '%';
+      el.style.left = z.x + '%'; el.style.top = z.y + '%'; el.style.width = z.w + '%'; el.style.height = z.h + '%';
       el.style.borderStyle = z.locked ? 'dotted' : (z.border ? 'solid' : 'dashed');
       el.style.borderColor = z.id === SEL_ZONE_ID ? '#ea580c' : (z.locked ? '#64748b' : '#0284c7');
       el.classList.toggle('locked', Boolean(z.locked));
@@ -325,8 +328,7 @@ function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = tr
 }
 
 function syncZoneSelectOptions() {
-  const sel = $('zoneSel');
-  if (!sel) return;
+  const sel = $('zoneSel'); if (!sel) return;
   const sig = TPL.zones.map(x => `${x.id}:${x.name}:${x.type}:${x.locked ? 1 : 0}`).join('|');
   if (sel.dataset.sig !== sig) {
     sel.dataset.sig = sig;
@@ -339,14 +341,8 @@ function renderPropsOnly() {
   syncZoneSelectOptions();
   const z = getSelectedZone();
   const lockBtn = $('btnLockZone');
-  if (!z) {
-    if (lockBtn) { lockBtn.disabled = true; lockBtn.textContent = 'Khóa'; }
-    return;
-  }
-  if (lockBtn) {
-    lockBtn.disabled = false;
-    lockBtn.textContent = z.locked ? 'Mở khóa' : 'Khóa vị trí';
-  }
+  if (!z) { if (lockBtn) lockBtn.disabled = true; return; }
+  if (lockBtn) { lockBtn.disabled = false; lockBtn.textContent = z.locked ? 'Mở khóa' : 'Khóa vị trí'; }
   if (document.activeElement !== $('zX')) $('zX').value = z.x;
   if (document.activeElement !== $('zY')) $('zY').value = z.y;
   if (document.activeElement !== $('zW')) $('zW').value = z.w;
@@ -361,15 +357,11 @@ function makeRealQrHtml(text) {
   const value = String(text || 'NTH').trim() || 'NTH';
   if (typeof window.qrcode === 'function') {
     try {
-      const qr = window.qrcode(0, 'M');
-      qr.addData(value);
-      qr.make();
-      const svgTag = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-      return svgTag.replace('<svg ', '<svg class="qr-img" ');
+      const qr = window.qrcode(0, 'M'); qr.addData(value); qr.make();
+      return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace('<svg ', '<svg class="qr-img" ');
     } catch (_) {}
   }
-  const src = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(value)}`;
-  return `<img class="qr-img" src="${src}" alt="QR ${value}" loading="lazy" />`;
+  return `<img class="qr-img" src="https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(value)}" alt="QR ${value}" loading="lazy" />`;
 }
 
 function toDayKey(raw) {
@@ -378,8 +370,7 @@ function toDayKey(raw) {
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
   if (m) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+  const d = new Date(s); return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
 
 function matchDateFilter(r) {
@@ -387,9 +378,7 @@ function matchDateFilter(r) {
   if (PICKED_DATE) return k === PICKED_DATE;
   if (ACTIVE_DATE_RANGE === 'ALL') return true;
   if (!k) return false;
-  const now = new Date();
-  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const rk = new Date(k + 'T00:00:00').getTime();
+  const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), rk = new Date(k + 'T00:00:00').getTime();
   if (ACTIVE_DATE_RANGE === 'TODAY') return rk === t0;
   if (ACTIVE_DATE_RANGE === 'YESTERDAY') return rk === t0 - 864e5;
   if (ACTIVE_DATE_RANGE === '7D') return rk >= t0 - 6 * 864e5;
@@ -403,24 +392,14 @@ function loadState() {
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
     if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
-    if (s?.tpl?.zones?.length) {
-      TPL = s.tpl;
-      TPL.zones = TPL.zones.map(z => Object.assign({ locked: false }, z));
-      SEL_ZONE_ID = TPL.zones[0].id;
-    }
+    if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z)); SEL_ZONE_ID = TPL.zones[0].id; }
     $('apiUrl').value = s?.apiUrl || DEFAULT_API;
-    $('lblW').value = TPL.wMm || 95;
-    $('lblH').value = TPL.hMm || 45;
+    $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
   } catch (_) { $('apiUrl').value = DEFAULT_API; }
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify({
-      rows: ROWS, beCustomers: BE_CUSTOMERS, selected: Array.from(SELECTED),
-      custProfiles: CUST_PROFILES, tpl: TPL, apiUrl: ($('apiUrl').value||'').trim() || DEFAULT_API
-    }));
-  } catch (_) {}
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED), custProfiles:CUST_PROFILES, tpl:TPL, apiUrl:($('apiUrl').value||'').trim()||DEFAULT_API })); } catch (_) {}
 }
 
 function fetchJsonp(baseUrl, params, timeoutMs = 12000) {
@@ -442,55 +421,34 @@ async function requestBackend(force = true) {
   const params = { op: 'hang_doi', force: force ? '1' : '0' };
   try {
     const res = await fetch(`${url}?op=hang_doi&force=${force ? '1' : '0'}`, { cache: 'no-store' });
-    const data = JSON.parse(await res.text());
-    return { data, via: 'FETCH' };
+    return { data: JSON.parse(await res.text()), via: 'FETCH' };
   } catch (fetchErr) {
-    try {
-      const data = await fetchJsonp(url, params);
-      return { data, via: 'JSONP' };
-    } catch (_) {
-      throw new Error(`FETCH/JSONP lỗi: ${fetchErr.message || fetchErr}`);
-    }
+    try { return { data: await fetchJsonp(url, params), via: 'JSONP' }; }
+    catch (_) { throw new Error(`FETCH/JSONP lỗi: ${fetchErr.message || fetchErr}`); }
   }
 }
 
 function ingestPayload(data) {
-  if (Array.isArray(data?.customers)) {
-    BE_CUSTOMERS = data.customers.map(c => String(c?.customer || c?.name || c).trim()).filter(Boolean);
-  }
+  if (Array.isArray(data?.customers)) BE_CUSTOMERS = data.customers.map(c => String(c?.customer || c?.name || c).trim()).filter(Boolean);
   const raw = Array.isArray(data?.items) ? data.items : [];
   const map = new Map(ROWS.map(r => [r.order_number, r]));
   let count = 0;
-
   raw.forEach(it => {
     const list = Array.isArray(it?.orders) && it.orders.length ? it.orders : [it?.order_number || it?.order_norm];
-    const cust = String(it?.customer || '').trim();
-    const sheet = String(it?.source_tab || it?.sheet_tab || '').trim();
-    const dt = toDayKey(it?.synced_at || it?.date || it?.updated_at || '');
+    const cust = String(it?.customer || '').trim(), sheet = String(it?.source_tab || it?.sheet_tab || '').trim(), dt = toDayKey(it?.synced_at || it?.date || it?.updated_at || '');
     list.forEach(oRaw => {
-      const ord = normOrd(oRaw);
-      if (!ord) return;
+      const ord = normOrd(oRaw); if (!ord) return;
       const skuRaw = String(it?.sku || '').trim();
       map.set(ord, {
-        order_number: ord,
-        customer: cust || map.get(ord)?.customer || '',
-        source_tab: sheet || map.get(ord)?.source_tab || '',
-        date: dt || map.get(ord)?.date || '',
-        batch_id: isUrlLike(it?.batch_id) ? '' : String(it?.batch_id || '').trim(),
-        material: isUrlLike(it?.material) ? '' : String(it?.material || '').trim(),
-        qty: Number(it?.qty || it?.qty_sheets || 1) || 1,
-        sku: isUrlLike(skuRaw) ? '' : skuRaw,
-        note: isUrlLike(it?.note) ? '' : String(it?.note || '').trim(),
-        printed: Boolean(map.get(ord)?.printed)
+        order_number:ord, customer:cust||map.get(ord)?.customer||'', source_tab:sheet||map.get(ord)?.source_tab||'',
+        date:dt||map.get(ord)?.date||'', batch_id:isUrlLike(it?.batch_id)?'':String(it?.batch_id||'').trim(),
+        material:isUrlLike(it?.material)?'':String(it?.material||'').trim(), qty:Number(it?.qty||it?.qty_sheets||1)||1,
+        sku:isUrlLike(skuRaw)?'':skuRaw, note:isUrlLike(it?.note)?'':String(it?.note||'').trim(), printed:Boolean(map.get(ord)?.printed)
       });
       count++;
     });
   });
-
-  if (count > 0) {
-    ROWS = Array.from(map.values());
-    if (!SELECTED.size) SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number));
-  }
+  if (count > 0) { ROWS = Array.from(map.values()); if (!SELECTED.size) SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number)); }
   return count;
 }
 
@@ -498,16 +456,11 @@ async function syncNow(force = true) {
   $('syncStatus').textContent = 'Đang tự lấy đơn từ BE...';
   try {
     const { data, via } = await requestBackend(force);
-    const added = ingestPayload(data);
-    saveState();
-    $('diagPill').className = added ? 'pill ok' : 'pill warn';
-    $('diagPill').textContent = `${via} · ${added} dòng`;
-    $('syncStatus').textContent = added
-      ? `Đã đồng bộ ${added} đơn lúc ${new Date().toLocaleTimeString('vi-VN')}`
-      : `BE trả 0 đơn (kiểm tra deployment / tab ĐƠN_THÔ_AZ)`;
+    const added = ingestPayload(data); saveState();
+    $('diagPill').className = added ? 'pill ok' : 'pill warn'; $('diagPill').textContent = `${via} · ${added} dòng`;
+    $('syncStatus').textContent = added ? `Đã đồng bộ ${added} đơn lúc ${new Date().toLocaleTimeString('vi-VN')}` : `BE trả 0 đơn`;
   } catch (err) {
-    $('diagPill').className = 'pill err';
-    $('diagPill').textContent = 'Lỗi kết nối';
+    $('diagPill').className = 'pill err'; $('diagPill').textContent = 'Lỗi kết nối';
     $('syncStatus').textContent = `${err.message} (cache: ${ROWS.length} dòng)`;
   }
   render();
@@ -522,8 +475,8 @@ function barcodeUrl(code) {
   } catch (_) { return ''; }
 }
 
-function getProfileKey() { return ACTIVE_CUST === 'ALL' ? 'DEFAULT' : ACTIVE_CUST; }
-function getActiveFieldKeys() { return CUST_PROFILES[getProfileKey()] || CUST_PROFILES.DEFAULT || []; }
+const getProfileKey = () => ACTIVE_CUST === 'ALL' ? 'DEFAULT' : ACTIVE_CUST;
+const getActiveFieldKeys = () => CUST_PROFILES[getProfileKey()] || CUST_PROFILES.DEFAULT || [];
 
 function buildAutoInfoText(r) {
   const lines = [];
@@ -542,7 +495,6 @@ function expandVar(tplStr, r) {
     .replace(/\{BATCH\}/g, r.batch_id || '').replace(/\{MAT\}/g, r.material || '')
     .replace(/\{QTY\}/g, String(r.qty ?? 1)).replace(/\{SKU\}/g, r.sku || '').replace(/\{NOTE\}/g, r.note || '');
 }
-
 const renderZoneContent = (z, r) => z.type === 'AUTO_INFO' ? buildAutoInfoText(r) : expandVar(z.text, r);
 
 function getFilteredRows() {
@@ -557,22 +509,14 @@ function getFilteredRows() {
 }
 
 function renderPalette() {
-  const bar = $('dragPalette');
-  if (bar.dataset.ready) return;
-  bar.dataset.ready = '1';
+  const bar = $('dragPalette'); if (bar.dataset.ready) return; bar.dataset.ready = '1';
   FIELD_META.forEach(f => {
-    const el = document.createElement('span');
-    el.className = 'drag-pill'; el.draggable = true; el.textContent = `+ ${f.label}`;
+    const el = document.createElement('span'); el.className = 'drag-pill'; el.draggable = true; el.textContent = `+ ${f.label}`;
     el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify(f)));
     el.addEventListener('click', () => {
-      const z = getSelectedZone() || TPL.zones[0];
-      if (!z) return;
-      if (z.type === 'AUTO_INFO') {
-        const cur = new Set(getActiveFieldKeys()); cur.add(f.key);
-        CUST_PROFILES[getProfileKey()] = Array.from(cur); renderFilters();
-      } else {
-        z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
-      }
+      const z = getSelectedZone() || TPL.zones[0]; if (!z) return;
+      if (z.type === 'AUTO_INFO') { const cur = new Set(getActiveFieldKeys()); cur.add(f.key); CUST_PROFILES[getProfileKey()] = Array.from(cur); renderFilters(); }
+      else z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
       renderEditor(); renderLabels();
     });
     bar.appendChild(el);
@@ -580,10 +524,8 @@ function renderPalette() {
 }
 
 function renderFilters() {
-  const custSet = new Set(BE_CUSTOMERS);
-  ROWS.forEach(r => r.customer && custSet.add(r.customer));
-  const custs = ['ALL', ...Array.from(custSet)];
-  if (!custs.includes(ACTIVE_CUST)) ACTIVE_CUST = 'ALL';
+  const custSet = new Set(BE_CUSTOMERS); ROWS.forEach(r => r.customer && custSet.add(r.customer));
+  const custs = ['ALL', ...Array.from(custSet)]; if (!custs.includes(ACTIVE_CUST)) ACTIVE_CUST = 'ALL';
   $('custCount').textContent = custs.length - 1;
   $('custSelect').innerHTML = custs.map(c => `<option value="${c}" ${ACTIVE_CUST===c?'selected':''}>${c==='ALL'?'Tất cả khách':c}</option>`).join('');
   $('custChips').innerHTML = custs.slice(0, 12).map(c => `<button type="button" class="chip ${ACTIVE_CUST===c?'active':''}" data-c="${c}">${c==='ALL'?'Tất cả':c}</button>`).join('');
@@ -602,12 +544,10 @@ function renderFilters() {
 }
 
 function renderEditor() {
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
-  const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
-  TPL.wMm = wMm; TPL.hMm = hMm;
-  $('stageDims').textContent = `${wMm} × ${hMm} mm`;
-  const sc = Math.min(540 / wMm, 230 / hMm, 5.4);
-  const cv = $('canvas'); cv.style.width = Math.round(wMm * sc) + 'px'; cv.style.height = Math.round(hMm * sc) + 'px';
+  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  TPL.wMm = wMm; TPL.hMm = hMm; $('stageDims').textContent = `${wMm} × ${hMm} mm`;
+  const sc = Math.min(540 / wMm, 230 / hMm, 5.4), cv = $('canvas');
+  cv.style.width = Math.round(wMm * sc) + 'px'; cv.style.height = Math.round(hMm * sc) + 'px';
   const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'68118276PM-2', customer:'GEN', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
 
   cv.innerHTML = TPL.zones.map(z => {
@@ -624,9 +564,7 @@ function renderEditor() {
     zEl.addEventListener('drop', e => {
       e.preventDefault(); e.stopPropagation(); zEl.classList.remove('drop-over');
       try {
-        const f = JSON.parse(e.dataTransfer.getData('text/plain'));
-        SEL_ZONE_ID = zEl.dataset.id;
-        const z = getSelectedZone(); if (!z) return;
+        const f = JSON.parse(e.dataTransfer.getData('text/plain')); SEL_ZONE_ID = zEl.dataset.id; const z = getSelectedZone(); if (!z) return;
         if (z.type === 'AUTO_INFO') { const cur = new Set(getActiveFieldKeys()); cur.add(f.key); CUST_PROFILES[getProfileKey()] = Array.from(cur); renderFilters(); }
         else z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
         renderEditor(); renderLabels();
@@ -636,40 +574,46 @@ function renderEditor() {
   renderPropsOnly();
 }
 
+function addZone(type, name, text, w = 28, h = 28) {
+  const id = 'z_' + Date.now().toString(36);
+  const offset = (TPL.zones.length * 5) % 45;
+  TPL.zones.push({ id, name, type, x: 5 + offset, y: 5 + (offset % 30), w, h, font: type==='TEXT'?8:6.5, border: type!=='BARCODE', locked:false, text });
+  SEL_ZONE_ID = id; renderEditor(); renderLabels(); saveState();
+}
+
+$('btnAddText').onclick = () => addZone('TEXT', 'Ô chữ', '{ORDER}', 34, 22);
+$('btnAddQr').onclick = () => addZone('QR', 'QR', '{ORDER}', 22, 76);
+$('btnAddBar').onclick = () => addZone('BARCODE', 'Barcode', '{ORDER}', 45, 45);
+$('btnAddZone').onclick = () => addZone('AUTO_INFO', 'Thông tin', '', 34, 50);
+
 $('canvas').addEventListener('dragover', e => { e.preventDefault(); $('canvas').classList.add('drop-over'); });
 $('canvas').addEventListener('dragleave', () => $('canvas').classList.remove('drop-over'));
 $('canvas').addEventListener('drop', e => {
   e.preventDefault(); $('canvas').classList.remove('drop-over');
   try {
-    const f = JSON.parse(e.dataTransfer.getData('text/plain'));
-    const rect = $('canvas').getBoundingClientRect();
-    const id = 'z_' + Date.now().toString(36);
-    TPL.zones.push({ id, name:f.label, type:'TEXT', x:snap5(Math.max(0,Math.min(70,((e.clientX-rect.left)/rect.width)*100))), y:snap5(Math.max(0,Math.min(70,((e.clientY-rect.top)/rect.height)*100))), w:25, h:25, font:7.5, border:true, locked:false, text:`${f.label}: ${f.token}` });
-    SEL_ZONE_ID = id; renderEditor(); renderLabels();
+    const f = JSON.parse(e.dataTransfer.getData('text/plain')), rect = $('canvas').getBoundingClientRect();
+    addZone('TEXT', f.label, `${f.label}: ${f.token}`, 28, 24);
+    const z = getSelectedZone();
+    if (z) { z.x = snapMaybe(Math.max(0, Math.min(72, ((e.clientX-rect.left)/rect.width)*100))); z.y = snapMaybe(Math.max(0, Math.min(72, ((e.clientY-rect.top)/rect.height)*100))); renderEditor(); renderLabels(); }
   } catch (_) {}
 });
 
 function renderLabels() {
-  const vis = getFilteredRows();
-  $('rowCount').textContent = vis.length;
+  const vis = getFilteredRows(); $('rowCount').textContent = vis.length;
   $('queueList').innerHTML = vis.map(r => {
     const sel = SELECTED.has(r.order_number);
     return `<div class="q-row ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="q-code">${r.order_number}</div><div class="q-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="q-acts"><span class="pill ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span><button type="button" class="ok" style="padding:2px 8px;font-size:10.5px" data-print-one="${r.order_number}">In</button></div></div>`;
   }).join('') || '<div class="sync-note">Chưa có đơn khớp bộ lọc.</div>';
-
   $('queueList').querySelectorAll('[data-print-one]').forEach(btn => { btn.onclick = e => { e.stopPropagation(); printOne(btn.dataset.printOne); }; });
   $('queueList').querySelectorAll('.q-row').forEach(row => { row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderLabels(); }; });
 
   const chosen = vis.filter(r => SELECTED.has(r.order_number));
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
-  const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
-  $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length;
-  $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
+  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length; $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
 
   $('labelGrid').innerHTML = chosen.map(r => {
     const zonesHtml = TPL.zones.map(z => {
-      const rawTxt = renderZoneContent(z, r);
-      if (z.type === 'AUTO_INFO' && !rawTxt) return '';
+      const rawTxt = renderZoneContent(z, r); if (z.type === 'AUTO_INFO' && !rawTxt) return '';
       const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
       let inner = '';
       if (z.type === 'BARCODE') { const u = barcodeUrl(r.order_number); inner = u ? `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:contain" />` : ''; }
@@ -692,19 +636,27 @@ document.addEventListener('pointerdown', e => {
   const rzId = e.target.dataset?.rz; const zEl = e.target.closest('.zone'); if (!zEl) return;
   SEL_ZONE_ID = zEl.dataset.id; const z = getSelectedZone(); if (!z) return;
   cv.querySelectorAll('.zone').forEach(el => el.classList.toggle('sel', el.dataset.id === SEL_ZONE_ID));
-  renderPropsOnly();
-  if (z.locked) return;
+  renderPropsOnly(); if (z.locked) return;
 
-  isDraggingZone = true;
+  isDraggingZone = true; zEl.classList.add('dragging');
   const rect = cv.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, orig = { x:z.x, y:z.y, w:z.w, h:z.h }, isRz = Boolean(rzId);
-  const onMove = ev => {
-    const dx = ((ev.clientX - sx) / rect.width) * 100, dy = ((ev.clientY - sy) / rect.height) * 100;
-    if (isRz) { z.w = Math.max(10, Math.min(100 - orig.x, snap5(orig.w + dx))); z.h = Math.max(10, Math.min(100 - orig.y, snap5(orig.h + dy))); }
-    else { z.x = Math.max(0, Math.min(100 - orig.w, snap5(orig.x + dx))); z.y = Math.max(0, Math.min(100 - orig.h, snap5(orig.y + dy))); }
+  let rafId = null, latestEv = null;
+  const applyFrame = () => {
+    rafId = null; if (!latestEv) return;
+    const dx = ((latestEv.clientX - sx) / rect.width) * 100, dy = ((latestEv.clientY - sy) / rect.height) * 100;
+    if (isRz) { z.w = Math.max(10, Math.min(100 - orig.x, round1(orig.w + dx))); z.h = Math.max(10, Math.min(100 - orig.y, round1(orig.h + dy))); }
+    else { z.x = Math.max(0, Math.min(100 - orig.w, round1(orig.x + dx))); z.y = Math.max(0, Math.min(100 - orig.h, round1(orig.y + dy))); }
     zEl.style.left = z.x + '%'; zEl.style.top = z.y + '%'; zEl.style.width = z.w + '%'; zEl.style.height = z.h + '%';
-    renderPropsOnly();
   };
-  const onUp = () => { isDraggingZone = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); saveState(); renderLabels(); };
+  const onMove = ev => { latestEv = ev; if (!rafId) rafId = requestAnimationFrame(applyFrame); };
+  const onUp = () => {
+    if (rafId) cancelAnimationFrame(rafId); applyFrame();
+    z.x = Math.max(0, Math.min(100 - z.w, snapMaybe(z.x))); z.y = Math.max(0, Math.min(100 - z.h, snapMaybe(z.y)));
+    z.w = Math.max(10, Math.min(100 - z.x, snapMaybe(z.w))); z.h = Math.max(10, Math.min(100 - z.y, snapMaybe(z.h)));
+    zEl.classList.remove('dragging'); isDraggingZone = false;
+    window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+    renderEditor(); renderLabels();
+  };
   window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 });
 
@@ -716,20 +668,19 @@ $('btnClearFields').onclick = () => { CUST_PROFILES[getProfileKey()] = []; rende
 $('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveState(); $('syncStatus').textContent = `Đã lưu hồ sơ cho ${getProfileKey()}`; };
 $('btnToggleEditor').onclick = () => $('editorBox').classList.toggle('hide');
 $('zoneSel').onchange = e => { SEL_ZONE_ID = e.target.value; renderEditor(); };
-$('btnLockZone').onclick = () => updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas: true, rebuildLabels: false });
+$('btnLockZone').onclick = () => updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas:true, rebuildLabels:false });
 
-$('zX').oninput = () => updateSelectedZone(z => { z.x = Math.max(0, Math.min(100 - z.w, snap5($('zX').value))); });
-$('zY').oninput = () => updateSelectedZone(z => { z.y = Math.max(0, Math.min(100 - z.h, snap5($('zY').value))); });
-$('zW').oninput = () => updateSelectedZone(z => { z.w = Math.max(10, Math.min(100 - z.x, snap5($('zW').value))); });
-$('zH').oninput = () => updateSelectedZone(z => { z.h = Math.max(10, Math.min(100 - z.y, snap5($('zH').value))); });
-$('zFont').oninput = () => updateSelectedZone(z => { z.font = Math.max(4, Math.min(24, Number($('zFont').value || 7))); }, { rebuildCanvas: true });
-$('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value; }, { rebuildCanvas: true });
-$('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas: true });
-$('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas: true });
+$('zX').oninput = () => updateSelectedZone(z => { z.x = Math.max(0, Math.min(100 - z.w, round1($('zX').value))); });
+$('zY').oninput = () => updateSelectedZone(z => { z.y = Math.max(0, Math.min(100 - z.h, round1($('zY').value))); });
+$('zW').oninput = () => updateSelectedZone(z => { z.w = Math.max(10, Math.min(100 - z.x, round1($('zW').value))); });
+$('zH').oninput = () => updateSelectedZone(z => { z.h = Math.max(10, Math.min(100 - z.y, round1($('zH').value))); });
+$('zFont').oninput = () => updateSelectedZone(z => { z.font = Math.max(4, Math.min(24, Number($('zFont').value || 7))); }, { rebuildCanvas:true });
+$('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value; }, { rebuildCanvas:true });
+$('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas:true });
+$('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas:true });
 
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = PRESETS[b.dataset.preset]; if (!p) return; TPL = JSON.parse(JSON.stringify(p)); SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); });
 $('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
-$('btnAddZone').onclick = () => { const id = 'z_' + Date.now().toString(36); TPL.zones.push({ id, name:'Ô tự động', type:'AUTO_INFO', x:5, y:5, w:30, h:40, font:7, border:true, locked:false, text:'' }); SEL_ZONE_ID = id; renderEditor(); renderLabels(); };
 $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id || ''; renderEditor(); renderLabels(); };
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
@@ -763,10 +714,7 @@ function resetPoll() {
 }
 $('autoSec').onchange = resetPoll;
 
-loadState();
-render();
-syncNow(true);
-resetPoll();
+loadState(); render(); syncNow(true); resetPoll();
 </script>
 </body>
 </html>
