@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem</title>
+  <title>NTH In Tem Nhiệt Pro</title>
   <style id="dynamicPrintPage">
     @page { size: 70mm 50mm; margin: 0; }
   </style>
@@ -17,7 +17,7 @@
     html, body {
       margin:0; width:100%; min-height:100vh; background:var(--bg); color:var(--ink);
       font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif; font-size:13px; line-height:1.35;
-      -webkit-font-smoothing:antialiased;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility;
     }
     .app { width:100%; min-height:100vh; padding:10px; display:flex; flex-direction:column; gap:8px; }
     .box { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
@@ -60,8 +60,8 @@
 
     .stack { display:flex; flex-direction:column; gap:10px; }
     .tpl-strip { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:7px; }
-    .dim { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:#fff; }
-    .dim input { width:46px; border:0; padding:1px; text-align:center; font-weight:700; }
+    .dim { display:inline-flex; align-items:center; gap:3px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:#fff; }
+    .dim input { width:44px; border:0; padding:1px; text-align:center; font-weight:700; }
 
     .chips { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
     .field-chip { border:1px solid var(--border-strong); background:#fff; border-radius:4px; padding:3px 8px; font-size:11.5px; font-weight:600; cursor:grab; }
@@ -72,7 +72,6 @@
 
     .stage { background:#e5e7eb; border:1px solid var(--border-strong); border-radius:8px; padding:18px; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
     .canvas { position:relative; background:#fff; border:1.5px solid var(--ink); user-select:none; touch-action:none; overflow:visible; }
-    .canvas.drop-over { outline:2px solid var(--accent-2); }
     .zone { position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px; overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
     .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
     .zone.dragging { cursor:grabbing; z-index:20; border-color:var(--accent-2); }
@@ -100,26 +99,38 @@
     .field-btn.on { background:var(--accent-2); border-color:var(--accent-2); color:#fff; }
     .align-btn.on { background:var(--ink); border-color:var(--ink); color:#fff; }
 
+    /* Thanh cấu hình in nhiệt */
+    .thermal-bar {
+      background:#f8fafc; border:1px solid var(--border); border-radius:8px;
+      padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+
     .preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:10px; }
     .tem { border:1px solid var(--border); border-radius:8px; padding:8px; background:#fff; display:flex; flex-direction:column; gap:6px; }
     .tem.done { border-color:#86efac; background:#f0fdf4; }
     .tem-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; max-width:100%; }
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
+    .print-sheet-host { display:none; }
     .hide { display:none !important; }
 
+    /* Cô lập tuyệt đối vùng in nhiệt: KHÔNG BAO GIỜ in giao diện web */
     @media print {
       html, body { background:#fff !important; margin:0 !important; padding:0 !important; width:auto !important; min-height:0 !important; }
-      .no-print, .tem-foot { display:none !important; }
-      .app, .workspace, .stack, .box { display:block !important; width:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:#fff !important; }
-      .preview { display:block !important; }
-      .tem { display:block !important; border:0 !important; padding:0 !important; break-inside:avoid; page-break-inside:avoid; }
-      .tem.print-roll { page-break-after:always; break-after:page; }
-      .tem.print-roll:last-child { page-break-after:auto; break-after:auto; }
-      .tem-sheet { border:0 !important; }
-      body.print-grid-mode .preview { display:flex !important; flex-wrap:wrap !important; gap:2mm !important; }
-      body.print-grid-mode .tem { display:inline-block !important; page-break-after:auto !important; }
-      body.print-no-border .r-zone { border:0 !important; }
+      body.printing-labels-only > .app { display:none !important; }
+      body.printing-labels-only > .print-sheet-host {
+        display:block !important; margin:0 !important; padding:0 !important; background:#fff !important;
+      }
+      .p-row {
+        display:flex; flex-direction:row; align-items:flex-start;
+        page-break-after:always; break-after:page;
+        break-inside:avoid; page-break-inside:avoid;
+      }
+      .p-row:last-child { page-break-after:auto; break-after:auto; }
+      .p-cell { position:relative; background:#fff; overflow:hidden; flex:0 0 auto; }
+      .p-cell .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+      body.print-no-border .p-cell .r-zone { border:0 !important; }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -129,7 +140,7 @@
 <div class="app">
   <div class="box bar no-print">
     <div class="group">
-      <b style="font-size:15px">NTH In Tem</b>
+      <b style="font-size:15px">NTH In Tem Nhiệt</b>
       <span class="meta" id="syncStatus">Đang tải...</span>
     </div>
     <div class="group">
@@ -272,20 +283,36 @@
       </div>
 
       <div class="box">
-        <div class="bar no-print" style="margin-bottom:8px">
+        <!-- Bảng điều khiển In Nhiệt & Xuất ảnh đúng kích thước -->
+        <div class="thermal-bar no-print">
           <div class="group">
-            <b>Xem trước (<span id="prevCnt">0</span>)</b>
-            <span class="tag" id="diagPill">Đang tải...</span>
-            <span class="tag" id="donePill">0 đã in</span>
-          </div>
-          <div class="group">
-            <select id="printMode">
-              <option value="roll" selected>Cuộn nhiệt (1 tem/trang)</option>
-              <option value="grid">Gộp lưới</option>
+            <b style="font-size:12.5px">In nhiệt:</b>
+            <select id="thermalCols" title="Số tem trên 1 hàng cuộn">
+              <option value="1" selected>1 tem / hàng</option>
+              <option value="2">2 tem / hàng</option>
+              <option value="3">3 tem / hàng</option>
+            </select>
+            <span class="dim">Khe ngang <input id="gapX" type="number" step="0.5" value="2" />mm</span>
+            <span class="dim">Lề X <input id="offX" type="number" step="0.5" value="0" />mm</span>
+            <span class="dim">Lề Y <input id="offY" type="number" step="0.5" value="0" />mm</span>
+            <select id="imgDpi" title="Độ phân giải ảnh chép/tải">
+              <option value="203">203 DPI (Nhiệt)</option>
+              <option value="300" selected>300 DPI (Nét)</option>
             </select>
             <label class="meta"><input type="checkbox" id="chkPrintNoBorder" checked /> Bỏ viền khi in</label>
-            <button type="button" id="btnMarkPrinted">Đánh dấu đã in</button>
+          </div>
+          <div class="group">
+            <span class="tag" id="pageRollSize">Khổ cuộn: 70×50 mm</span>
+            <button type="button" id="btnMarkPrinted">Đã in</button>
             <button type="button" class="ok" id="btnPrintSelected">In hàng loạt (<span id="selCnt">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="bar no-print" style="margin-bottom:8px">
+          <span class="meta">Xem trước (<b id="prevCnt">0</b>) · Bấm <b>Chép ảnh</b> hoặc <b>PNG</b> trên từng tem để lấy đúng kích thước setup</span>
+          <div class="group">
+            <span class="tag" id="diagPill">Đang tải...</span>
+            <span class="tag" id="donePill">0 đã in</span>
           </div>
         </div>
         <div class="preview" id="labelGrid"></div>
@@ -294,8 +321,11 @@
   </div>
 </div>
 
+<!-- Khung ẩn chuyên dùng để in cô lập, không dính giao diện web -->
+<div class="print-sheet-host" id="printSheetHost"></div>
+
 <script>
-const LS_KEY = 'nth_qr_unified_v17';
+const LS_KEY = 'nth_qr_thermal_pro_v18';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FIELD_META = [
   { key:'order_number', label:'Mã đơn', token:'{ORDER}' },
@@ -350,9 +380,7 @@ function migrateOldTemplates() {
   Object.keys(localStorage).filter(k => k.startsWith('nth_qr_')).forEach(k => {
     try {
       const p = JSON.parse(localStorage.getItem(k) || 'null');
-      if (p?.savedTemplates && typeof p.savedTemplates === 'object') {
-        Object.assign(merged, p.savedTemplates);
-      }
+      if (p?.savedTemplates && typeof p.savedTemplates === 'object') Object.assign(merged, p.savedTemplates);
     } catch (_) {}
   });
   return merged;
@@ -369,16 +397,17 @@ function loadState() {
     if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
     if (s?.savedTemplates) SAVED_TEMPLATES = Object.assign(recovered, s.savedTemplates);
     ACTIVE_SAVED_TPL = String(s?.activeSavedTpl || '');
-    if (ACTIVE_SAVED_TPL && SAVED_TEMPLATES[ACTIVE_SAVED_TPL]) {
-      TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[ACTIVE_SAVED_TPL]));
-    } else if (s?.tpl?.zones?.length) {
-      TPL = s.tpl;
-    }
+    if (ACTIVE_SAVED_TPL && SAVED_TEMPLATES[ACTIVE_SAVED_TPL]) TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[ACTIVE_SAVED_TPL]));
+    else if (s?.tpl?.zones?.length) TPL = s.tpl;
     TPL.zones = (TPL.zones || []).map(z => Object.assign({ locked:false, align:'left' }, z));
     SEL_ZONE_ID = TPL.zones[0]?.id || '';
     $('lblW').value = TPL.wMm || 70; $('lblH').value = TPL.hMm || 50;
+    if (s?.thermalCols) $('thermalCols').value = String(s.thermalCols);
+    if (typeof s?.gapX === 'number') $('gapX').value = s.gapX;
+    if (typeof s?.offX === 'number') $('offX').value = s.offX;
+    if (typeof s?.offY === 'number') $('offY').value = s.offY;
+    if (s?.imgDpi) $('imgDpi').value = String(s.imgDpi);
     if ($('chkAutoClearTam')) $('chkAutoClearTam').checked = Boolean(s?.autoClearTam);
-    if ($('printMode') && s?.printMode) $('printMode').value = s.printMode;
     if ($('chkPrintNoBorder') && typeof s?.printNoBorder === 'boolean') $('chkPrintNoBorder').checked = s.printNoBorder;
   } catch (_) {}
   if (Object.keys(recovered).length) saveState();
@@ -390,19 +419,170 @@ function saveState() {
       rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
       custProfiles:CUST_PROFILES, tpl:TPL, savedTemplates:SAVED_TEMPLATES,
       activeSavedTpl:ACTIVE_SAVED_TPL, autoClearTam:Boolean($('chkAutoClearTam')?.checked),
-      printMode:$('printMode')?.value || 'roll', printNoBorder:Boolean($('chkPrintNoBorder')?.checked)
+      thermalCols:Number($('thermalCols')?.value || 1),
+      gapX:Number($('gapX')?.value || 0), offX:Number($('offX')?.value || 0), offY:Number($('offY')?.value || 0),
+      imgDpi:Number($('imgDpi')?.value || 300),
+      printNoBorder:Boolean($('chkPrintNoBorder')?.checked)
     }));
   } catch (_) {}
 }
 
+function getThermalGeometry() {
+  const wMm = Math.max(20, Number($('lblW').value || TPL.wMm || 70));
+  const hMm = Math.max(12, Number($('lblH').value || TPL.hMm || 50));
+  const cols = Math.max(1, Math.min(3, Number($('thermalCols')?.value || 1)));
+  const gapX = Math.max(0, Number($('gapX')?.value || 0));
+  const offX = Number($('offX')?.value || 0);
+  const offY = Number($('offY')?.value || 0);
+  const totalWMm = round1(cols * wMm + (cols - 1) * gapX + Math.max(0, offX));
+  const totalHMm = round1(hMm + Math.max(0, offY));
+  return { wMm, hMm, cols, gapX, offX, offY, totalWMm, totalHMm };
+}
+
 function applyPrintPageSize() {
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70));
-  const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
-  const mode = $('printMode')?.value || 'roll';
-  $('dynamicPrintPage').textContent = mode === 'grid' ? '@page { size: auto; margin: 4mm; }' : `@page { size: ${wMm}mm ${hMm}mm; margin: 0; }`;
-  document.body.classList.toggle('print-grid-mode', mode === 'grid');
+  const g = getThermalGeometry();
+  $('pageRollSize').textContent = `Khổ cuộn: ${g.totalWMm}×${g.totalHMm} mm (${g.cols} tem/hàng)`;
+  $('dynamicPrintPage').textContent = `@page { size: ${g.totalWMm}mm ${g.totalHMm}mm; margin: 0; }`;
   document.body.classList.toggle('print-no-border', Boolean($('chkPrintNoBorder')?.checked));
 }
+
+function buildSingleLabelInnerHtml(r) {
+  return TPL.zones.map(z => {
+    const rawTxt = renderZoneContent(z, r);
+    if (z.type === 'AUTO_INFO' && !rawTxt) return '';
+    const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
+    let inner = z.type === 'BARCODE'
+      ? (barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '')
+      : z.type === 'QR'
+        ? makeRealQrHtml(rawTxt || r.order_number)
+        : `<div style="font-size:${z.font||7}pt;font-weight:700;text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
+    return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
+  }).join('');
+}
+
+function runThermalPrint(rowsToPrint, onAfter) {
+  if (!rowsToPrint.length) return;
+  applyPrintPageSize();
+  const g = getThermalGeometry();
+  const host = $('printSheetHost');
+  const chunks = [];
+  for (let i = 0; i < rowsToPrint.length; i += g.cols) {
+    chunks.push(rowsToPrint.slice(i, i + g.cols));
+  }
+
+  host.innerHTML = chunks.map(rowItems => {
+    const cells = rowItems.map((r, idx) => {
+      const ml = idx === 0 ? `${g.offX}mm` : `${g.gapX}mm`;
+      return `<div class="p-cell" style="width:${g.wMm}mm;height:${g.hMm}mm;margin-left:${ml};margin-top:${g.offY}mm;">${buildSingleLabelInnerHtml(r)}</div>`;
+    }).join('');
+    return `<div class="p-row" style="width:${g.totalWMm}mm;height:${g.totalHMm}mm;">${cells}</div>`;
+  }).join('');
+
+  document.body.classList.add('printing-labels-only');
+  const cleanup = () => {
+    document.body.classList.remove('printing-labels-only');
+    host.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+    if (typeof onAfter === 'function') onAfter();
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(() => window.print(), 40);
+}
+
+/* Xuất / Chép ảnh PNG đúng kích thước vật lý (mm -> px theo DPI) */
+const mmToPx = (mm, dpi) => Math.max(1, Math.round((Number(mm) / 25.4) * dpi));
+
+function loadImage(src) {
+  return new Promise(res => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+
+function svgHtmlToImage(svgHtml) {
+  const m = String(svgHtml).match(/<svg[\s\S]*<\/svg>/i);
+  if (!m) return loadImage(svgHtml.match(/src="([^"]+)"/i)?.[1] || '');
+  return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m[0]));
+}
+
+async function renderLabelToCanvas(row, wMm, hMm, dpi) {
+  const canvas = document.createElement('canvas');
+  canvas.width = mmToPx(wMm, dpi);
+  canvas.height = mmToPx(hMm, dpi);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const hideBorder = Boolean($('chkPrintNoBorder')?.checked);
+  for (const z of TPL.zones) {
+    const rawTxt = renderZoneContent(z, row);
+    if (z.type === 'AUTO_INFO' && !rawTxt) continue;
+    const x = (z.x / 100) * canvas.width;
+    const y = (z.y / 100) * canvas.height;
+    const w = (z.w / 100) * canvas.width;
+    const h = (z.h / 100) * canvas.height;
+
+    if (z.border && !hideBorder) {
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(1, (dpi / 300) * 1.5);
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    if (z.type === 'QR') {
+      const img = await svgHtmlToImage(makeRealQrHtml(rawTxt || row.order_number));
+      if (img) ctx.drawImage(img, x, y, w, h);
+    } else if (z.type === 'BARCODE') {
+      const url = barcodeUrl(row.order_number);
+      if (url) {
+        const img = await loadImage(url);
+        if (img) ctx.drawImage(img, x, y, w, h);
+      }
+    } else {
+      const fontPx = ((z.font || 7) / 72) * dpi;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `700 ${fontPx}px "Inter","Segoe UI",Arial,sans-serif`;
+      ctx.textAlign = z.align || 'left';
+      ctx.textBaseline = 'top';
+      const pad = Math.max(2, (dpi / 300) * 4);
+      const tx = z.align === 'center' ? x + w / 2 : z.align === 'right' ? x + w - pad : x + pad;
+      String(rawTxt || '').split('\n').forEach((line, i) => ctx.fillText(line, tx, y + pad + i * fontPx * 1.18));
+    }
+  }
+  return canvas;
+}
+
+window.copyLabelPng = async ord => {
+  const r = ROWS.find(x => x.order_number === ord);
+  if (!r) return;
+  const dpi = Number($('imgDpi')?.value || 300);
+  const g = getThermalGeometry();
+  const canvas = await renderLabelToCanvas(r, g.wMm, g.hMm, dpi);
+  if (!navigator.clipboard?.write) {
+    $('syncStatus').textContent = 'Trình duyệt chặn chép ảnh — dùng nút PNG để tải.';
+    return;
+  }
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    $('syncStatus').textContent = `Đã chép ảnh ${g.wMm}×${g.hMm}mm (${canvas.width}×${canvas.height}px @ ${dpi}DPI) — ${ord}`;
+  }, 'image/png');
+};
+
+window.downloadLabelPng = async ord => {
+  const r = ROWS.find(x => x.order_number === ord);
+  if (!r) return;
+  const dpi = Number($('imgDpi')?.value || 300);
+  const g = getThermalGeometry();
+  const canvas = await renderLabelToCanvas(r, g.wMm, g.hMm, dpi);
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `${ord}_${g.wMm}x${g.hMm}mm_${dpi}dpi.png`;
+  a.click();
+  $('syncStatus').textContent = `Đã tải PNG ${g.wMm}×${g.hMm}mm (${canvas.width}×${canvas.height}px)`;
+};
 
 function toDayKey(raw) {
   if (!raw) return '';
@@ -617,7 +797,7 @@ function renderFilters() {
 
 function renderEditor() {
   renderSavedTemplatesDropdown();
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
+  const wMm = Math.max(20, Number($('lblW').value || TPL.wMm || 70)), hMm = Math.max(12, Number($('lblH').value || TPL.hMm || 50));
   TPL.wMm = wMm; TPL.hMm = hMm; $('stageDims').textContent = `${wMm} × ${hMm} mm`;
   applyPrintPageSize();
   const sc = Math.min(640 / wMm, 240 / hMm, 5.6), cv = $('canvas');
@@ -666,33 +846,36 @@ function renderLabels() {
   $('queueList').querySelectorAll('.row-item').forEach(row => row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderLabels(); });
 
   const chosen = vis.filter(r => SELECTED.has(r.order_number));
-  const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 70)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 50));
-  const rollClass = ($('printMode')?.value || 'roll') === 'roll' ? 'print-roll' : '';
+  const g = getThermalGeometry();
   $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length; $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
 
-  $('labelGrid').innerHTML = chosen.map(r => {
-    const zonesHtml = TPL.zones.map(z => {
-      const rawTxt = renderZoneContent(z, r); if (z.type === 'AUTO_INFO' && !rawTxt) return '';
-      const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
-      let inner = z.type === 'BARCODE' ? (barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '') : z.type === 'QR' ? makeRealQrHtml(rawTxt || r.order_number) : `<div style="font-size:${z.font||7}pt;font-weight:700;text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
-      return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
-    }).join('');
-    return `<div class="tem ${rollClass} ${r.printed?'done':''}"><div class="tem-sheet" style="width:${wMm}mm;height:${hMm}mm">${zonesHtml}</div><div class="tem-foot bar" style="font-size:11px"><span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span><div class="group"><button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button><button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button></div></div></div>`;
-  }).join('') || '<div class="meta">Chọn đơn bên trái để xem trước.</div>';
+  $('labelGrid').innerHTML = chosen.map(r => `
+    <div class="tem ${r.printed?'done':''}">
+      <div class="tem-sheet" style="width:${g.wMm}mm;height:${g.hMm}mm">${buildSingleLabelInnerHtml(r)}</div>
+      <div class="tem-foot bar" style="font-size:11px">
+        <span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span>
+        <div class="group">
+          <button type="button" style="padding:2px 7px;font-size:11px" onclick="copyLabelPng('${r.order_number}')">Chép ảnh</button>
+          <button type="button" style="padding:2px 7px;font-size:11px" onclick="downloadLabelPng('${r.order_number}')">PNG</button>
+          <button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button>
+          <button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div class="meta">Chọn đơn bên trái để xem trước.</div>';
   saveState();
 }
 
 function render() { renderPalette(); renderFilters(); renderEditor(); renderLabels(); }
 
 window.togglePrint = ord => { const r = ROWS.find(x => x.order_number === ord); if (r) { r.printed = !r.printed; renderLabels(); } };
-window.printOne = ord => { SELECTED = new Set([ord]); renderLabels(); setTimeout(() => finishPrint(false), 60); };
-
-async function finishPrint(batchMode) {
-  applyPrintPageSize(); window.print();
-  ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; });
-  renderLabels();
-  if ($('chkAutoClearTam')?.checked && (loadedFromTam || batchMode)) await clearSheetTam(true);
-}
+window.printOne = ord => {
+  const r = ROWS.find(x => x.order_number === ord); if (!r) return;
+  runThermalPrint([r], async () => {
+    r.printed = true; renderLabels();
+    if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true);
+  });
+};
 
 document.addEventListener('pointerdown', e => {
   const cv = $('canvas'); if (!cv || !cv.contains(e.target) || e.target.closest('.zone-toolbar')) return;
@@ -747,14 +930,21 @@ $('zFont').oninput = () => updateSelectedZone(z => { z.font = Math.max(4, Math.m
 $('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value; }, { rebuildCanvas:true });
 $('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas:true });
 $('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas:true });
-$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
+$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; $('presetSelect').value = 'ORDER_95x45'; render(); };
 $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id||''; renderEditor(); renderLabels(); };
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
 $('btnMarkPrinted').onclick = () => { getFilteredRows().forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; }); renderLabels(); };
-$('btnPrintSelected').onclick = () => { if (!SELECTED.size) return; finishPrint(true); };
-$('printMode').onchange = () => { applyPrintPageSize(); renderLabels(); };
-$('chkPrintNoBorder').onchange = () => { applyPrintPageSize(); saveState(); };
+$('btnPrintSelected').onclick = () => {
+  const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number));
+  if (!chosen.length) return;
+  runThermalPrint(chosen, async () => {
+    chosen.forEach(r => { r.printed = true; });
+    renderLabels();
+    if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true);
+  });
+};
+['thermalCols','gapX','offX','offY','imgDpi','chkPrintNoBorder'].forEach(id => $(id).onchange = () => { applyPrintPageSize(); saveState(); });
 $('qSearch').oninput = renderLabels;
 $('lblW').oninput = () => { renderEditor(); renderLabels(); };
 $('lblH').oninput = () => { renderEditor(); renderLabels(); };
