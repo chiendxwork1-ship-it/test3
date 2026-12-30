@@ -74,21 +74,21 @@
     .tag.err { background:var(--err-soft); color:var(--err); }
 
     /* Shell Sidebar + Main */
-    .shell { display:grid; grid-template-columns:288px minmax(0,1fr); gap:10px; align-items:start; }
+    .shell { display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:start; }
     .shell.sidebar-collapsed { grid-template-columns:minmax(0,1fr); }
     .shell.sidebar-collapsed .sidebar { display:none; }
     @media (max-width:1040px) { .shell { grid-template-columns:1fr; } }
 
-    .sidebar { position:sticky; top:62px; display:flex; flex-direction:column; gap:10px; }
+    .sidebar { position:sticky; top:62px; display:flex; flex-direction:column; gap:6px; }
     @media (max-width:1040px) { .sidebar { position:static; } }
 
-    .sec { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:10px 0 5px; display:flex; justify-content:space-between; align-items:center; }
+    .sec { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:8px 0 4px; display:flex; justify-content:space-between; align-items:center; }
     .sec:first-child { margin-top:0; }
-    .seg { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
+    .seg { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px; }
     .seg button { padding:3px 7px; font-size:11px; }
     .seg button.active { background:var(--brand); border-color:var(--brand); color:#fff; }
 
-    .list { display:flex; flex-direction:column; gap:4px; max-height:calc(100vh - 380px); min-height:220px; overflow:auto; padding-right:2px; }
+    .list { display:flex; flex-direction:column; gap:4px; max-height:calc(100vh - 340px); min-height:220px; overflow:auto; padding-right:2px; }
     .row-item { border:1px solid var(--border); border-radius:6px; padding:6px 8px; display:grid; grid-template-columns:15px minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer; background:#fff; }
     .row-item:hover { border-color:#94a3b8; }
     .row-item.selected { border-color:var(--brand); background:#f0f9ff; }
@@ -97,21 +97,19 @@
 
     .main-col { display:flex; flex-direction:column; gap:10px; }
 
-    /* Cửa sổ tham chiếu nhỏ khi ở chế độ In, bung lớn khi ở chế độ Sửa */
-    .studio-dock { transition:all .15s ease; }
-    .studio-dock.ref-mode {
-      border-color:#93c5fd; background:#f8fbff;
+    /* Thẻ tham chiếu nhỏ gọn (chỉ đọc) ở chế độ In */
+    .ref-strip {
+      display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+      background:var(--subtle); border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px;
     }
-    .studio-dock.ref-mode .studio-body {
-      max-height:250px; overflow:auto;
+    .ref-mini-wrap {
+      display:inline-flex; align-items:center; gap:10px;
     }
-    .studio-dock.ref-mode .stage {
-      min-height:145px; padding:12px;
-    }
-    .studio-dock.ref-mode .studio-grid {
-      grid-template-columns:minmax(0,1fr) 235px;
+    .ref-mini-sheet {
+      position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; flex:0 0 auto;
     }
 
+    /* Bàn dựng đầy đủ ở chế độ Sửa */
     .tpl-strip { background:var(--subtle); border:1px solid var(--border); border-radius:var(--radius); padding:8px 10px; display:flex; flex-direction:column; gap:7px; }
     .dim { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:#fff; }
     .dim input { width:44px; border:0; padding:1px; text-align:center; font-weight:700; box-shadow:none; }
@@ -119,10 +117,10 @@
     .field-chip { border:1px solid var(--border-strong); background:#fff; border-radius:5px; padding:3px 8px; font-size:11px; font-weight:600; cursor:grab; color:var(--ink); }
     .field-chip:hover { border-color:var(--brand); color:var(--brand); background:#f0f9ff; }
 
-    .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:10px; align-items:start; }
-    @media (max-width:900px) { .studio-grid { grid-template-columns:1fr; } }
+    .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:10px; align-items:start; }
+    @media (max-width:960px) { .studio-grid { grid-template-columns:1fr; } }
 
-    .stage { background:#e6ebf1; border:1px solid var(--border-strong); border-radius:var(--radius); padding:22px 16px 16px; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
+    .stage { background:#e6ebf1; border:1px solid var(--border-strong); border-radius:var(--radius); padding:22px 16px 16px; min-height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
     .canvas { position:relative; background:#fff; border:1.5px solid var(--ink); user-select:none; touch-action:none; overflow:visible; }
     .zone { position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px; overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
     .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; overflow-wrap:anywhere; word-break:break-word; }
@@ -150,6 +148,12 @@
     .field-btn { padding:3px 5px; font-size:10.5px; justify-content:center; }
     .field-btn.on { background:var(--brand); border-color:var(--brand); color:#fff; }
     .align-btn.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+    .col-map-panel { background:#fff; border:1px solid var(--border); border-radius:6px; padding:7px 8px; display:flex; flex-direction:column; gap:6px; }
+    .col-map-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; max-height:175px; overflow:auto; }
+    .col-map-row { display:flex; align-items:center; gap:4px; font-size:10.5px; }
+    .col-map-row span { width:48px; color:var(--muted); font-weight:700; flex:0 0 auto; }
+    .col-map-row input { width:100%; padding:3px 5px; font-size:11px; }
 
     .thermal-bar { background:var(--subtle); border:1px solid var(--border); border-radius:var(--radius); padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     .preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:10px; }
@@ -194,13 +198,13 @@
   </div>
 
   <div class="shell" id="shell">
-    <!-- Sidebar trái cố định: Lọc + Hàng đợi đơn -->
+    <!-- Sidebar trái: Lọc + Hàng đợi đơn (tách hẳn khỏi hồ sơ 30 cột) -->
     <aside class="box sidebar">
       <div class="sec"><span>1. Khách hàng</span><span class="tag" id="custCount">0</span></div>
       <select id="custSelect" style="width:100%;font-weight:600"></select>
       <div class="seg" id="custChips"></div>
 
-      <div class="sec"><span>2. Tab / Nguồn đơn</span><span class="tag" id="sheetCount">0</span></div>
+      <div class="sec"><span>2. Tab nguồn</span><span class="tag" id="sheetCount">0</span></div>
       <select id="sheetSelect" style="width:100%"></select>
       <div class="seg" id="sheetChips"></div>
 
@@ -213,124 +217,140 @@
       </div>
 
       <div class="sec">
-        <span>Trường hồ sơ khách</span>
-        <div class="group">
-          <button type="button" style="padding:2px 6px;font-size:10.5px" id="btnClearFields">Bỏ hết</button>
-          <button type="button" style="padding:2px 6px;font-size:10.5px" id="btnSaveCustProfile">Lưu hồ sơ</button>
-        </div>
-      </div>
-      <div class="seg" id="fieldChips"></div>
-
-      <div class="sec">
         <span>4. Hàng đợi đơn (<span id="rowCount">0</span>)</span>
         <div class="group">
           <button type="button" style="padding:2px 6px;font-size:10.5px" id="btnSelAll">Chọn hết</button>
           <button type="button" style="padding:2px 6px;font-size:10.5px" id="btnClrAll">Bỏ chọn</button>
         </div>
       </div>
-      <input id="qSearch" placeholder="Tìm mã đơn, khách, tab, SKU..." style="width:100%;margin-bottom:6px" />
+      <input id="qSearch" placeholder="Tìm mã đơn, khách, tab, SKU..." style="width:100%;margin-bottom:4px" />
       <div class="list" id="queueList"></div>
     </aside>
 
-    <!-- Cột chính: Cửa sổ tham chiếu/sửa tem + Kiểm tem & In lô -->
+    <!-- Cột chính -->
     <main class="main-col">
-      <section class="box studio-dock ref-mode" id="studioBox">
-        <div class="bar" style="margin-bottom:7px">
-          <div class="group">
-            <b style="font-size:13px" id="studioTitle">Tham chiếu mẫu đang in</b>
-            <span class="tag" id="activeTplBadge">Mặc định</span>
+      <!-- Chế độ In: Thẻ tham chiếu mẫu nhỏ (chỉ đọc) -->
+      <section class="ref-strip" id="refStrip">
+        <div class="ref-mini-wrap">
+          <div class="ref-mini-sheet" id="refMiniSheet"></div>
+          <div>
+            <div class="group">
+              <b style="font-size:12.5px">Mẫu đang dùng:</b>
+              <span class="tag" id="refTplName">Mặc định</span>
+              <span class="meta" id="refTplDims">70 × 50 mm</span>
+            </div>
+            <div class="meta" id="refProfileInfo" style="margin-top:2px">Hồ sơ khách: DEFAULT</div>
           </div>
-          <div class="group">
-            <button type="button" id="btnSwitchMode">Mở rộng sửa tem</button>
-            <button type="button" id="btnToggleStudio">Thu gọn</button>
+        </div>
+        <div class="group">
+          <select id="quickTplSelect" style="min-width:155px;font-weight:600"></select>
+          <button type="button" id="btnOpenEditorMode">Sửa mẫu</button>
+        </div>
+      </section>
+
+      <!-- Chế độ Sửa: Bàn dựng mẫu + Hồ sơ & tên 30 cột theo khách -->
+      <section class="box hide" id="studioBox">
+        <div class="tpl-strip">
+          <div class="bar">
+            <div class="group">
+              <span class="meta" style="font-weight:700;color:var(--ink)">Mẫu tem chuẩn</span>
+              <select id="savedTplSelect" style="min-width:145px;font-weight:600"></select>
+              <button type="button" id="btnReloadTemplates">Tải kho mẫu</button>
+              <input id="newTplName" placeholder="Tên mẫu (vd: TDA 70x50)..." style="width:155px" />
+              <button type="button" class="primary" id="btnSaveNewTpl">Lưu kho mẫu</button>
+              <button type="button" id="btnOverwriteTpl">Cập nhật mẫu</button>
+              <button type="button" class="danger" id="btnDeleteTpl">Xóa mẫu</button>
+            </div>
+            <div class="group">
+              <span class="dim">Rộng <input id="lblW" type="number" value="70" />mm</span>
+              <span class="dim">Cao <input id="lblH" type="number" value="50" />mm</span>
+              <select id="presetSelect">
+                <option value="ORDER_95x45">95×45</option>
+                <option value="NTH_100x24">100×24</option>
+                <option value="QR_80x50">80×50</option>
+              </select>
+              <button type="button" id="btnResetLayout">Khôi phục</button>
+              <button type="button" class="ok" id="btnDoneEditMode">Xong · Sang in</button>
+            </div>
+          </div>
+
+          <div class="bar">
+            <div class="chips" id="dragPalette"></div>
+            <div class="group">
+              <button type="button" id="btnAddText">+ Khối chữ</button>
+              <button type="button" id="btnAddQr">+ QR</button>
+              <button type="button" id="btnAddBar">+ Barcode</button>
+              <button type="button" id="btnAddZone">+ Khối hồ sơ</button>
+              <label class="check" title="Tự động căn bám bước 5% khi thả khối"><input type="checkbox" id="chkSnap" /> Bám lưới 5%</label>
+            </div>
           </div>
         </div>
 
-        <div class="studio-body" id="studioBody">
-          <div class="tpl-strip">
-            <div class="bar">
-              <div class="group">
-                <span class="meta" style="font-weight:700;color:var(--ink)">Mẫu tem chuẩn</span>
-                <select id="savedTplSelect" style="min-width:140px;font-weight:600"></select>
-                <button type="button" id="btnReloadTemplates">Tải kho mẫu</button>
-                <input id="newTplName" placeholder="Tên mẫu (vd: TDA 70x50)..." style="width:155px" />
-                <button type="button" class="primary" id="btnSaveNewTpl">Lưu kho mẫu</button>
-                <button type="button" id="btnOverwriteTpl">Cập nhật mẫu</button>
-                <button type="button" class="danger" id="btnDeleteTpl">Xóa mẫu</button>
-              </div>
-              <div class="group">
-                <span class="dim">Rộng <input id="lblW" type="number" value="70" />mm</span>
-                <span class="dim">Cao <input id="lblH" type="number" value="50" />mm</span>
-                <select id="presetSelect">
-                  <option value="ORDER_95x45">95×45</option>
-                  <option value="NTH_100x24">100×24</option>
-                  <option value="QR_80x50">80×50</option>
-                </select>
-                <button type="button" id="btnResetLayout">Khôi phục</button>
-              </div>
+        <div class="studio-grid" style="margin-top:8px">
+          <div class="stage">
+            <div class="bar" style="width:100%">
+              <span class="meta">Kéo khối để căn vị trí · Thả thẻ trường vào khối để chèn</span>
+              <span class="tag" id="stageDims">70 × 50 mm</span>
             </div>
-
-            <div class="bar">
-              <div class="chips" id="dragPalette"></div>
-              <div class="group">
-                <button type="button" id="btnAddText">+ Khối chữ</button>
-                <button type="button" id="btnAddQr">+ QR</button>
-                <button type="button" id="btnAddBar">+ Barcode</button>
-                <button type="button" id="btnAddZone">+ Khối hồ sơ</button>
-                <label class="check" title="Tự động căn bám bước 5% khi thả khối"><input type="checkbox" id="chkSnap" /> Bám lưới 5%</label>
-              </div>
-            </div>
+            <div id="canvas" class="canvas"></div>
           </div>
 
-          <div class="studio-grid" style="margin-top:8px">
-            <div class="stage">
-              <div class="bar" style="width:100%">
-                <span class="meta">Kéo khối để căn vị trí · Thả thẻ trường vào khối để chèn</span>
-                <span class="tag" id="stageDims">70 × 50 mm</span>
+          <div class="insp">
+            <div class="bar">
+              <b style="font-size:12px" id="inspHeading">Khối đang chọn</b>
+              <div class="group">
+                <button type="button" style="padding:2px 7px;font-size:11px" id="btnLockZone">Khóa</button>
+                <button type="button" class="danger" style="padding:2px 7px;font-size:11px" id="btnDelZone">Xóa</button>
               </div>
-              <div id="canvas" class="canvas"></div>
+            </div>
+            <select id="zoneSel"></select>
+            <div class="insp-sec" id="inspFieldsBlock">
+              <div class="bar"><span class="meta" style="font-weight:700">Trường trong khối</span><button type="button" style="padding:1px 5px;font-size:10px" id="btnClearZoneFields">Xóa hết</button></div>
+              <div class="token-list" id="zoneTokenList"></div>
+              <div class="field-grid" id="zoneFieldGrid"></div>
+            </div>
+            <div class="insp-sec">
+              <div class="insp-grid">
+                <label>Loại khối<select id="zType"><option value="TEXT">Chữ / Biến</option><option value="AUTO_INFO">Theo hồ sơ khách</option><option value="BARCODE">Barcode</option><option value="QR">QR</option></select></label>
+                <label id="zFontWrap">Cỡ chữ (pt)<input id="zFont" type="number" step="0.5" min="4" max="24" /></label>
+              </div>
+              <div class="group">
+                <button type="button" class="align-btn" data-align="left">Trái</button>
+                <button type="button" class="align-btn" data-align="center">Giữa</button>
+                <button type="button" class="align-btn" data-align="right">Phải</button>
+                <label class="check" style="margin-left:auto"><input type="checkbox" id="zBorder" /> Viền</label>
+              </div>
+              <label class="meta" id="zTextWrap" style="font-weight:600">Biểu thức nội dung <input id="zText" style="width:100%;margin-top:2px" /></label>
+            </div>
+            <div class="insp-sec">
+              <div class="insp-grid">
+                <label>X (%)<input id="zX" type="number" step="0.5" /></label>
+                <label>Y (%)<input id="zY" type="number" step="0.5" /></label>
+                <label>Rộng (%)<input id="zW" type="number" step="0.5" /></label>
+                <label>Cao (%)<input id="zH" type="number" step="0.5" /></label>
+              </div>
             </div>
 
-            <div class="insp">
+            <!-- Hồ sơ & tên 30 cột theo khách (đặt đúng chỗ cùng mẫu tem) -->
+            <div class="insp-sec">
               <div class="bar">
-                <b style="font-size:12px" id="inspHeading">Khối đang chọn</b>
+                <span class="meta" style="font-weight:700;color:var(--ink)" id="profileTitle">Hồ sơ 30 cột khách</span>
                 <div class="group">
-                  <button type="button" style="padding:2px 7px;font-size:11px" id="btnLockZone">Khóa</button>
-                  <button type="button" class="danger" style="padding:2px 7px;font-size:11px" id="btnDelZone">Xóa</button>
+                  <button type="button" style="padding:1px 6px;font-size:10.5px" id="btnToggleColMap">Đặt tên cột</button>
+                  <button type="button" class="primary" style="padding:1px 6px;font-size:10.5px" id="btnSaveCustProfile">Lưu hồ sơ</button>
                 </div>
               </div>
-              <select id="zoneSel"></select>
-              <div class="insp-sec" id="inspFieldsBlock">
-                <div class="bar"><span class="meta" style="font-weight:700">Trường dữ liệu (30 cột)</span><button type="button" style="padding:1px 5px;font-size:10px" id="btnClearZoneFields">Xóa hết</button></div>
-                <div class="token-list" id="zoneTokenList"></div>
-                <div class="field-grid" id="zoneFieldGrid"></div>
-              </div>
-              <div class="insp-sec">
-                <div class="insp-grid">
-                  <label>Loại khối<select id="zType"><option value="TEXT">Chữ / Biến</option><option value="AUTO_INFO">Theo hồ sơ khách</option><option value="BARCODE">Barcode</option><option value="QR">QR</option></select></label>
-                  <label id="zFontWrap">Cỡ chữ (pt)<input id="zFont" type="number" step="0.5" min="4" max="24" /></label>
-                </div>
-                <div class="group">
-                  <button type="button" class="align-btn" data-align="left">Trái</button>
-                  <button type="button" class="align-btn" data-align="center">Giữa</button>
-                  <button type="button" class="align-btn" data-align="right">Phải</button>
-                  <label class="check" style="margin-left:auto"><input type="checkbox" id="zBorder" /> Viền</label>
-                </div>
-                <label class="meta" id="zTextWrap" style="font-weight:600">Biểu thức nội dung <input id="zText" style="width:100%;margin-top:2px" /></label>
-              </div>
-              <div class="insp-sec">
-                <div class="insp-grid">
-                  <label>X (%)<input id="zX" type="number" step="0.5" /></label>
-                  <label>Y (%)<input id="zY" type="number" step="0.5" /></label>
-                  <label>Rộng (%)<input id="zW" type="number" step="0.5" /></label>
-                  <label>Cao (%)<input id="zH" type="number" step="0.5" /></label>
-                </div>
+              <div class="seg" id="fieldChips"></div>
+              <div class="col-map-panel hide" id="colMapPanel">
+                <div class="meta">Tên hiển thị 30 cột cho khách đang chọn:</div>
+                <div class="col-map-grid" id="colMapGrid"></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- Kiểm tem & In lô -->
       <section class="box" id="printSection">
         <div class="thermal-bar">
           <div class="group">
@@ -370,7 +390,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v26';
+const LS_KEY = 'nth_qr_sheet_tpl_v27';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 
@@ -446,15 +466,26 @@ function getRowFieldValue(r, key) {
 function applyWorkMode() {
   const isEdit = WORK_MODE === 'edit';
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === WORK_MODE));
-  $('studioBox').classList.toggle('ref-mode', !isEdit);
-  $('studioTitle').textContent = isEdit ? 'Bàn dựng & sửa mẫu tem chuẩn' : 'Tham chiếu mẫu đang in';
-  $('btnSwitchMode').textContent = isEdit ? 'Về chế độ in' : 'Mở rộng sửa tem';
-  $('activeTplBadge').textContent = ACTIVE_SAVED_TPL || 'Mặc định';
+  $('refStrip').classList.toggle('hide', isEdit);
+  $('studioBox').classList.toggle('hide', !isEdit);
+  renderRefMini();
+}
+
+function renderRefMini() {
+  const g = getThermalGeometry();
+  $('refTplName').textContent = ACTIVE_SAVED_TPL || 'Mặc định';
+  $('refTplDims').textContent = `${g.wMm} × ${g.hMm} mm`;
+  $('refProfileInfo').textContent = `Hồ sơ khách: ${getProfileKey()} (${getActiveFieldKeys().length} trường)`;
+  const sc = Math.min(120 / g.wMm, 52 / g.hMm, 2.2);
+  const mini = $('refMiniSheet');
+  mini.style.width = Math.round(g.wMm * sc) + 'px';
+  mini.style.height = Math.round(g.hMm * sc) + 'px';
+  mini.innerHTML = TPL.zones.map(z => `<div style="position:absolute;left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;border:${z.border?'0.5px solid #0f172a':'0.5px dashed #94a3b8'};background:${z.type==='QR'?'#0f172a':z.type==='BARCODE'?'#cbd5e1':'#f1f5f9'};opacity:.7"></div>`).join('');
 }
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v25') || localStorage.getItem('nth_qr_sheet_tpl_v24') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v26') || localStorage.getItem('nth_qr_sheet_tpl_v25') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -753,7 +784,7 @@ function getFilteredRows() {
 
 function toggleFieldOnZone(z, fieldMeta) {
   if (!z) return;
-  if (z.type === 'AUTO_INFO') { const key = getProfileKey(), cur = new Set(CUST_PROFILES[key] || []); cur.has(fieldMeta.key) ? cur.delete(fieldMeta.key) : cur.add(fieldMeta.key); CUST_PROFILES[key] = Array.from(cur); renderFilters(); return; }
+  if (z.type === 'AUTO_INFO') { const key = getProfileKey(), cur = new Set(CUST_PROFILES[key] || []); cur.has(fieldMeta.key) ? cur.delete(fieldMeta.key) : cur.add(fieldMeta.key); CUST_PROFILES[key] = Array.from(cur); renderProfilePanel(); return; }
   const lbl = getFieldLabel(fieldMeta.key);
   const line = `${lbl}: ${fieldMeta.token}`, lines = String(z.text || '').split('\n').map(s => s.trim()).filter(Boolean), idx = lines.findIndex(l => l.includes(fieldMeta.token));
   if (idx >= 0) lines.splice(idx, 1); else lines.push(line); z.text = lines.join('\n');
@@ -761,8 +792,10 @@ function toggleFieldOnZone(z, fieldMeta) {
 
 function renderSavedTemplatesDropdown() {
   const names = Object.keys(SHEET_TEMPLATES);
-  $('savedTplSelect').innerHTML = `<option value="">Kho mẫu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
-  $('activeTplBadge').textContent = ACTIVE_SAVED_TPL || 'Mặc định';
+  const opts = `<option value="">Kho mẫu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
+  $('savedTplSelect').innerHTML = opts;
+  $('quickTplSelect').innerHTML = opts;
+  renderRefMini();
 }
 
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true } = {}) {
@@ -770,6 +803,7 @@ function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = tr
   if (rebuildCanvas) renderEditor();
   else { const el = $('canvas')?.querySelector(`.zone[data-id="${z.id}"]`); if (el) { el.style.left=z.x+'%'; el.style.top=z.y+'%'; el.style.width=z.w+'%'; el.style.height=z.h+'%'; el.style.borderStyle=z.locked?'dotted':(z.border?'solid':'dashed'); el.style.borderColor=z.id===SEL_ZONE_ID?'#0284c7':'#64748b'; el.classList.toggle('locked',Boolean(z.locked)); } }
   if (rebuildLabels) renderLabels();
+  renderRefMini();
 }
 
 function renderPropsOnly() {
@@ -788,7 +822,7 @@ function renderPropsOnly() {
   $('zoneFieldGrid').innerHTML = FIELD_META.map(f => `<button type="button" class="field-btn ${activeSet.has(f.key)?'on':''}" data-tgl-field="${f.key}">${getFieldLabel(f.key)}</button>`).join('');
   $('zoneTokenList').querySelectorAll('[data-rm-field]').forEach(btn => btn.onclick = () => { const m = FIELD_META.find(x => x.key===btn.dataset.rmField); if (!m) return; toggleFieldOnZone(z, m); saveDraftState(); renderEditor(); renderLabels(); });
   $('zoneFieldGrid').querySelectorAll('[data-tgl-field]').forEach(btn => btn.onclick = () => { const m = FIELD_META.find(x => x.key===btn.dataset.tglField); if (!m) return; toggleFieldOnZone(z, m); saveDraftState(); renderEditor(); renderLabels(); });
-  $('btnClearZoneFields').onclick = () => { if (isAuto) { CUST_PROFILES[getProfileKey()] = []; renderFilters(); } else z.text = ''; saveDraftState(); renderEditor(); renderLabels(); };
+  $('btnClearZoneFields').onclick = () => { if (isAuto) { CUST_PROFILES[getProfileKey()] = []; renderProfilePanel(); } else z.text = ''; saveDraftState(); renderEditor(); renderLabels(); };
 }
 
 function renderPalette() {
@@ -798,6 +832,23 @@ function renderPalette() {
     el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify(f)));
     el.addEventListener('click', () => { const z = getSelectedZone() || TPL.zones[0]; if (!z) return; toggleFieldOnZone(z, f); saveDraftState(); renderEditor(); renderLabels(); });
     bar.appendChild(el);
+  });
+}
+
+function renderProfilePanel() {
+  const key = getProfileKey();
+  $('profileTitle').textContent = `Hồ sơ 30 cột · ${key}`;
+  const activeSet = new Set(getActiveFieldKeys());
+  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f => `<label class="check"><input type="checkbox" class="f-chk" value="${f.key}" ${activeSet.has(f.key)?'checked':''} /> ${getFieldLabel(f.key)}</label>`).join('');
+  $('fieldChips').querySelectorAll('.f-chk').forEach(chk => chk.onchange = () => { CUST_PROFILES[key] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); renderEditor(); renderLabels(); });
+
+  const custMap = COL_LABELS_BY_CUST[key] || {};
+  $('colMapGrid').innerHTML = FIELD_META.map(f => `<div class="col-map-row"><span>${f.key.replace('order_number','ord').replace('source_tab','tab')}</span><input data-col-key="${f.key}" value="${(custMap[f.key] || f.label).replace(/"/g,'"')}" /></div>`).join('');
+  $('colMapGrid').querySelectorAll('input[data-col-key]').forEach(inp => inp.oninput = () => {
+    const k = inp.dataset.colKey;
+    if (!COL_LABELS_BY_CUST[key]) COL_LABELS_BY_CUST[key] = {};
+    COL_LABELS_BY_CUST[key][k] = inp.value.trim();
+    saveDraftState(); renderEditor(); renderLabels();
   });
 }
 
@@ -816,15 +867,12 @@ function renderFilters() {
   $('sheetChips').innerHTML = sheets.slice(0, 8).map(s => `<button type="button" class="${ACTIVE_SHEET===s?'active':''}" data-s="${s}">${s==='ALL'?'Tất cả':s}</button>`).join('');
   $('sheetChips').querySelectorAll('button').forEach(b => b.onclick = () => { ACTIVE_SHEET = b.dataset.s; render(); });
 
-  const activeSet = new Set(getActiveFieldKeys());
-  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f => `<label class="check"><input type="checkbox" class="f-chk" value="${f.key}" ${activeSet.has(f.key)?'checked':''} /> ${getFieldLabel(f.key)}</label>`).join('');
-  $('fieldChips').querySelectorAll('.f-chk').forEach(chk => chk.onchange = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); renderEditor(); renderLabels(); });
+  renderProfilePanel();
 }
 
 function renderEditor() {
   renderSavedTemplatesDropdown(); const g = getThermalGeometry(); TPL.wMm = g.wMm; TPL.hMm = g.hMm; $('stageDims').textContent = `${g.wMm} × ${g.hMm} mm`; applyPrintPageSize();
-  const maxW = WORK_MODE === 'edit' ? 680 : 440, maxH = WORK_MODE === 'edit' ? 280 : 150;
-  const sc = Math.min(maxW / g.wMm, maxH / g.hMm, 5.4), cv = $('canvas'); cv.style.width = Math.round(g.wMm * sc) + 'px'; cv.style.height = Math.round(g.hMm * sc) + 'px';
+  const sc = Math.min(680 / g.wMm, 290 / g.hMm, 5.4), cv = $('canvas'); cv.style.width = Math.round(g.wMm * sc) + 'px'; cv.style.height = Math.round(g.hMm * sc) + 'px';
   const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
 
   cv.innerHTML = TPL.zones.map(z => {
@@ -882,15 +930,25 @@ document.addEventListener('pointerdown', e => {
     z.w = Math.max(10, Math.min(98, snapVal(z.w))); z.h = Math.max(10, Math.min(98, snapVal(z.h)));
     z.x = Math.max(1, Math.min(99 - z.w, snapVal(z.x))); z.y = Math.max(1, Math.min(99 - z.h, snapVal(z.y)));
     zEl.classList.remove('dragging'); isDraggingZone = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
-    renderPropsOnly(); renderLabels();
+    renderPropsOnly(); renderLabels(); renderRefMini();
   };
   window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
 });
 
-document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => { WORK_MODE = b.dataset.mode; $('studioBody').classList.remove('hide'); applyWorkMode(); renderEditor(); });
-$('btnSwitchMode').onclick = () => { WORK_MODE = WORK_MODE === 'edit' ? 'print' : 'edit'; $('studioBody').classList.remove('hide'); applyWorkMode(); renderEditor(); };
+const applySavedTplByName = name => {
+  if (!name || !SHEET_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; renderRefMini(); return; }
+  TPL = JSON.parse(JSON.stringify(SHEET_TEMPLATES[name]));
+  TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left' }, z));
+  SEL_ZONE_ID = TPL.zones[0]?.id||''; ACTIVE_SAVED_TPL = name;
+  $('lblW').value = TPL.wMm||70; $('lblH').value = TPL.hMm||50;
+  saveDraftState(); renderSavedTemplatesDropdown(); renderEditor(); renderLabels();
+};
+
+document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => { WORK_MODE = b.dataset.mode; applyWorkMode(); if (WORK_MODE === 'edit') renderEditor(); });
+$('btnOpenEditorMode').onclick = () => { WORK_MODE = 'edit'; applyWorkMode(); renderEditor(); };
+$('btnDoneEditMode').onclick = () => { WORK_MODE = 'print'; applyWorkMode(); renderLabels(); };
 $('btnToggleSidebar').onclick = () => $('shell').classList.toggle('sidebar-collapsed');
-$('btnToggleStudio').onclick = () => $('studioBody').classList.toggle('hide');
+$('btnToggleColMap').onclick = () => $('colMapPanel').classList.toggle('hide');
 
 document.querySelectorAll('.align-btn').forEach(b => b.onclick = () => updateSelectedZone(z => { z.align = b.dataset.align; }, { rebuildCanvas:true, rebuildLabels:true }));
 $('btnAddText').onclick = () => addZone('TEXT', 'Khối chữ', '{ORDER}', 34, 22);
@@ -902,15 +960,15 @@ $('presetSelect').onchange = e => { const p = PRESETS[e.target.value]; if (!p) r
 $('btnReloadTemplates').onclick = loadTemplatesFromSheet;
 $('btnSaveNewTpl').onclick = async () => { const name = ($('newTplName').value||'').trim(); if (!name) return $('newTplName').focus(); try { await saveTemplateToSheet(name); $('newTplName').value = ''; } catch (err) { $('syncStatus').textContent = `Lỗi: ${err.message}`; } };
 $('btnOverwriteTpl').onclick = async () => { const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value||''); if (!name) return; try { await saveTemplateToSheet(name); } catch (err) { $('syncStatus').textContent = `Lỗi: ${err.message}`; } };
-$('savedTplSelect').onchange = e => { const name = decodeURIComponent(e.target.value||''); if (!name || !SHEET_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; return; } TPL = JSON.parse(JSON.stringify(SHEET_TEMPLATES[name])); TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left' }, z)); SEL_ZONE_ID = TPL.zones[0]?.id||''; ACTIVE_SAVED_TPL = name; $('lblW').value = TPL.wMm||70; $('lblH').value = TPL.hMm||50; saveDraftState(); renderEditor(); renderLabels(); applyWorkMode(); };
+$('savedTplSelect').onchange = e => applySavedTplByName(decodeURIComponent(e.target.value||''));
+$('quickTplSelect').onchange = e => applySavedTplByName(decodeURIComponent(e.target.value||''));
 $('btnDeleteTpl').onclick = async () => { const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value||''); if (!name) return; if (!confirm(`Xóa mẫu "${name}" khỏi kho mẫu Sheet?`)) return; try { await deleteTemplateFromSheet(name); } catch (err) { $('syncStatus').textContent = `Lỗi: ${err.message}`; } };
 
 $('custSelect').onchange = e => { ACTIVE_CUST = e.target.value; ACTIVE_SHEET = 'ALL'; render(); };
 $('sheetSelect').onchange = e => { ACTIVE_SHEET = e.target.value; renderLabels(); };
 $('datePicker').onchange = e => { PICKED_DATE = e.target.value; renderLabels(); };
 document.querySelectorAll('#dateChips button').forEach(b => b.onclick = () => { PICKED_DATE = ''; $('datePicker').value = ''; ACTIVE_DATE_RANGE = b.dataset.dr; document.querySelectorAll('#dateChips button').forEach(x => x.classList.toggle('active', x===b)); renderLabels(); });
-$('btnClearFields').onclick = () => { CUST_PROFILES[getProfileKey()] = []; renderFilters(); renderEditor(); renderLabels(); };
-$('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveDraftState(); $('syncStatus').textContent = `Đã lưu hồ sơ ${getProfileKey()}`; };
+$('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveDraftState(); $('syncStatus').textContent = `Đã lưu hồ sơ ${getProfileKey()}`; renderRefMini(); };
 $('zoneSel').onchange = e => { SEL_ZONE_ID = e.target.value; renderEditor(); };
 $('btnLockZone').onclick = () => updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas:true, rebuildLabels:false });
 ['zX','zY','zW','zH'].forEach(id => $(id).oninput = () => updateSelectedZone(z => { z.x=Math.max(0,Math.min(100-z.w,round1($('zX').value))); z.y=Math.max(0,Math.min(100-z.h,round1($('zY').value))); z.w=Math.max(10,Math.min(100-z.x,round1($('zW').value))); z.h=Math.max(10,Math.min(100-z.y,round1($('zH').value))); }));
