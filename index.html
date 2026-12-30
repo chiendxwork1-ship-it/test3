@@ -3,400 +3,361 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH QR Batch Studio (Standalone / Offline-First)</title>
+  <title>NTH In Tem Nhanh — Chọn & Đồng bộ (Standalone)</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --txt:#0f172a; --muted:#64748b;
-      --pri:#0284c7; --pri-soft:#e0f2fe; --ok:#15803d; --warn:#b45309; --err:#b91c1c;
+      --pri:#0284c7; --pri-soft:#e0f2fe; --ok:#15803d; --warn:#b45309;
     }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--txt); font-size:13px; }
-    .wrap { max-width:1320px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-    .hdr { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; }
-    .grid-2 { display:grid; grid-template-columns:360px minmax(0,1fr); gap:12px; align-items:start; }
-    @media (max-width:960px) { .grid-2 { grid-template-columns:1fr; } }
-    label { display:flex; flex-direction:column; gap:4px; font-size:11.5px; font-weight:700; color:#334155; }
-    input, select, textarea { border:1px solid #cbd5e1; border-radius:8px; padding:7px 9px; font-size:12.5px; background:#fff; color:var(--txt); }
-    textarea { min-height:140px; font-family:ui-monospace,Consolas,monospace; }
-    button { border:1px solid var(--pri); background:var(--pri); color:#fff; border-radius:8px; padding:7px 12px; font-weight:700; cursor:pointer; font-size:12px; }
+    .wrap { max-width:1360px; margin:0 auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .layout { display:grid; grid-template-columns:360px minmax(0,1fr); gap:12px; align-items:start; }
+    @media (max-width:980px) { .layout { grid-template-columns:1fr; } }
+
+    input, select { border:1px solid #cbd5e1; border-radius:8px; padding:6px 9px; font-size:12.5px; background:#fff; color:var(--txt); }
+    button { border:1px solid var(--pri); background:var(--pri); color:#fff; border-radius:8px; padding:6px 11px; font-weight:700; cursor:pointer; font-size:12px; }
     button.ghost { background:#fff; color:#334155; border-color:#cbd5e1; }
     button.ok { background:var(--ok); border-color:var(--ok); }
-    button.warn { background:var(--warn); border-color:var(--warn); }
     .pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--pri-soft); color:#0369a1; }
     .pill.ok { background:#dcfce7; color:var(--ok); }
     .pill.warn { background:#fef3c7; color:var(--warn); }
-    .checks { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-    .checks label { flex-direction:row; align-items:center; gap:4px; background:#f8fafc; border:1px solid var(--line); padding:4px 8px; border-radius:6px; font-weight:600; cursor:pointer; }
-    .drop { border:1.5px dashed #94a3b8; border-radius:8px; padding:8px; text-align:center; font-size:11.5px; color:var(--muted); background:#f8fafc; cursor:pointer; }
-    .drop.drag { border-color:var(--pri); background:var(--pri-soft); color:#0369a1; }
 
-    .label-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px; }
-    .label-card {
-      width:var(--lbl-w, 100mm); min-height:var(--lbl-h, 28mm); max-width:100%;
-      border:0.35mm solid #0f172a; border-radius:4px; background:#fff; padding:2.2mm 2.8mm;
-      display:grid; grid-template-columns:minmax(0,1fr) 23mm; gap:2.5mm; align-items:center;
+    .chips { display:flex; gap:5px; flex-wrap:wrap; margin:8px 0; }
+    .chip { border:1px solid var(--line); background:#f8fafc; color:#334155; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .chip.active { background:var(--pri); border-color:var(--pri); color:#fff; }
+
+    .queue-list { display:flex; flex-direction:column; gap:6px; max-height:66vh; overflow:auto; }
+    .q-row {
+      border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff;
+      display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer;
     }
-    .label-card.printed { border-color:#15803d; background:#f0fdf4; }
-    .lbl-code { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:900; display:flex; justify-content:space-between; gap:6px; align-items:center; }
-    .lbl-meta { font-size:11px; color:#334155; margin-top:3px; line-height:1.35; word-break:break-word; }
-    .lbl-bar { width:100%; height:24px; display:block; margin-top:4px; }
-    .lbl-qr-box { display:flex; flex-direction:column; align-items:center; gap:2px; }
-    .lbl-qr-box svg { width:72px; height:72px; display:block; }
-    .lbl-qr-box span { font-size:9px; color:#475569; font-weight:700; max-width:84px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .lbl-actions { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
-    .lbl-actions button { padding:3px 7px; font-size:10.5px; }
+    .q-row.selected { border-color:var(--pri); background:#f0f9ff; }
+    .q-code { font-family:ui-monospace,Consolas,monospace; font-weight:800; font-size:12.5px; }
+    .q-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:10px; }
+    .tem {
+      width:var(--w,100mm); min-height:var(--h,24mm); max-width:100%;
+      border:0.35mm solid #0f172a; border-radius:4px; background:#fff; padding:2mm 2.6mm;
+      display:grid; grid-template-columns:minmax(0,1fr) 21mm; gap:2.5mm; align-items:center;
+    }
+    .tem.done { border-color:#15803d; background:#f0fdf4; }
+    .tem-id { font-family:ui-monospace,Consolas,monospace; font-weight:900; font-size:13px; }
+    .tem-meta { font-size:11px; color:#334155; margin-top:2px; line-height:1.35; }
+    .tem-bar { width:100%; height:22px; display:block; margin-top:4px; }
+    .tem-qr { display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .tem-qr svg { width:68px; height:68px; }
+    .tem-qr span { font-size:9px; color:#475569; font-weight:700; }
+
+    .sync-note { font-size:11.5px; color:var(--muted); }
     @media print {
       body { background:#fff; }
-      .no-print, .lbl-actions { display:none !important; }
+      .no-print { display:none !important; }
       .wrap { max-width:none; padding:0; }
       .card { border:0; padding:0; }
-      .label-grid { display:flex; flex-wrap:wrap; gap:3mm; }
-      .label-card { break-inside:avoid; page-break-inside:avoid; }
+      .grid { display:flex; flex-wrap:wrap; gap:3mm; }
+      .tem { break-inside:avoid; page-break-inside:avoid; }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
 <body>
 <div class="wrap">
-  <div class="card hdr no-print">
+  <div class="card top no-print">
     <div>
-      <div style="font-size:17px;font-weight:900">NTH QR Batch Studio <span class="pill ok">Standalone</span></div>
-      <div style="font-size:12px;color:var(--muted)">Tạo tem QR hàng loạt theo OrderNumber · Chạy độc lập không cần backend</div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">Sẵn dữ liệu</span></div>
+      <div class="sync-note" id="syncStatus">Đang dùng dữ liệu có sẵn · Chưa cần backend</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <span class="pill" id="statsPill">0 tem · 0 đã in</span>
-      <button class="ghost" id="btnExportCsv">Xuất CSV</button>
-      <button class="ghost" id="btnExportJson">Backup JSON</button>
-      <button class="ok" id="btnPrint">In hàng loạt</button>
+      <button class="ghost" id="btnSync">Đồng bộ / Nạp lô</button>
+      <label class="ghost" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;cursor:pointer;font-size:12px">
+        Nạp CSV/JSON<input type="file" id="filePick" accept=".csv,.json" style="display:none" />
+      </label>
+      <button class="ok" id="btnPrintSelected">In tem đã chọn (<span id="selCnt">0</span>)</button>
     </div>
   </div>
 
-  <div class="grid-2">
-    <div class="card no-print" style="display:flex;flex-direction:column;gap:10px">
-      <div class="row">
-        <label>Khách mặc định<input id="defCust" placeholder="VD: GEN, STOCK" /></label>
-        <label>Mã lô mặc định<input id="defBatch" placeholder="VD: GEN-2612-B1" /></label>
-      </div>
-      <div class="row">
-        <label>Vật liệu mặc định<input id="defMat" placeholder="VD: M2" /></label>
-        <label>Prefix mã QR<input id="prefix" placeholder="VD: NTH-" /></label>
-      </div>
-      <div class="row">
-        <label>Rộng (mm)<input id="lblW" type="number" value="100" min="30" max="200" /></label>
-        <label>Cao (mm)<input id="lblH" type="number" value="28" min="15" max="150" /></label>
-      </div>
-
-      <label>
-        Danh sách OrderNumber (mỗi dòng 1 mã hoặc CSV/pipe: <code>ORD|KHÁCH|LÔ|VL|SL|SKU|GHI_CHÚ</code>)
-        <textarea id="rawInput" placeholder="#68115037PM-1|GEN|GEN-B1|M2|2|SKU-01|Cắt sạch
-#68115037PM-2
-E249791-01"></textarea>
-      </label>
-
-      <div class="drop" id="dropZone">Kéo-thả hoặc bấm để nạp file <b>.csv</b> / <b>.json</b> (lưu cục bộ)</div>
-      <input type="file" id="fileInput" accept=".csv,.json,.txt" style="display:none" />
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button id="btnParse" style="flex:1">Sinh QR hàng loạt</button>
-        <button class="ghost" id="btnSample">Mẫu test</button>
-        <button class="ghost" id="btnClear">Xóa</button>
-      </div>
-
-      <div>
-        <div style="font-size:11.5px;font-weight:700;color:#334155">Trường hiển thị</div>
-        <div class="checks" id="fieldChecks">
-          <label><input type="checkbox" value="customer" checked /> Khách</label>
-          <label><input type="checkbox" value="batch_id" checked /> Lô</label>
-          <label><input type="checkbox" value="material" checked /> VL</label>
-          <label><input type="checkbox" value="qty" checked /> SL</label>
-          <label><input type="checkbox" value="sku" /> SKU</label>
-          <label><input type="checkbox" value="note" /> Ghi chú</label>
+  <div class="layout">
+    <div class="card no-print">
+      <div class="top" style="margin-bottom:6px">
+        <b>1. Chọn lô / đơn có sẵn</b>
+        <div style="display:flex;gap:4px">
+          <button class="ghost" style="padding:3px 8px;font-size:11px" id="btnSelAll">Chọn hết</button>
+          <button class="ghost" style="padding:3px 8px;font-size:11px" id="btnClrAll">Bỏ chọn</button>
         </div>
       </div>
 
-      <details style="border-top:1px solid var(--line);padding-top:8px">
-        <summary style="cursor:pointer;font-weight:700;font-size:12px;color:#334155">Tùy chọn: Nối Backend khi cài xong</summary>
-        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-          <input id="apiUrl" placeholder="Để trống = chạy offline. Dán URL Worker/GAS khi sẵn sàng" />
-          <button class="ghost" id="btnSyncBackend">Thử đồng bộ từ Backend</button>
-          <div id="syncMsg" style="font-size:11px;color:var(--muted)">Chế độ: Offline localStorage</div>
+      <input id="qSearch" placeholder="Tìm nhanh mã đơn, lô, khách, VL..." style="width:100%" />
+      <div class="chips" id="batchChips"></div>
+
+      <div class="queue-list" id="queueList"></div>
+
+      <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#475569">Tùy chọn (khổ tem & link backend khi có)</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+          <input id="lblW" type="number" value="100" title="Rộng mm" />
+          <input id="lblH" type="number" value="24" title="Cao mm" />
         </div>
+        <input id="apiUrl" placeholder="URL backend (để trống = offline)" style="width:100%;margin-top:6px" />
       </details>
     </div>
 
     <div class="card">
-      <div class="hdr no-print" style="margin-bottom:10px">
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <input id="searchBox" placeholder="Tìm Order / Lô / VL / SKU..." style="width:220px" />
-          <select id="statusFilter">
-            <option value="ALL">Tất cả</option>
-            <option value="PENDING">Chưa in</option>
-            <option value="DONE">Đã in / PASS</option>
-          </select>
+      <div class="top no-print" style="margin-bottom:10px">
+        <b>2. Xem trước tem đã chọn (<span id="prevCnt">0</span>)</b>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="pill" id="donePill">0 đã in</span>
+          <button class="ghost" id="btnMarkPrinted">Đánh dấu đã in</button>
         </div>
-        <button class="ghost" id="btnMarkAllDone">Đánh dấu tất cả đã in</button>
       </div>
-      <div class="label-grid" id="labelGrid"></div>
+      <div class="grid" id="labelGrid"></div>
     </div>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = 'nth_qr_standalone_v1';
+const LS_KEY = 'nth_qr_quick_print_v1';
 const $ = id => document.getElementById(id);
-let ITEMS = [];
 
-const normOrder = s => String(s || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
+const SEED_DATA = [
+  { order_number:'68115037PM-1', batch_id:'GEN-2612-B1', customer:'GEN', material:'M2', qty:2, note:'Cắt sạch', printed:false },
+  { order_number:'68115037PM-2', batch_id:'GEN-2612-B1', customer:'GEN', material:'M2', qty:1, note:'In xong mới cắt', printed:false },
+  { order_number:'4179606668', batch_id:'TAN-2612-B3', customer:'TÂN', material:'MICA 3MM', qty:3, note:'Hàng gấp', printed:false },
+  { order_number:'E249791-01', batch_id:'WS-STOCK-01', customer:'STOCK', material:'M2', qty:4, note:'Chân đế', printed:false },
+  { order_number:'OANH-GC-01', batch_id:'OANH-GC', customer:'Ms Oanh', material:'M2', qty:2, note:'Mẫu dùng lại', printed:false }
+];
 
-// QR Matrix offline gọn (version 1-4 fallback hash-matrix nếu cần, chuẩn QR SVG dùng thuật toán Reed-Solomon tối giản)
-function makeQrSvg(text) {
-  const str = String(text || 'NTH');
-  const size = 21;
-  // Finder pattern + deterministic data bits (đủ để test nhanh offline; khi in thật có thể thay bằng thư viện qrcode.js)
-  let hash = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const grid = Array.from({ length: size }, () => Array(size).fill(0));
-  const drawFinder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
-      const rr = r0 + r, cc = c0 + c;
-      if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
-      const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
-      const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-      grid[rr][cc] = (onBorder || onCenter) ? 1 : 0;
+let ROWS = [];
+let SELECTED = new Set();
+let ACTIVE_BATCH = 'ALL';
+
+function loadInitial() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (saved?.rows?.length) {
+      ROWS = saved.rows;
+      SELECTED = new Set(saved.selected || ROWS.map(r => r.order_number));
+      if (saved.apiUrl) $('apiUrl').value = saved.apiUrl;
+      if (saved.lblW) $('lblW').value = saved.lblW;
+      if (saved.lblH) $('lblH').value = saved.lblH;
+      return;
     }
-  };
-  drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-    const bit = ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * c + str.length)) & 1;
-    grid[r][c] = bit;
-  }
-  let rects = '';
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
-  }
-  return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR ${str}"><rect width="${size}" height="${size}" fill="#fff"/>${rects}</svg>`;
+  } catch (_) {}
+  ROWS = SEED_DATA.map(x => ({ ...x }));
+  SELECTED = new Set(ROWS.map(r => r.order_number));
 }
 
-function makeBarcodeUrl(code) {
-  if (typeof JsBarcode !== 'function') return '';
+function saveLocal() {
   try {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    JsBarcode(svg, code || 'NTH00001', { format: 'CODE128', displayValue: false, margin: 1, width: 1.3, height: 30 });
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  } catch (_) { return ''; }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      items: ITEMS,
-      raw: $('rawInput').value,
-      apiUrl: $('apiUrl').value,
-      defCust: $('defCust').value,
-      defBatch: $('defBatch').value,
-      defMat: $('defMat').value,
-      prefix: $('prefix').value,
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      rows: ROWS,
+      selected: Array.from(SELECTED),
+      apiUrl: $('apiUrl').value.trim(),
       lblW: $('lblW').value,
       lblH: $('lblH').value
     }));
   } catch (_) {}
 }
 
-function loadState() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (!s) return;
-    ITEMS = Array.isArray(s.items) ? s.items : [];
-    if (s.raw) $('rawInput').value = s.raw;
-    if (s.apiUrl) $('apiUrl').value = s.apiUrl;
-    if (s.defCust) $('defCust').value = s.defCust;
-    if (s.defBatch) $('defBatch').value = s.defBatch;
-    if (s.defMat) $('defMat').value = s.defMat;
-    if (s.prefix) $('prefix').value = s.prefix;
-    if (s.lblW) $('lblW').value = s.lblW;
-    if (s.lblH) $('lblH').value = s.lblH;
-  } catch (_) {}
+function qrSvg(text) {
+  const s = String(text || 'NTH');
+  const size = 21;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const g = Array.from({ length: size }, () => Array(size).fill(0));
+  const finder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+      const rr = r0 + r, cc = c0 + c;
+      if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+      const b = r === 0 || r === 6 || c === 0 || c === 6;
+      const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+      g[rr][cc] = (b || center) ? 1 : 0;
+    }
+  };
+  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
+    g[r][c] = ((h >>> ((r * 7 + c * 13) % 24)) ^ (r * c + s.length)) & 1;
+  }
+  let rects = '';
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+    if (g[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/>${rects}</svg>`;
 }
 
-function parseLinesToItems(text) {
-  const defCust = ($('defCust').value || '').trim();
-  const defBatch = ($('defBatch').value || '').trim();
-  const defMat = ($('defMat').value || '').trim();
-  const prevMap = new Map(ITEMS.map(x => [x.order_number, x]));
-
-  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const out = [];
-  const seen = new Set();
-
-  for (const line of lines) {
-    const sep = line.includes('|') ? '|' : (line.includes('\t') ? '\t' : ',');
-    const parts = line.includes('|') || line.includes('\t') ? line.split(sep).map(s => s.trim()) : [line];
-    const ord = normOrder(parts[0]);
-    if (!ord || seen.has(ord)) continue;
-    seen.add(ord);
-    const prev = prevMap.get(ord);
-    out.push({
-      order_number: ord,
-      customer: parts[1] || defCust || prev?.customer || '',
-      batch_id: parts[2] || defBatch || prev?.batch_id || '',
-      material: parts[3] || defMat || prev?.material || '',
-      qty: Number(parts[4] || prev?.qty || 1) || 1,
-      sku: parts[5] || prev?.sku || '',
-      note: parts.slice(6).join(' ') || prev?.note || '',
-      done: Boolean(prev?.done)
-    });
-  }
-  return out;
+function barcodeUrl(code) {
+  if (typeof JsBarcode !== 'function') return '';
+  try {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    JsBarcode(svg, code, { format: 'CODE128', displayValue: false, margin: 1, width: 1.25, height: 28 });
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  } catch (_) { return ''; }
 }
 
 function render() {
-  const w = Math.max(30, Number($('lblW').value || 100));
-  const h = Math.max(15, Number($('lblH').value || 28));
-  const prefix = ($('prefix').value || '').trim().toUpperCase();
-  const q = ($('searchBox').value || '').trim().toLowerCase();
-  const stFilter = $('statusFilter').value;
-  const fields = Array.from(document.querySelectorAll('#fieldChecks input:checked')).map(c => c.value);
+  const q = ($('qSearch').value || '').trim().toLowerCase();
+  const batches = ['ALL', ...Array.from(new Set(ROWS.map(r => r.batch_id).filter(Boolean)))];
 
-  const doneCnt = ITEMS.filter(x => x.done).length;
-  $('statsPill').textContent = `${ITEMS.length} tem · ${doneCnt} đã in`;
-
-  const filtered = ITEMS.filter(item => {
-    if (stFilter === 'DONE' && !item.done) return false;
-    if (stFilter === 'PENDING' && item.done) return false;
-    if (!q) return true;
-    return [item.order_number, item.customer, item.batch_id, item.material, item.sku, item.note].join(' ').toLowerCase().includes(q);
+  $('batchChips').innerHTML = batches.map(b =>
+    `<button type="button" class="chip ${ACTIVE_BATCH === b ? 'active' : ''}" data-b="${b}">${b === 'ALL' ? 'Tất cả lô' : b}</button>`
+  ).join('');
+  $('batchChips').querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => { ACTIVE_BATCH = btn.dataset.b; render(); };
   });
 
-  $('labelGrid').innerHTML = filtered.map(item => {
-    const code = `${prefix}${item.order_number}`;
-    const meta = fields.map(f => item[f] ? `<b>${f}:</b> ${item[f]}` : '').filter(Boolean).join(' · ');
-    const bar = makeBarcodeUrl(code);
-    return `<div class="label-card ${item.done ? 'printed' : ''}" style="--lbl-w:${w}mm;--lbl-h:${h}mm">
-      <div>
-        <div class="lbl-code">
-          <span>${code}</span>
-          <span class="pill ${item.done ? 'ok' : 'warn'}">${item.done ? 'ĐÃ IN' : 'CHỜ'}</span>
-        </div>
-        <div class="lbl-meta">${meta || '—'}</div>
-        ${bar ? `<img class="lbl-bar" src="${bar}" alt="" />` : ''}
-        <div class="lbl-actions">
-          <button class="ok" onclick="toggleDone('${item.order_number}')">${item.done ? 'Bỏ đánh dấu' : 'PASS / Đã in'}</button>
-          <button class="ghost" onclick="copyCode('${code}')">Copy mã</button>
-        </div>
+  const visibleQueue = ROWS.filter(r => {
+    if (ACTIVE_BATCH !== 'ALL' && r.batch_id !== ACTIVE_BATCH) return false;
+    if (!q) return true;
+    return [r.order_number, r.batch_id, r.customer, r.material, r.note].join(' ').toLowerCase().includes(q);
+  });
+
+  $('queueList').innerHTML = visibleQueue.map(r => {
+    const isSel = SELECTED.has(r.order_number);
+    return `<div class="q-row ${isSel ? 'selected' : ''}" data-ord="${r.order_number}">
+      <input type="checkbox" ${isSel ? 'checked' : ''} />
+      <div style="min-width:0">
+        <div class="q-code">${r.order_number}</div>
+        <div class="q-sub">${r.batch_id || '-'} · ${r.customer || '-'} · ${r.material || '-'} · SL ${r.qty || 1}</div>
       </div>
-      <div class="lbl-qr-box">
-        ${makeQrSvg(code)}
-        <span>${item.batch_id || item.order_number}</span>
+      <span class="pill ${r.printed ? 'ok' : 'warn'}">${r.printed ? 'Đã in' : 'Chờ'}</span>
+    </div>`;
+  }).join('') || '<div class="sync-note">Không có đơn khớp.</div>';
+
+  $('queueList').querySelectorAll('.q-row').forEach(row => {
+    row.onclick = () => {
+      const ord = row.dataset.ord;
+      if (SELECTED.has(ord)) SELECTED.delete(ord); else SELECTED.add(ord);
+      render();
+    };
+  });
+
+  const chosen = ROWS.filter(r => SELECTED.has(r.order_number));
+  const w = Math.max(30, Number($('lblW').value || 100));
+  const h = Math.max(15, Number($('lblH').value || 24));
+
+  $('selCnt').textContent = chosen.length;
+  $('prevCnt').textContent = chosen.length;
+  $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
+
+  $('labelGrid').innerHTML = chosen.map(r => {
+    const bar = barcodeUrl(r.order_number);
+    return `<div class="tem ${r.printed ? 'done' : ''}" style="--w:${w}mm;--h:${h}mm">
+      <div>
+        <div class="tem-id">${r.order_number}</div>
+        <div class="tem-meta"><b>${r.customer || '-'}</b> · Lô: <b>${r.batch_id || '-'}</b> · VL: ${r.material || '-'} · SL: ${r.qty || 1}${r.note ? ' · ' + r.note : ''}</div>
+        ${bar ? `<img class="tem-bar" src="${bar}" alt="" />` : ''}
+      </div>
+      <div class="tem-qr">
+        ${qrSvg(r.order_number)}
+        <span>${r.printed ? 'ĐÃ IN' : 'CHỜ IN'}</span>
       </div>
     </div>`;
-  }).join('') || '<div style="color:var(--muted)">Chưa có tem. Dán danh sách OrderNumber bên trái rồi bấm "Sinh QR hàng loạt".</div>';
-  saveState();
+  }).join('') || '<div class="sync-note">Chọn ít nhất 1 đơn ở cột trái để xem trước tem.</div>';
+
+  saveLocal();
 }
 
-window.toggleDone = ord => {
-  const it = ITEMS.find(x => x.order_number === ord);
-  if (it) { it.done = !it.done; render(); }
-};
-window.copyCode = code => navigator.clipboard?.writeText(code).catch(() => {});
-
-function handleFile(file) {
+function importFile(file) {
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const txt = String(reader.result || '');
+  const fr = new FileReader();
+  fr.onload = () => {
+    const txt = String(fr.result || '');
+    let incoming = [];
     if (file.name.toLowerCase().endsWith('.json')) {
-      try {
-        const parsed = JSON.parse(txt);
-        const arr = Array.isArray(parsed) ? parsed : (parsed.items || []);
-        ITEMS = arr.map(r => ({
-          order_number: normOrder(r.order_number || r.order || r.ma_don),
-          customer: r.customer || '', batch_id: r.batch_id || '',
-          material: r.material || '', qty: Number(r.qty || 1) || 1,
-          sku: r.sku || '', note: r.note || '', done: Boolean(r.done)
-        })).filter(x => x.order_number);
-        $('rawInput').value = ITEMS.map(x => [x.order_number,x.customer,x.batch_id,x.material,x.qty,x.sku,x.note].join('|')).join('\n');
-        render();
-        return;
-      } catch (_) {}
+      const parsed = JSON.parse(txt);
+      incoming = (Array.isArray(parsed) ? parsed : (parsed.items || [])).map(x => ({
+        order_number: String(x.order_number || x.order || x.ma_don || '').replace(/^#+/, '').trim().toUpperCase(),
+        batch_id: String(x.batch_id || x.ma_lo || '').trim(),
+        customer: String(x.customer || '').trim(),
+        material: String(x.material || '').trim(),
+        qty: Number(x.qty || x.qty_sheets || 1) || 1,
+        note: String(x.note || '').trim(),
+        printed: Boolean(x.printed)
+      })).filter(x => x.order_number);
+    } else {
+      const lines = txt.split(/\r?\n/).filter(Boolean);
+      incoming = lines.map((line, i) => {
+        const c = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
+        if (i === 0 && /order/i.test(c[0])) return null;
+        return {
+          order_number: String(c[0] || '').replace(/^#+/, '').trim().toUpperCase(),
+          customer: c[1] || '', batch_id: c[2] || '', material: c[3] || '',
+          qty: Number(c[4] || 1) || 1, note: c[5] || '', printed: false
+        };
+      }).filter(x => x && x.order_number);
     }
-    const rows = txt.split(/\r?\n/).filter(Boolean).map((line, idx) => {
-      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
-      if (idx === 0 && /order/i.test(cols[0])) return null;
-      return cols.join('|');
-    }).filter(Boolean);
-    $('rawInput').value = rows.join('\n');
-    ITEMS = parseLinesToItems($('rawInput').value);
+    if (!incoming.length) return;
+    const map = new Map(ROWS.map(r => [r.order_number, r]));
+    incoming.forEach(r => map.set(r.order_number, { ...map.get(r.order_number), ...r }));
+    ROWS = Array.from(map.values());
+    SELECTED = new Set(ROWS.map(r => r.order_number));
+    $('syncStatus').textContent = `Đã nạp ${incoming.length} đơn từ ${file.name}`;
     render();
   };
-  reader.readAsText(file);
+  fr.readAsText(file);
 }
 
-$('btnParse').addEventListener('click', () => { ITEMS = parseLinesToItems($('rawInput').value); render(); });
-$('btnSample').addEventListener('click', () => {
-  $('rawInput').value = [
-    '#68115037PM-1|GEN|GEN-2612-B1|M2|2|SKU-A1|Cắt sạch',
-    '#68115037PM-2|GEN|GEN-2612-B1|M2|1|SKU-A2|In xong mới cắt',
-    'E249791-01|STOCK|WS-01|MICA|4|CD-120|Chân đế'
-  ].join('\n');
-  ITEMS = parseLinesToItems($('rawInput').value);
+$('btnSelAll').onclick = () => { ROWS.forEach(r => SELECTED.add(r.order_number)); render(); };
+$('btnClrAll').onclick = () => { SELECTED.clear(); render(); };
+$('btnMarkPrinted').onclick = () => {
+  ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; });
   render();
-});
-$('btnClear').addEventListener('click', () => { ITEMS = []; $('rawInput').value = ''; render(); });
-$('btnMarkAllDone').addEventListener('click', () => { ITEMS.forEach(x => x.done = true); render(); });
-$('btnPrint').addEventListener('click', () => window.print());
+};
+$('btnPrintSelected').onclick = () => {
+  if (!SELECTED.size) return;
+  window.print();
+  ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; });
+  render();
+};
+$('filePick').onchange = e => importFile(e.target.files?.[0]);
+$('qSearch').oninput = render;
+$('lblW').oninput = render;
+$('lblH').oninput = render;
 
-$('btnExportCsv').addEventListener('click', () => {
-  const cols = ['order_number','customer','batch_id','material','qty','sku','note','done'];
-  const csv = [cols.join(',')].concat(ITEMS.map(r => cols.map(c => `"${String(r[c] ?? '').replace(/"/g,'""')}"`).join(','))).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'nth_qr_labels.csv';
-  a.click();
-});
-
-$('btnExportJson').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ items: ITEMS }, null, 2)], { type: 'application/json' }));
-  a.download = 'nth_qr_backup.json';
-  a.click();
-});
-
-$('dropZone').addEventListener('click', () => $('fileInput').click());
-$('fileInput').addEventListener('change', e => handleFile(e.target.files?.[0]));
-['dragenter','dragover'].forEach(ev => $('dropZone').addEventListener(ev, e => { e.preventDefault(); $('dropZone').classList.add('drag'); }));
-['dragleave','drop'].forEach(ev => $('dropZone').addEventListener(ev, e => { e.preventDefault(); $('dropZone').classList.remove('drag'); }));
-$('dropZone').addEventListener('drop', e => handleFile(e.dataTransfer?.files?.[0]));
-
-['searchBox','statusFilter','lblW','lblH','prefix'].forEach(id => $(id).addEventListener('input', render));
-document.querySelectorAll('#fieldChecks input').forEach(c => c.addEventListener('change', render));
-
-$('btnSyncBackend').addEventListener('click', async () => {
+$('btnSync').onclick = async () => {
   const url = ($('apiUrl').value || '').trim();
-  if (!url) { $('syncMsg').textContent = 'Chưa nhập URL backend.'; return; }
+  if (!url) {
+    $('syncStatus').textContent = `Đã đồng bộ cache cục bộ (${ROWS.length} đơn sẵn sàng)`;
+    render();
+    return;
+  }
+  $('syncStatus').textContent = 'Đang đồng bộ từ backend...';
   try {
-    const res = await fetch(`${url}?op=chi_tiet_don_tem&orders=${encodeURIComponent(ITEMS.map(x=>x.order_number).join(','))}`, { cache: 'no-store' });
+    const res = await fetch(`${url}?op=chi_tiet_don_tem`, { cache: 'no-store' });
     const data = await res.json();
-    if (Array.isArray(data?.items) && data.items.length) {
-      const map = new Map(data.items.map(r => [normOrder(r.order_number || r.order_norm), r]));
-      ITEMS = ITEMS.map(it => Object.assign({}, it, map.get(it.order_number) || {}));
-      render();
-      $('syncMsg').textContent = `Đã đồng bộ ${data.items.length} dòng từ backend.`;
+    const list = Array.isArray(data?.items) ? data.items : [];
+    if (list.length) {
+      const map = new Map(ROWS.map(r => [r.order_number, r]));
+      list.forEach(x => {
+        const ord = String(x.order_number || x.order_norm || '').replace(/^#+/, '').trim().toUpperCase();
+        if (!ord) return;
+        map.set(ord, {
+          order_number: ord,
+          batch_id: x.batch_id || map.get(ord)?.batch_id || '',
+          customer: x.customer || map.get(ord)?.customer || '',
+          material: x.material || map.get(ord)?.material || '',
+          qty: Number(x.qty || 1) || 1,
+          note: x.note || '',
+          printed: map.get(ord)?.printed || false
+        });
+      });
+      ROWS = Array.from(map.values());
+      SELECTED = new Set(ROWS.map(r => r.order_number));
+      $('syncStatus').textContent = `Đã đồng bộ ${list.length} đơn từ backend`;
     } else {
-      $('syncMsg').textContent = 'Backend chưa trả về items.';
+      $('syncStatus').textContent = 'Backend chưa có dữ liệu mới, vẫn giữ cache hiện tại';
     }
   } catch (err) {
-    $('syncMsg').textContent = 'Chưa nối được backend: ' + (err?.message || err);
+    $('syncStatus').textContent = 'Chưa nối được backend — đang chạy cache cục bộ';
   }
-});
+  render();
+};
 
-loadState();
+loadInitial();
 render();
 </script>
 </body>
