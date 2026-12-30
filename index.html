@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — Kéo Thả & Chọn Dòng Dễ Dùng</title>
+  <title>NTH In Tem Nhanh — Auto Sync · Khách · Sheet · Ngày (TEST3)</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --line2:#cbd5e1; --txt:#0f172a; --muted:#64748b;
@@ -25,14 +25,14 @@
     .pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--pri-soft); color:#0369a1; }
     .pill.ok { background:#dcfce7; color:var(--ok); }
     .pill.warn { background:#fef3c7; color:var(--warn); }
+    .pill.err { background:#fee2e2; color:var(--err); }
 
     .sec-lbl { font-size:11.5px; font-weight:800; color:#334155; margin:8px 0 4px; display:flex; justify-content:space-between; align-items:center; }
     .chips { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 6px; }
     .chip { border:1px solid var(--line); background:#f8fafc; color:#334155; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; }
     .chip.active { background:var(--pri); border-color:var(--pri); color:#fff; }
 
-    /* Danh sách đơn từng dòng */
-    .queue-list { display:flex; flex-direction:column; gap:6px; max-height:52vh; overflow:auto; }
+    .queue-list { display:flex; flex-direction:column; gap:6px; max-height:50vh; overflow:auto; }
     .q-row {
       border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff;
       display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:8px; align-items:center; cursor:pointer;
@@ -42,7 +42,6 @@
     .q-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .q-acts { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
 
-    /* Khối thẻ kéo-thả thông tin */
     .palette-bar {
       background:#eff6ff; border:1px dashed #60a5fa; border-radius:8px; padding:8px 10px;
       display:flex; flex-wrap:wrap; gap:6px; align-items:center;
@@ -51,12 +50,10 @@
       display:inline-flex; align-items:center; gap:4px;
       background:#fff; border:1px solid #93c5fd; color:#1e3a8a;
       border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700;
-      cursor:grab; user-select:none; transition:transform .1s, background .1s;
+      cursor:grab; user-select:none;
     }
-    .drag-pill:hover { background:#dbeafe; transform:translateY(-1px); }
-    .drag-pill:active { cursor:grabbing; }
+    .drag-pill:hover { background:#dbeafe; }
 
-    /* Trình chỉnh sửa tem */
     .editor-box { background:#f8fafc; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
     .editor-grid { display:grid; grid-template-columns:minmax(0,1.4fr) 290px; gap:10px; align-items:start; }
     @media (max-width:980px) { .editor-grid { grid-template-columns:1fr; } }
@@ -74,7 +71,6 @@
     .props-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
     .props-grid label { font-size:10.5px; font-weight:700; color:#334155; display:flex; flex-direction:column; gap:2px; }
 
-    /* Lưới tem */
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:10px; }
     .tem-wrap { border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; display:flex; flex-direction:column; gap:6px; }
     .tem-wrap.done { border-color:#86efac; background:#f0fdf4; }
@@ -98,12 +94,18 @@
 <div class="wrap">
   <div class="card top no-print">
     <div>
-      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">Kéo thả · Dễ dùng</span></div>
-      <div class="sync-note" id="syncStatus">Sẵn sàng đồng bộ · Có cache dự phòng</div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v6-AUTO-EDITOR</span></div>
+      <div class="sync-note" id="syncStatus">Đang tự lấy đơn từ BE...</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <button class="ghost" id="btnToggleEditor">Ẩn/Hiện trình sửa tem</button>
-      <button class="ghost" id="btnSync">Đồng bộ từ BE</button>
+      <select id="autoSec">
+        <option value="0">Tự lấy: Tắt</option>
+        <option value="30">Mỗi 30s</option>
+        <option value="60" selected>Mỗi 60s</option>
+        <option value="180">Mỗi 3 phút</option>
+      </select>
+      <button class="ghost" id="btnToggleEditor">Ẩn/Hiện sửa tem</button>
+      <button class="ghost" id="btnSync">Lấy lại ngay</button>
       <label class="ghost" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line2);font-weight:700;cursor:pointer;font-size:12px">
         Nạp CSV/JSON<input type="file" id="filePick" accept=".csv,.json" style="display:none" />
       </label>
@@ -117,7 +119,7 @@
       <select id="custSelect" style="width:100%;font-weight:700"></select>
       <div class="chips" id="custChips"></div>
 
-      <div class="sec-lbl"><span>2. Sheet / Nguồn dữ liệu</span><span id="sheetCount" class="pill">0</span></div>
+      <div class="sec-lbl"><span>2. Sheet / Nguồn</span><span id="sheetCount" class="pill">0</span></div>
       <select id="sheetSelect" style="width:100%"></select>
       <div class="chips" id="sheetChips"></div>
 
@@ -129,17 +131,17 @@
         <button type="button" class="chip" data-dr="7D">7 ngày</button>
       </div>
 
-      <div class="sec-lbl"><span>Thông tin hiển thị tự động trên tem</span><button class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnSaveCustProfile">Lưu</button></div>
+      <div class="sec-lbl"><span>Thông tin tự động trên tem</span><button class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnSaveCustProfile">Lưu</button></div>
       <div class="chips" id="fieldChips"></div>
 
       <div class="sec-lbl">
-        <span>4. Chọn từng dòng đơn để in tem</span>
+        <span>4. Chọn từng dòng đơn (<span id="rowCount">0</span>)</span>
         <span style="display:flex;gap:4px">
           <button class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnSelAll">Chọn hết</button>
           <button class="ghost" style="padding:2px 7px;font-size:10.5px" id="btnClrAll">Bỏ chọn</button>
         </span>
       </div>
-      <input id="qSearch" placeholder="Tìm mã đơn, lô, SKU, VL..." style="width:100%;margin-bottom:6px" />
+      <input id="qSearch" placeholder="Tìm mã đơn, khách, sheet, SKU..." style="width:100%;margin-bottom:6px" />
       <div class="queue-list" id="queueList"></div>
 
       <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
@@ -155,47 +157,43 @@
     <div class="card">
       <div class="editor-box no-print" id="editorBox">
         <div class="top">
-          <b>Trình thiết kế tem (không cần biết code — kéo thả hoặc bấm thẻ)</b>
+          <b>Trình thiết kế tem (kéo thả hoặc bấm thẻ)</b>
           <div style="display:flex;gap:4px;flex-wrap:wrap">
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="ORDER_95x45">Mẫu Đơn 95×45</button>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="NTH_100x24">Mẫu Ngang 100×24</button>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="QR_80x50">Mẫu Túi QR 80×50</button>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddZone">+ Thêm ô trống</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="ORDER_95x45">95×45</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="NTH_100x24">100×24</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" data-preset="QR_80x50">80×50</button>
+            <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnAddZone">+ Ô tự động</button>
           </div>
         </div>
-
-        <!-- Kéo-thả hoặc bấm 1 chạm để chèn thông tin -->
         <div class="palette-bar" id="dragPalette">
-          <span style="font-size:11px;font-weight:800;color:#1e40af">Kéo vào tem (hoặc bấm để chèn vào ô đang chọn):</span>
+          <span style="font-size:11px;font-weight:800;color:#1e40af">Kéo vào tem (hoặc bấm để chèn):</span>
         </div>
-
         <div class="editor-grid">
           <div class="stage">
             <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;color:#475569">
-              <span>Mẹo: Thả thẻ vào <b>ô có sẵn</b> để ghép thêm · Thả vào <b>nền trắng</b> để tạo ô mới</span>
+              <span>Thả vào ô để ghép · Thả ra nền trắng để tạo ô mới</span>
               <span id="stageDims">95 × 45 mm</span>
             </div>
             <div id="canvas" class="canvas"></div>
           </div>
-
           <div class="props">
             <div class="top">
-              <b style="font-size:12px">Chỉnh nhanh ô đang chọn</b>
-              <button type="button" class="err" style="padding:2px 7px;font-size:10.5px" id="btnDelZone">Xóa ô</button>
+              <b style="font-size:12px">Ô đang chọn</b>
+              <button type="button" class="err" style="padding:2px 7px;font-size:10.5px" id="btnDelZone">Xóa</button>
             </div>
             <select id="zoneSel"></select>
             <div class="props-grid">
               <label>Cỡ chữ (pt)<input id="zFont" type="number" step="0.5" min="4" max="24" /></label>
               <label>Kiểu ô
                 <select id="zType">
-                  <option value="TEXT">Chữ / Thông tin</option>
-                  <option value="AUTO_INFO">Tự động theo dấu tích</option>
+                  <option value="TEXT">Chữ / Biến</option>
+                  <option value="AUTO_INFO">Tự động theo tích</option>
                   <option value="BARCODE">Barcode 1D</option>
                   <option value="QR">QR Code</option>
                 </select>
               </label>
-              <label>Trái - Phải (%)<input id="zX" type="number" step="0.5" /></label>
-              <label>Trên - Dưới (%)<input id="zY" type="number" step="0.5" /></label>
+              <label>X (%)<input id="zX" type="number" step="0.5" /></label>
+              <label>Y (%)<input id="zY" type="number" step="0.5" /></label>
               <label>Rộng (%)<input id="zW" type="number" step="0.5" /></label>
               <label>Cao (%)<input id="zH" type="number" step="0.5" /></label>
             </div>
@@ -208,6 +206,7 @@
       <div class="top no-print" style="margin-bottom:10px">
         <b>Xem trước tem (<span id="prevCnt">0</span>)</b>
         <div style="display:flex;gap:6px;align-items:center">
+          <span class="pill" id="diagPill">Đang tải...</span>
           <span class="pill" id="donePill">0 đã in</span>
           <button class="ghost" id="btnMarkPrinted">Đánh dấu đã in</button>
         </div>
@@ -218,19 +217,19 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_editor_v5_easy';
+const LS_KEY = 'nth_qr_editor_v6_auto';
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 
 const FIELD_META = [
-  { key:'order_number', label:'Mã đơn',    token:'{ORDER}' },
-  { key:'customer',     label:'Khách',     token:'{CUST}'  },
-  { key:'source_tab',   label:'Sheet',     token:'{SHEET}' },
-  { key:'date',         label:'Ngày',      token:'{DATE}'  },
-  { key:'batch_id',     label:'Mã lô',     token:'{BATCH}' },
-  { key:'material',     label:'Vật liệu',  token:'{MAT}'   },
-  { key:'qty',          label:'SL',        token:'{QTY}'   },
-  { key:'sku',          label:'SKU',       token:'{SKU}'   },
-  { key:'note',         label:'Ghi chú',   token:'{NOTE}'  }
+  { key:'order_number', label:'Mã đơn',   token:'{ORDER}' },
+  { key:'customer',     label:'Khách',    token:'{CUST}'  },
+  { key:'source_tab',   label:'Sheet',    token:'{SHEET}' },
+  { key:'date',         label:'Ngày',     token:'{DATE}'  },
+  { key:'batch_id',     label:'Mã lô',    token:'{BATCH}' },
+  { key:'material',     label:'Vật liệu', token:'{MAT}'   },
+  { key:'qty',          label:'SL',       token:'{QTY}'   },
+  { key:'sku',          label:'SKU',      token:'{SKU}'   },
+  { key:'note',         label:'Ghi chú',  token:'{NOTE}'  }
 ];
 const TOGGLE_FIELDS = FIELD_META.filter(f => f.key !== 'order_number');
 const $ = id => document.getElementById(id);
@@ -241,7 +240,7 @@ const PRESETS = {
     zones:[
       { id:'z_top', name:'Mã đơn', type:'TEXT', x:3, y:5, w:54, h:22, font:10, border:false, text:'#{ORDER}' },
       { id:'z_bar', name:'Barcode', type:'BARCODE', x:3, y:30, w:54, h:58, font:6, border:false, text:'{ORDER}' },
-      { id:'z_info', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:59, y:8, w:38, h:84, font:7.2, border:true, text:'Tự hiện theo dấu tích bên trái' }
+      { id:'z_info', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:59, y:8, w:38, h:84, font:7.2, border:true, text:'Tự hiện theo dấu tích' }
     ]
   },
   NTH_100x24: {
@@ -249,7 +248,7 @@ const PRESETS = {
     zones:[
       { id:'z_ord', name:'Mã đơn', type:'TEXT', x:3, y:5, w:46, h:28, font:9.5, border:false, text:'{ORDER}' },
       { id:'z_bar', name:'Barcode', type:'BARCODE', x:3, y:36, w:46, h:56, font:6, border:false, text:'{ORDER}' },
-      { id:'z_meta', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:51, y:8, w:26, h:84, font:6.5, border:true, text:'Tự hiện theo dấu tích bên trái' },
+      { id:'z_meta', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:51, y:8, w:26, h:84, font:6.5, border:true, text:'Tự hiện theo dấu tích' },
       { id:'z_qr', name:'QR', type:'QR', x:79, y:8, w:19, h:84, font:5, border:false, text:'{ORDER}' }
     ]
   },
@@ -257,39 +256,27 @@ const PRESETS = {
     wMm:80, hMm:50,
     zones:[
       { id:'z_code', name:'Mã đơn', type:'TEXT', x:4, y:6, w:56, h:22, font:10, border:false, text:'{ORDER}' },
-      { id:'z_meta', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:4, y:31, w:56, h:60, font:7, border:false, text:'Tự hiện theo dấu tích bên trái' },
+      { id:'z_meta', name:'Ô thông tin (tự động)', type:'AUTO_INFO', x:4, y:31, w:56, h:60, font:7, border:false, text:'Tự hiện theo dấu tích' },
       { id:'z_qr', name:'QR', type:'QR', x:62, y:10, w:34, h:76, font:5, border:true, text:'{ORDER}' }
     ]
   }
 };
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
-const SEED_DATA = [
-  { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', batch_id:'GEN-1012-M1', material:'M2', qty:1, sku:'SKU-01', note:'', printed:false },
-  { order_number:'E252301-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', batch_id:'GEN-1012-M1', material:'M2', qty:1, sku:'SKU-02', note:'', printed:false },
-  { order_number:'E252001-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', batch_id:'GEN-1012-M1', material:'M2', qty:1, sku:'SKU-03', note:'', printed:false }
-];
-
-let ROWS = [];
-let BE_CUSTOMERS = [];
-let SELECTED = new Set();
-let ACTIVE_CUST = 'ALL';
-let ACTIVE_SHEET = 'ALL';
-let ACTIVE_DATE_RANGE = 'ALL';
-let PICKED_DATE = '';
+let ROWS = [], BE_CUSTOMERS = [], SELECTED = new Set();
+let ACTIVE_CUST = 'ALL', ACTIVE_SHEET = 'ALL', ACTIVE_DATE_RANGE = 'ALL', PICKED_DATE = '';
 let CUST_PROFILES = { DEFAULT: ['customer','source_tab','date','qty'] };
 let TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45));
 let SEL_ZONE_ID = TPL.zones[2].id;
+let pollTimer = null;
+
+const normOrd = v => String(v || '').replace(/^#+/, '').trim().toUpperCase();
 
 function toDayKey(raw) {
   if (!raw) return '';
   const s = String(raw).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-  if (m) {
-    const yr = m[3].length === 2 ? ('20' + m[3]) : m[3];
-    return `${yr}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-  }
+  if (m) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
@@ -311,19 +298,15 @@ function matchDateFilter(r) {
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-    ROWS = s?.rows?.length ? s.rows : SEED_DATA.map(x => ({ ...x }));
+    if (Array.isArray(s?.rows)) ROWS = s.rows;
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
-    SELECTED = new Set(s?.selected || ROWS.slice(0, 1).map(r => r.order_number));
+    SELECTED = new Set(s?.selected || []);
     if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
     if (s?.tpl?.zones?.length) { TPL = s.tpl; SEL_ZONE_ID = TPL.zones[0].id; }
     $('apiUrl').value = s?.apiUrl || DEFAULT_API;
     $('lblW').value = TPL.wMm || 95;
     $('lblH').value = TPL.hMm || 45;
-  } catch (_) {
-    ROWS = SEED_DATA.map(x => ({ ...x }));
-    SELECTED = new Set([ROWS[0].order_number]);
-    $('apiUrl').value = DEFAULT_API;
-  }
+  } catch (_) { $('apiUrl').value = DEFAULT_API; }
 }
 
 function saveState() {
@@ -335,29 +318,112 @@ function saveState() {
   } catch (_) {}
 }
 
+function fetchJsonp(baseUrl, params, timeoutMs = 12000) {
+  return new Promise((resolve, reject) => {
+    const cb = '__nth_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    const qs = new URLSearchParams({ ...params, callback: cb });
+    const sc = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, timeoutMs);
+    function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+    window[cb] = d => { cleanup(); resolve(d); };
+    sc.onerror = () => { cleanup(); reject(new Error('JSONP blocked')); };
+    sc.src = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}${qs.toString()}`;
+    document.body.appendChild(sc);
+  });
+}
+
+async function requestBackend(force = true) {
+  const url = ($('apiUrl').value || '').trim() || DEFAULT_API;
+  const params = { op: 'hang_doi', force: force ? '1' : '0' };
+  try {
+    const res = await fetch(`${url}?op=hang_doi&force=${force ? '1' : '0'}`, { cache: 'no-store' });
+    const data = JSON.parse(await res.text());
+    return { data, via: 'FETCH' };
+  } catch (fetchErr) {
+    try {
+      const data = await fetchJsonp(url, params);
+      return { data, via: 'JSONP' };
+    } catch (_) {
+      throw new Error(`FETCH/JSONP lỗi: ${fetchErr.message || fetchErr}`);
+    }
+  }
+}
+
+function ingestPayload(data) {
+  if (Array.isArray(data?.customers)) {
+    BE_CUSTOMERS = data.customers.map(c => String(c?.customer || c?.name || c).trim()).filter(Boolean);
+  }
+  const raw = Array.isArray(data?.items) ? data.items : [];
+  const map = new Map(ROWS.map(r => [r.order_number, r]));
+  let count = 0;
+
+  raw.forEach(it => {
+    const list = Array.isArray(it?.orders) && it.orders.length ? it.orders : [it?.order_number || it?.order_norm || it?.batch_id];
+    const cust = String(it?.customer || '').trim();
+    const sheet = String(it?.source_tab || it?.sheet_tab || '').trim();
+    const dt = toDayKey(it?.synced_at || it?.date || it?.updated_at || '');
+    list.forEach(oRaw => {
+      const ord = normOrd(oRaw);
+      if (!ord) return;
+      map.set(ord, {
+        order_number: ord,
+        customer: cust || map.get(ord)?.customer || '',
+        source_tab: sheet || map.get(ord)?.source_tab || '',
+        date: dt || map.get(ord)?.date || '',
+        batch_id: String(it?.batch_id || '').trim(),
+        material: String(it?.material || '').trim(),
+        qty: Number(it?.qty || it?.qty_sheets || 1) || 1,
+        sku: String(it?.sku || '').trim(),
+        note: String(it?.note || '').trim(),
+        printed: Boolean(map.get(ord)?.printed)
+      });
+      count++;
+    });
+  });
+
+  if (count > 0) {
+    ROWS = Array.from(map.values());
+    if (!SELECTED.size) SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number));
+  }
+  return count;
+}
+
+async function syncNow(force = true) {
+  $('syncStatus').textContent = 'Đang tự lấy đơn từ BE...';
+  try {
+    const { data, via } = await requestBackend(force);
+    const added = ingestPayload(data);
+    saveState();
+    $('diagPill').className = added ? 'pill ok' : 'pill warn';
+    $('diagPill').textContent = `${via} · ${added} dòng`;
+    $('syncStatus').textContent = added
+      ? `Đã đồng bộ ${added} đơn lúc ${new Date().toLocaleTimeString('vi-VN')}`
+      : `BE trả 0 đơn (kiểm tra deployment / tab ĐƠN_THÔ_AZ)`;
+  } catch (err) {
+    $('diagPill').className = 'pill err';
+    $('diagPill').textContent = 'Lỗi kết nối';
+    $('syncStatus').textContent = `${err.message} (cache: ${ROWS.length} dòng)`;
+  }
+  render();
+}
+
 function qrSvg(text) {
-  const s = String(text || 'NTH');
-  const size = 21;
+  const s = String(text || 'NTH'), size = 21;
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   const g = Array.from({ length: size }, () => Array(size).fill(0));
-  const finder = (r0, c0) => {
+  const f = (r0, c0) => {
     for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
       const rr = r0 + r, cc = c0 + c;
       if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
-      const b = r === 0 || r === 6 || c === 0 || c === 6;
-      const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-      g[rr][cc] = (b || center) ? 1 : 0;
+      g[rr][cc] = ((r===0||r===6||c===0||c===6)||(r>=2&&r<=4&&c>=2&&c<=4)) ? 1 : 0;
     }
   };
-  finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-    g[r][c] = ((h >>> ((r * 7 + c * 13) % 24)) ^ (r * c + s.length)) & 1;
-  }
+  f(0,0); f(0,size-7); f(size-7,0);
   let rects = '';
-  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-    if (g[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+  for (let r=0;r<size;r++) for (let c=0;c<size;c++) {
+    if ((r<8&&c<8)||(r<8&&c>=size-8)||(r>=size-8&&c<8)) continue;
+    if (((h >>> ((r*7+c*13)%24)) ^ (r*c+s.length)) & 1) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
   }
   return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/>${rects}</svg>`;
 }
@@ -372,49 +438,36 @@ function barcodeUrl(code) {
 }
 
 function getProfileKey() { return ACTIVE_CUST === 'ALL' ? 'DEFAULT' : ACTIVE_CUST; }
-function getActiveFieldKeys() {
-  return CUST_PROFILES[getProfileKey()] || CUST_PROFILES.DEFAULT || ['customer','source_tab','date','qty'];
-}
+function getActiveFieldKeys() { return CUST_PROFILES[getProfileKey()] || CUST_PROFILES.DEFAULT || ['customer','source_tab','date','qty']; }
 
 function buildAutoInfoText(r) {
-  const active = getActiveFieldKeys();
   const lines = [];
-  for (const k of active) {
+  for (const k of getActiveFieldKeys()) {
     const meta = FIELD_META.find(m => m.key === k);
-    let val = k === 'date' ? toDayKey(r.date) : (r[k] ?? '');
-    val = String(val || '').trim();
-    if (!val) continue;
-    lines.push(`${meta ? meta.label : k}: ${val}`);
+    const val = String((k === 'date' ? toDayKey(r.date) : r[k]) || '').trim();
+    if (val) lines.push(`${meta ? meta.label : k}: ${val}`);
   }
   return lines.join('\n') || 'Chưa chọn thông tin';
 }
 
 function expandVar(tplStr, r) {
   return String(tplStr || '')
-    .replace(/\{ORDER\}/g, r.order_number || '')
-    .replace(/\{CUST\}/g, r.customer || '')
-    .replace(/\{SHEET\}/g, r.source_tab || '')
-    .replace(/\{DATE\}/g, toDayKey(r.date) || '')
-    .replace(/\{BATCH\}/g, r.batch_id || '')
-    .replace(/\{MAT\}/g, r.material || '')
-    .replace(/\{QTY\}/g, String(r.qty ?? 1))
-    .replace(/\{SKU\}/g, r.sku || '')
-    .replace(/\{NOTE\}/g, r.note || '');
+    .replace(/\{ORDER\}/g, r.order_number || '').replace(/\{CUST\}/g, r.customer || '')
+    .replace(/\{SHEET\}/g, r.source_tab || '').replace(/\{DATE\}/g, toDayKey(r.date) || '')
+    .replace(/\{BATCH\}/g, r.batch_id || '').replace(/\{MAT\}/g, r.material || '')
+    .replace(/\{QTY\}/g, String(r.qty ?? 1)).replace(/\{SKU\}/g, r.sku || '').replace(/\{NOTE\}/g, r.note || '');
 }
 
-function renderZoneContent(z, r) {
-  if (z.type === 'AUTO_INFO') return buildAutoInfoText(r);
-  return expandVar(z.text, r);
-}
+const renderZoneContent = (z, r) => z.type === 'AUTO_INFO' ? buildAutoInfoText(r) : expandVar(z.text, r);
 
 function getFilteredRows() {
   const q = ($('qSearch').value || '').trim().toLowerCase();
   return ROWS.filter(r => {
-    if (ACTIVE_CUST !== 'ALL' && String(r.customer || '').trim() !== ACTIVE_CUST) return false;
-    if (ACTIVE_SHEET !== 'ALL' && String(r.source_tab || '').trim() !== ACTIVE_SHEET) return false;
+    if (ACTIVE_CUST !== 'ALL' && r.customer !== ACTIVE_CUST) return false;
+    if (ACTIVE_SHEET !== 'ALL' && r.source_tab !== ACTIVE_SHEET) return false;
     if (!matchDateFilter(r)) return false;
     if (!q) return true;
-    return [r.order_number, r.customer, r.source_tab, r.date, r.batch_id, r.material, r.sku, r.note].join(' ').toLowerCase().includes(q);
+    return [r.order_number, r.customer, r.source_tab, r.date, r.batch_id, r.sku, r.material].join(' ').toLowerCase().includes(q);
   });
 }
 
@@ -424,69 +477,41 @@ function renderPalette() {
   bar.dataset.ready = '1';
   FIELD_META.forEach(f => {
     const el = document.createElement('span');
-    el.className = 'drag-pill';
-    el.draggable = true;
-    el.textContent = `+ ${f.label}`;
-    el.title = `Kéo "${f.label}" vào tem hoặc bấm để chèn vào ô đang chọn`;
-    el.addEventListener('dragstart', e => {
-      e.dataTransfer.setData('text/plain', JSON.stringify(f));
-    });
+    el.className = 'drag-pill'; el.draggable = true; el.textContent = `+ ${f.label}`;
+    el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify(f)));
     el.addEventListener('click', () => {
       const z = TPL.zones.find(x => x.id === SEL_ZONE_ID) || TPL.zones[0];
       if (!z) return;
       if (z.type === 'AUTO_INFO') {
-        const pKey = getProfileKey();
-        const cur = new Set(getActiveFieldKeys());
-        cur.add(f.key);
-        CUST_PROFILES[pKey] = Array.from(cur);
-        renderFilters();
-      } else {
-        z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
-      }
-      renderEditor();
-      renderLabels();
+        const cur = new Set(getActiveFieldKeys()); cur.add(f.key);
+        CUST_PROFILES[getProfileKey()] = Array.from(cur); renderFilters();
+      } else { z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`; }
+      renderEditor(); renderLabels();
     });
     bar.appendChild(el);
   });
 }
 
 function renderFilters() {
-  const custSet = new Set(BE_CUSTOMERS.filter(Boolean));
-  ROWS.forEach(r => { if (r.customer) custSet.add(String(r.customer).trim()); });
+  const custSet = new Set(BE_CUSTOMERS);
+  ROWS.forEach(r => r.customer && custSet.add(r.customer));
   const custs = ['ALL', ...Array.from(custSet)];
   if (!custs.includes(ACTIVE_CUST)) ACTIVE_CUST = 'ALL';
-
   $('custCount').textContent = custs.length - 1;
   $('custSelect').innerHTML = custs.map(c => `<option value="${c}" ${ACTIVE_CUST===c?'selected':''}>${c==='ALL'?'Tất cả khách':c}</option>`).join('');
-  $('custChips').innerHTML = custs.slice(0, 12).map(c =>
-    `<button type="button" class="chip ${ACTIVE_CUST===c?'active':''}" data-c="${c}">${c==='ALL'?'Tất cả':c}</button>`
-  ).join('');
+  $('custChips').innerHTML = custs.slice(0, 12).map(c => `<button type="button" class="chip ${ACTIVE_CUST===c?'active':''}" data-c="${c}">${c==='ALL'?'Tất cả':c}</button>`).join('');
   $('custChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ACTIVE_CUST = b.dataset.c; ACTIVE_SHEET = 'ALL'; render(); });
 
-  const byCust = ROWS.filter(r => ACTIVE_CUST === 'ALL' || String(r.customer || '').trim() === ACTIVE_CUST);
-  const sheets = ['ALL', ...Array.from(new Set(byCust.map(r => String(r.source_tab || '').trim()).filter(Boolean)))];
+  const sheets = ['ALL', ...Array.from(new Set(ROWS.filter(r => ACTIVE_CUST==='ALL' || r.customer===ACTIVE_CUST).map(r => r.source_tab).filter(Boolean)))];
   if (!sheets.includes(ACTIVE_SHEET)) ACTIVE_SHEET = 'ALL';
-
   $('sheetCount').textContent = sheets.length - 1;
   $('sheetSelect').innerHTML = sheets.map(s => `<option value="${s}" ${ACTIVE_SHEET===s?'selected':''}>${s==='ALL'?'Tất cả sheet':s}</option>`).join('');
-  $('sheetChips').innerHTML = sheets.slice(0, 10).map(s =>
-    `<button type="button" class="chip ${ACTIVE_SHEET===s?'active':''}" data-s="${s}">${s==='ALL'?'Tất cả sheet':s}</button>`
-  ).join('');
+  $('sheetChips').innerHTML = sheets.slice(0, 10).map(s => `<button type="button" class="chip ${ACTIVE_SHEET===s?'active':''}" data-s="${s}">${s==='ALL'?'Tất cả sheet':s}</button>`).join('');
   $('sheetChips').querySelectorAll('.chip').forEach(b => b.onclick = () => { ACTIVE_SHEET = b.dataset.s; render(); });
 
-  const activeFields = new Set(getActiveFieldKeys());
-  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f =>
-    `<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer">
-      <input type="checkbox" class="f-chk" value="${f.key}" ${activeFields.has(f.key)?'checked':''} /> ${f.label}
-    </label>`
-  ).join('');
-  $('fieldChips').querySelectorAll('.f-chk').forEach(chk => {
-    chk.onchange = () => {
-      CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value);
-      renderEditor();
-      renderLabels();
-    };
-  });
+  const activeSet = new Set(getActiveFieldKeys());
+  $('fieldChips').innerHTML = TOGGLE_FIELDS.map(f => `<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer"><input type="checkbox" class="f-chk" value="${f.key}" ${activeSet.has(f.key)?'checked':''} /> ${f.label}</label>`).join('');
+  $('fieldChips').querySelectorAll('.f-chk').forEach(chk => chk.onchange = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); renderEditor(); renderLabels(); });
 }
 
 function renderEditor() {
@@ -495,42 +520,21 @@ function renderEditor() {
   TPL.wMm = wMm; TPL.hMm = hMm;
   $('stageDims').textContent = `${wMm} × ${hMm} mm`;
   const sc = Math.min(540 / wMm, 230 / hMm, 5.4);
-  const cv = $('canvas');
-  cv.style.width = Math.round(wMm * sc) + 'px';
-  cv.style.height = Math.round(hMm * sc) + 'px';
+  const cv = $('canvas'); cv.style.width = Math.round(wMm * sc) + 'px'; cv.style.height = Math.round(hMm * sc) + 'px';
+  const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'68118276PM-2', customer:'GEN', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
 
-  const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || ROWS[0] || SEED_DATA[0];
-  cv.innerHTML = TPL.zones.map(z => {
-    const sel = z.id === SEL_ZONE_ID ? 'sel' : '';
-    const bCss = z.border ? 'border-style:solid;border-color:#0f172a;' : '';
-    return `<div class="zone ${sel}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">
-      <span class="zone-lbl">${z.name}</span>
-      <div style="font-size:10px;font-weight:700;white-space:pre-line;line-height:1.2">${renderZoneContent(z, sample)}</div>
-      <div class="rz" data-rz="${z.id}"></div>
-    </div>`;
-  }).join('');
-
-  // Gắn drop lên từng ô để thả thẻ thông tin trực tiếp vào ô
+  cv.innerHTML = TPL.zones.map(z => `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#0f172a;':''}"><span class="zone-lbl">${z.name}</span><div style="font-size:10px;font-weight:700;white-space:pre-line;line-height:1.2">${renderZoneContent(z, sample)}</div><div class="rz" data-rz="${z.id}"></div></div>`).join('');
   cv.querySelectorAll('.zone').forEach(zEl => {
     zEl.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); zEl.classList.add('drop-over'); });
     zEl.addEventListener('dragleave', () => zEl.classList.remove('drop-over'));
     zEl.addEventListener('drop', e => {
       e.preventDefault(); e.stopPropagation(); zEl.classList.remove('drop-over');
-      const raw = e.dataTransfer.getData('text/plain');
-      if (!raw) return;
       try {
-        const f = JSON.parse(raw);
-        const z = TPL.zones.find(x => x.id === zEl.dataset.id);
-        if (!z) return;
+        const f = JSON.parse(e.dataTransfer.getData('text/plain'));
+        const z = TPL.zones.find(x => x.id === zEl.dataset.id); if (!z) return;
         SEL_ZONE_ID = z.id;
-        if (z.type === 'AUTO_INFO') {
-          const cur = new Set(getActiveFieldKeys());
-          cur.add(f.key);
-          CUST_PROFILES[getProfileKey()] = Array.from(cur);
-          renderFilters();
-        } else {
-          z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
-        }
+        if (z.type === 'AUTO_INFO') { const cur = new Set(getActiveFieldKeys()); cur.add(f.key); CUST_PROFILES[getProfileKey()] = Array.from(cur); renderFilters(); }
+        else z.text = z.text ? `${z.text}\n${f.label}: ${f.token}` : `${f.label}: ${f.token}`;
         renderEditor(); renderLabels();
       } catch (_) {}
     });
@@ -540,61 +544,36 @@ function renderEditor() {
   if (z) {
     SEL_ZONE_ID = z.id;
     $('zoneSel').innerHTML = TPL.zones.map(x => `<option value="${x.id}" ${x.id===z.id?'selected':''}>${x.name} (${x.type})</option>`).join('');
-    $('zX').value = z.x; $('zY').value = z.y; $('zW').value = z.w; $('zH').value = z.h;
-    $('zFont').value = z.font || 7; $('zType').value = z.type || 'TEXT'; $('zText').value = z.text || ''; $('zBorder').checked = Boolean(z.border);
+    $('zX').value = z.x; $('zY').value = z.y; $('zW').value = z.w; $('zH').value = z.h; $('zFont').value = z.font || 7; $('zType').value = z.type || 'TEXT'; $('zText').value = z.text || ''; $('zBorder').checked = Boolean(z.border);
   }
 }
 
-// Thả thẻ trực tiếp ra nền trống của tem -> tạo ô mới ngay tại đó
 $('canvas').addEventListener('dragover', e => { e.preventDefault(); $('canvas').classList.add('drop-over'); });
 $('canvas').addEventListener('dragleave', () => $('canvas').classList.remove('drop-over'));
 $('canvas').addEventListener('drop', e => {
   e.preventDefault(); $('canvas').classList.remove('drop-over');
-  const raw = e.dataTransfer.getData('text/plain');
-  if (!raw) return;
   try {
-    const f = JSON.parse(raw);
+    const f = JSON.parse(e.dataTransfer.getData('text/plain'));
     const rect = $('canvas').getBoundingClientRect();
-    const xPct = Math.max(0, Math.min(72, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
-    const yPct = Math.max(0, Math.min(72, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
     const id = 'z_' + Date.now().toString(36);
-    TPL.zones.push({ id, name: f.label, type: 'TEXT', x: xPct, y: yPct, w: 28, h: 22, font: 7.5, border: true, text: `${f.label}: ${f.token}` });
-    SEL_ZONE_ID = id;
-    renderEditor(); renderLabels();
+    TPL.zones.push({ id, name:f.label, type:'TEXT', x:Math.max(0,Math.min(72,Math.round(((e.clientX-rect.left)/rect.width)*100))), y:Math.max(0,Math.min(72,Math.round(((e.clientY-rect.top)/rect.height)*100))), w:28, h:22, font:7.5, border:true, text:`${f.label}: ${f.token}` });
+    SEL_ZONE_ID = id; renderEditor(); renderLabels();
   } catch (_) {}
 });
 
 function renderLabels() {
-  const visible = getFilteredRows();
-  $('queueList').innerHTML = visible.map(r => {
-    const isSel = SELECTED.has(r.order_number);
-    return `<div class="q-row ${isSel?'selected':''}" data-ord="${r.order_number}">
-      <input type="checkbox" ${isSel?'checked':''} />
-      <div style="min-width:0">
-        <div class="q-code">${r.order_number}</div>
-        <div class="q-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div>
-      </div>
-      <div class="q-acts">
-        <span class="pill ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span>
-        <button type="button" class="ok" style="padding:2px 8px;font-size:10.5px" onclick="event.stopPropagation();printOne('${r.order_number}')">In</button>
-      </div>
-    </div>`;
-  }).join('') || '<div class="sync-note">Không có đơn khớp bộ lọc Khách / Sheet / Ngày.</div>';
+  const vis = getFilteredRows();
+  $('rowCount').textContent = vis.length;
+  $('queueList').innerHTML = vis.map(r => {
+    const sel = SELECTED.has(r.order_number);
+    return `<div class="q-row ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="q-code">${r.order_number}</div><div class="q-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="q-acts"><span class="pill ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span><button type="button" class="ok" style="padding:2px 8px;font-size:10.5px" onclick="event.stopPropagation();printOne('${r.order_number}')">In</button></div></div>`;
+  }).join('') || '<div class="sync-note">Chưa có đơn khớp bộ lọc.</div>';
+  $('queueList').querySelectorAll('.q-row').forEach(row => row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderEditor(); renderLabels(); });
 
-  $('queueList').querySelectorAll('.q-row').forEach(row => {
-    row.onclick = () => {
-      const ord = row.dataset.ord;
-      SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord);
-      renderEditor();
-      renderLabels();
-    };
-  });
-
-  const chosen = visible.filter(r => SELECTED.has(r.order_number));
+  const chosen = vis.filter(r => SELECTED.has(r.order_number));
   const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
   const hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
-  $('selCnt').textContent = chosen.length;
-  $('prevCnt').textContent = chosen.length;
+  $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length;
   $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
 
   $('labelGrid').innerHTML = chosen.map(r => {
@@ -602,27 +581,13 @@ function renderLabels() {
       const rawTxt = renderZoneContent(z, r);
       const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
       let inner = '';
-      if (z.type === 'BARCODE') {
-        const bUrl = barcodeUrl(rawTxt || r.order_number);
-        inner = bUrl ? `<img src="${bUrl}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '';
-      } else if (z.type === 'QR') {
-        inner = qrSvg(rawTxt || r.order_number);
-      } else {
-        inner = `<div style="font-size:${z.font||7}pt;font-weight:800;white-space:pre-line;line-height:1.18">${rawTxt}</div>`;
-      }
+      if (z.type === 'BARCODE') { const u = barcodeUrl(rawTxt || r.order_number); inner = u ? `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:contain" />` : ''; }
+      else if (z.type === 'QR') inner = qrSvg(rawTxt || r.order_number);
+      else inner = `<div style="font-size:${z.font||7}pt;font-weight:800;white-space:pre-line;line-height:1.18">${rawTxt}</div>`;
       return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
     }).join('');
-    return `<div class="tem-wrap ${r.printed?'done':''}">
-      <div class="tem-sheet" style="width:${wMm}mm;height:${hMm}mm">${zonesHtml}</div>
-      <div class="tem-foot top" style="font-size:11px">
-        <span><b>${r.order_number}</b> · ${r.customer||'-'} · ${r.source_tab||'-'}</span>
-        <span style="display:flex;gap:4px">
-          <button class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button>
-          <button class="ok" style="padding:2px 7px;font-size:10.5px" onclick="printOne('${r.order_number}')">In</button>
-        </span>
-      </div>
-    </div>`;
-  }).join('') || '<div class="sync-note">Tích chọn từng dòng đơn ở cột trái để xem trước tem.</div>';
+    return `<div class="tem-wrap ${r.printed?'done':''}"><div class="tem-sheet" style="width:${wMm}mm;height:${hMm}mm">${zonesHtml}</div><div class="tem-foot top" style="font-size:11px"><span><b>${r.order_number}</b> · ${r.customer||'-'}</span><span style="display:flex;gap:4px"><button class="ghost" style="padding:2px 7px;font-size:10.5px" onclick="togglePrint('${r.order_number}')">${r.printed?'Bỏ in':'Đã in'}</button><button class="ok" style="padding:2px 7px;font-size:10.5px" onclick="printOne('${r.order_number}')">In</button></span></div></div>`;
+  }).join('') || '<div class="sync-note">Tích chọn đơn ở cột trái để xem trước tem.</div>';
   saveState();
 }
 
@@ -650,28 +615,17 @@ document.addEventListener('pointerdown', e => {
 $('custSelect').onchange = e => { ACTIVE_CUST = e.target.value; ACTIVE_SHEET = 'ALL'; render(); };
 $('sheetSelect').onchange = e => { ACTIVE_SHEET = e.target.value; renderLabels(); };
 $('datePicker').onchange = e => { PICKED_DATE = e.target.value; renderLabels(); };
-document.querySelectorAll('#dateChips .chip').forEach(b => b.onclick = () => {
-  PICKED_DATE = ''; $('datePicker').value = '';
-  ACTIVE_DATE_RANGE = b.dataset.dr;
-  document.querySelectorAll('#dateChips .chip').forEach(x => x.classList.toggle('active', x === b));
-  renderLabels();
-});
-
-$('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveState(); $('syncStatus').textContent = `Đã lưu hồ sơ trường cho ${getProfileKey()}`; };
+document.querySelectorAll('#dateChips .chip').forEach(b => b.onclick = () => { PICKED_DATE = ''; $('datePicker').value = ''; ACTIVE_DATE_RANGE = b.dataset.dr; document.querySelectorAll('#dateChips .chip').forEach(x => x.classList.toggle('active', x === b)); renderLabels(); });
+$('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveState(); $('syncStatus').textContent = `Đã lưu hồ sơ cho ${getProfileKey()}`; };
 $('btnToggleEditor').onclick = () => $('editorBox').classList.toggle('hide');
 $('zoneSel').onchange = e => { SEL_ZONE_ID = e.target.value; renderEditor(); };
-['zX','zY','zW','zH','zFont'].forEach(id => $(id).oninput = () => {
-  const z = TPL.zones.find(x => x.id === SEL_ZONE_ID); if (!z) return;
-  z.x = Number($('zX').value||0); z.y = Number($('zY').value||0); z.w = Number($('zW').value||20); z.h = Number($('zH').value||20); z.font = Number($('zFont').value||7);
-  renderEditor(); renderLabels();
-});
+['zX','zY','zW','zH','zFont'].forEach(id => $(id).oninput = () => { const z = TPL.zones.find(x => x.id === SEL_ZONE_ID); if (!z) return; z.x=Number($('zX').value||0); z.y=Number($('zY').value||0); z.w=Number($('zW').value||20); z.h=Number($('zH').value||20); z.font=Number($('zFont').value||7); renderEditor(); renderLabels(); });
 $('zType').onchange = () => { const z = TPL.zones.find(x => x.id === SEL_ZONE_ID); if (z) { z.type = $('zType').value; renderEditor(); renderLabels(); } };
 $('zText').oninput = () => { const z = TPL.zones.find(x => x.id === SEL_ZONE_ID); if (z) { z.text = $('zText').value; renderEditor(); renderLabels(); } };
 $('zBorder').onchange = () => { const z = TPL.zones.find(x => x.id === SEL_ZONE_ID); if (z) { z.border = $('zBorder').checked; renderEditor(); renderLabels(); } };
 document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = PRESETS[b.dataset.preset]; if (!p) return; TPL = JSON.parse(JSON.stringify(p)); SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); });
-$('btnAddZone').onclick = () => { const id = 'z_' + Date.now().toString(36); TPL.zones.push({ id, name:'Ô tự động', type:'AUTO_INFO', x:5, y:5, w:34, h:40, font:7, border:true, text:'Tự hiện theo dấu tích bên trái' }); SEL_ZONE_ID = id; render(); };
+$('btnAddZone').onclick = () => { const id = 'z_' + Date.now().toString(36); TPL.zones.push({ id, name:'Ô tự động', type:'AUTO_INFO', x:5, y:5, w:34, h:40, font:7, border:true, text:'Tự hiện theo dấu tích' }); SEL_ZONE_ID = id; render(); };
 $('btnDelZone').onclick = () => { if (TPL.zones.length <= 1) return; TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0].id; render(); };
-
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
 $('btnMarkPrinted').onclick = () => { getFilteredRows().forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; }); renderLabels(); };
@@ -679,74 +633,35 @@ $('btnPrintSelected').onclick = () => { if (!SELECTED.size) return; window.print
 $('qSearch').oninput = renderLabels;
 $('lblW').oninput = () => { renderEditor(); renderLabels(); };
 $('lblH').oninput = () => { renderEditor(); renderLabels(); };
+$('btnSync').onclick = () => syncNow(true);
 
 $('filePick').onchange = e => {
   const f = e.target.files?.[0]; if (!f) return;
   const fr = new FileReader();
   fr.onload = () => {
-    const txt = String(fr.result||'');
+    const txt = String(fr.result || '');
     let inc = [];
     if (f.name.toLowerCase().endsWith('.json')) { const p = JSON.parse(txt); inc = Array.isArray(p) ? p : (p.items || []); }
-    else {
-      inc = txt.split(/\r?\n/).filter(Boolean).map((line, i) => {
-        const c = line.split(',').map(s => s.replace(/^"|"$/g,'').trim());
-        if (i===0 && /order/i.test(c[0])) return null;
-        return { order_number:c[0], customer:c[1]||'', source_tab:c[2]||'', date:c[3]||todayStr(), batch_id:c[4]||'', material:c[5]||'', qty:Number(c[6]||1)||1, sku:c[7]||'', note:c[8]||'' };
-      }).filter(Boolean);
-    }
+    else inc = txt.split(/\r?\n/).filter(Boolean).map((line, i) => { const c = line.split(',').map(s => s.replace(/^"|"$/g,'').trim()); if (i===0 && /order/i.test(c[0])) return null; return { order_number:c[0], customer:c[1]||'', source_tab:c[2]||'', date:c[3]||'', batch_id:c[4]||'', material:c[5]||'', qty:Number(c[6]||1)||1, sku:c[7]||'', note:c[8]||'' }; }).filter(Boolean);
     const map = new Map(ROWS.map(r => [r.order_number, r]));
-    inc.forEach(x => {
-      const ord = String(x.order_number||x.order_norm||'').replace(/^#+/,'').trim().toUpperCase();
-      if (ord) map.set(ord, { ...map.get(ord), ...x, order_number:ord, date:x.date||x.synced_at||x.created_at||todayStr(), printed:Boolean(map.get(ord)?.printed) });
-    });
-    ROWS = Array.from(map.values()); SELECTED = new Set(ROWS.slice(0, 20).map(r => r.order_number));
+    inc.forEach(x => { const ord = normOrd(x.order_number || x.order_norm); if (ord) map.set(ord, { ...map.get(ord), ...x, order_number:ord, printed:Boolean(map.get(ord)?.printed) }); });
+    ROWS = Array.from(map.values()); SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number));
     $('syncStatus').textContent = `Đã nạp ${inc.length} dòng từ ${f.name}`; render();
   };
   fr.readAsText(f);
 };
 
-$('btnSync').onclick = async () => {
-  const url = ($('apiUrl').value||'').trim() || DEFAULT_API;
-  $('syncStatus').textContent = 'Đang đồng bộ Khách · Sheet · Ngày từ BE...';
-  try {
-    const res = await fetch(`${url}?op=hang_doi&force=1`, { cache:'no-store' });
-    const d = await res.json();
-    if (Array.isArray(d?.customers)) BE_CUSTOMERS = d.customers.map(c => String(c.customer || c.name || c).trim()).filter(Boolean);
-    const raw = Array.isArray(d?.items) ? d.items : [];
-    const map = new Map(ROWS.map(r => [r.order_number, r]));
-    let added = 0;
-    raw.forEach(it => {
-      const list = Array.isArray(it.orders) && it.orders.length ? it.orders : [it.order_number || it.order_norm || it.batch_id];
-      const cust = String(it.customer || '').trim();
-      const srcTab = String(it.source_tab || it.sheet_tab || '').trim();
-      const dt = toDayKey(it.synced_at || it.date || it.updated_at || it.created_at) || todayStr();
-      list.forEach(oRaw => {
-        const ord = String(oRaw||'').replace(/^#+/,'').trim().toUpperCase();
-        if (!ord) return;
-        map.set(ord, {
-          order_number:ord, customer:cust, source_tab:srcTab || map.get(ord)?.source_tab || '',
-          date:dt, batch_id:it.batch_id || '', material:it.material || '',
-          qty:Number(it.qty || it.qty_sheets || 1) || 1, sku:it.sku || '', note:it.note || '',
-          printed:Boolean(map.get(ord)?.printed)
-        });
-        added++;
-      });
-    });
-    if (added) {
-      ROWS = Array.from(map.values());
-      SELECTED = new Set(ROWS.slice(0, 10).map(r => r.order_number));
-      $('syncStatus').textContent = `Đã đồng bộ ${added} dòng từ BE`;
-    } else {
-      $('syncStatus').textContent = 'BE chưa trả mã mới, giữ cache hiện tại';
-    }
-  } catch (_) {
-    $('syncStatus').textContent = 'Không đọc trực tiếp được từ trình duyệt — dùng cache hoặc Nạp CSV/JSON';
-  }
-  render();
-};
+function resetPoll() {
+  if (pollTimer) clearInterval(pollTimer);
+  const sec = Number($('autoSec').value || 0);
+  if (sec > 0) pollTimer = setInterval(() => syncNow(false), sec * 1000);
+}
+$('autoSec').onchange = resetPoll;
 
 loadState();
 render();
+syncNow(true);
+resetPoll();
 </script>
 </body>
 </html>
