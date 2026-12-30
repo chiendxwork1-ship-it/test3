@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>NTH In Tem Nhiệt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
   <style id="dynamicPrintPage">
     @page { size: 70mm 50mm; margin: 0; }
   </style>
@@ -91,7 +94,7 @@
     .stage { background:#e6ebf1; border:1px solid var(--border-strong); border-radius:var(--radius); padding:22px 16px 16px; min-height:245px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
     .canvas { position:relative; background:#fff; border:1.5px solid var(--ink); user-select:none; touch-action:none; overflow:visible; }
     .zone { position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px; overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
-    .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; overflow-wrap:anywhere; word-break:break-word; }
     .zone.dragging { cursor:grabbing; z-index:20; border-color:var(--brand); }
     .zone.locked { cursor:default; border-style:dotted; }
     .zone.sel { border:1.5px solid var(--brand); z-index:10; box-shadow:0 0 0 1px rgba(2,132,199,.25); }
@@ -123,6 +126,7 @@
     .tem.done { border-color:#86efac; background:#f0fdf4; }
     .tem-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; max-width:100%; }
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .r-zone > div { overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
     .hide { display:none !important; }
   </style>
@@ -315,7 +319,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v21';
+const LS_KEY = 'nth_qr_sheet_tpl_v22';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FIELD_META = [
   { key:'order_number', label:'Mã đơn', token:'{ORDER}' },
@@ -359,7 +363,6 @@ let SEL_ZONE_ID = TPL.zones[0].id;
 let pollTimer = null, isDraggingZone = false, loadedFromTam = false;
 
 const round1 = v => Math.round(Number(v || 0) * 10) / 10;
-const snapMaybe = v => $('chkSnap')?.checked ? Math.round(Number(v || 0) / 5) * 5 : round1(v);
 const isUrlLike = s => /^https?:\/\//i.test(String(s || '').trim());
 const normOrd = v => { const s = String(v || '').trim(); return (!s || isUrlLike(s)) ? '' : s.replace(/^#+/, '').replace(/\s+/g, '').toUpperCase(); };
 const getSelectedZone = () => TPL.zones.find(x => x.id === SEL_ZONE_ID) || null;
@@ -367,7 +370,7 @@ const parseZoneTokens = text => FIELD_META.filter(f => String(text || '').includ
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v19') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v21') || localStorage.getItem('nth_qr_sheet_tpl_v19') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -491,13 +494,14 @@ function buildPrintDocumentHtml(rowsToPrint) {
   for (let i = 0; i < rowsToPrint.length; i += g.cols) chunks.push(rowsToPrint.slice(i, i + g.cols));
   const hideBorder = Boolean($('chkPrintNoBorder')?.checked);
   const rowsHtml = chunks.map(rowItems => `<div class="p-row" style="width:${g.totalWMm}mm;height:${g.totalHMm}mm;">${rowItems.map((r, idx) => `<div class="p-cell" style="width:${g.wMm}mm;height:${g.hMm}mm;margin-left:${idx===0?g.offX:g.gapX}mm;margin-top:${g.offY}mm;">${buildSingleLabelInnerHtml(r)}</div>`).join('')}</div>`).join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>.</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet"><style>
     @page { size: ${g.totalWMm}mm ${g.totalHMm}mm; margin: 0; }
-    html, body { margin:0; padding:0; background:#fff; }
+    html, body { margin:0; padding:0; background:#fff; font-family:"Be Vietnam Pro","Inter","Segoe UI",Arial,sans-serif; }
     .p-row { display:flex; flex-direction:row; align-items:flex-start; page-break-after:always; break-after:page; break-inside:avoid; }
     .p-row:last-child { page-break-after:auto; break-after:auto; }
     .p-cell { position:relative; background:#fff; overflow:hidden; flex:0 0 auto; }
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .r-zone > div { overflow-wrap:anywhere; word-break:break-word; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
     ${hideBorder ? '.r-zone { border:0 !important; }' : ''}
   </style></head><body>${rowsHtml}</body></html>`;
@@ -505,17 +509,29 @@ function buildPrintDocumentHtml(rowsToPrint) {
 
 function runThermalPrint(rowsToPrint, onAfter) {
   if (!rowsToPrint.length) return;
+  const html = buildPrintDocumentHtml(rowsToPrint);
+  const win = window.open('', '_blank', 'noopener,width=480,height=360');
+  if (win) {
+    win.document.open(); win.document.write(html); win.document.close();
+    let done = false;
+    const finish = () => { if (done) return; done = true; try { win.close(); } catch (_) {} if (typeof onAfter === 'function') onAfter(); };
+    win.addEventListener('afterprint', finish);
+    const trigger = () => { win.focus(); try { win.print(); } finally { setTimeout(finish, 1500); } };
+    if (win.document.readyState === 'complete') setTimeout(trigger, 140);
+    else win.onload = () => setTimeout(trigger, 140);
+    return;
+  }
   const iframe = document.createElement('iframe');
   iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
   document.body.appendChild(iframe);
   const doc = iframe.contentWindow.document;
-  doc.open(); doc.write(buildPrintDocumentHtml(rowsToPrint)); doc.close();
+  doc.open(); doc.write(html); doc.close();
   let done = false;
   const finish = () => { if (done) return; done = true; setTimeout(() => { iframe.remove(); if (typeof onAfter === 'function') onAfter(); }, 150); };
   iframe.onload = () => {
-    const win = iframe.contentWindow;
-    win.onafterprint = finish; win.focus();
-    setTimeout(() => { try { win.print(); } finally { setTimeout(finish, 1200); } }, 120);
+    const winFrame = iframe.contentWindow;
+    winFrame.onafterprint = finish; winFrame.focus();
+    setTimeout(() => { try { winFrame.print(); } finally { setTimeout(finish, 1200); } }, 120);
   };
 }
 
