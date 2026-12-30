@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — v10-SMOOTH-STUDIO</title>
+  <title>NTH In Tem Nhanh — v11-SAVED-TEMPLATES</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --line2:#cbd5e1; --txt:#0f172a; --muted:#64748b;
@@ -53,6 +53,11 @@
       cursor:grab; user-select:none;
     }
     .drag-pill:hover { background:#dbeafe; }
+
+    .tpl-bar {
+      background:#f1f5f9; border:1px solid var(--line2); border-radius:8px; padding:7px 9px;
+      display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    }
 
     .editor-box { background:#f8fafc; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
     .editor-grid { display:grid; grid-template-columns:minmax(0,1.4fr) 300px; gap:10px; align-items:start; }
@@ -107,7 +112,7 @@
 <div class="wrap">
   <div class="card top no-print">
     <div>
-      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v10-SMOOTH-STUDIO</span></div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v11-SAVED-TEMPLATES</span></div>
       <div class="sync-note" id="syncStatus">Đang tự lấy đơn từ BE...</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -191,6 +196,19 @@
             <button type="button" class="ghost" style="padding:3px 8px;font-size:11px" id="btnResetLayout">Đặt lại</button>
           </div>
         </div>
+
+        <!-- Quản lý mẫu tem đã lưu -->
+        <div class="tpl-bar">
+          <span style="font-size:11px;font-weight:800;color:#334155">Mẫu đã lưu:</span>
+          <select id="savedTplSelect" style="min-width:170px;font-weight:700"></select>
+          <input id="newTplName" placeholder="Tên mẫu mới (vd: Tem TDA 95x45)..." style="min-width:190px;flex:1" />
+          <button type="button" class="ok" style="padding:5px 10px;font-size:11.5px" id="btnSaveNewTpl">Lưu mẫu tem mới</button>
+          <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnOverwriteTpl">Ghi đè mẫu</button>
+          <button type="button" class="err" style="padding:5px 9px;font-size:11.5px" id="btnDeleteTpl">Xóa mẫu</button>
+          <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnExportTpl">Copy JSON</button>
+          <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnImportTpl">Dán JSON</button>
+        </div>
+
         <div class="palette-bar" id="dragPalette">
           <span style="font-size:11px;font-weight:800;color:#1e40af">Kéo vào tem (hoặc bấm để chèn vào ô đang chọn):</span>
         </div>
@@ -246,7 +264,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_editor_v10_smooth';
+const LS_KEY = 'nth_qr_editor_v11_templates';
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 
 const FIELD_META = [
@@ -295,6 +313,8 @@ let ROWS = [], BE_CUSTOMERS = [], SELECTED = new Set();
 let ACTIVE_CUST = 'ALL', ACTIVE_SHEET = 'ALL', ACTIVE_DATE_RANGE = 'ALL', PICKED_DATE = '';
 let CUST_PROFILES = { DEFAULT: ['customer','source_tab','date','qty'] };
 let TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45));
+let SAVED_TEMPLATES = {};
+let ACTIVE_SAVED_TPL = '';
 let SEL_ZONE_ID = TPL.zones[0].id;
 let pollTimer = null, isDraggingZone = false;
 
@@ -325,6 +345,14 @@ function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = tr
     }
   }
   if (rebuildLabels) renderLabels();
+}
+
+function renderSavedTemplatesDropdown() {
+  const sel = $('savedTplSelect');
+  if (!sel) return;
+  const names = Object.keys(SAVED_TEMPLATES);
+  sel.innerHTML = `<option value="">-- Chọn mẫu đã lưu (${names.length}) --</option>` +
+    names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
 }
 
 function syncZoneSelectOptions() {
@@ -392,6 +420,8 @@ function loadState() {
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
     if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
+    if (s?.savedTemplates && typeof s.savedTemplates === 'object') SAVED_TEMPLATES = s.savedTemplates;
+    ACTIVE_SAVED_TPL = String(s?.activeSavedTpl || '');
     if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z)); SEL_ZONE_ID = TPL.zones[0].id; }
     $('apiUrl').value = s?.apiUrl || DEFAULT_API;
     $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
@@ -399,7 +429,13 @@ function loadState() {
 }
 
 function saveState() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED), custProfiles:CUST_PROFILES, tpl:TPL, apiUrl:($('apiUrl').value||'').trim()||DEFAULT_API })); } catch (_) {}
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
+      custProfiles:CUST_PROFILES, tpl:TPL, savedTemplates:SAVED_TEMPLATES,
+      activeSavedTpl:ACTIVE_SAVED_TPL, apiUrl:($('apiUrl').value||'').trim()||DEFAULT_API
+    }));
+  } catch (_) {}
 }
 
 function fetchJsonp(baseUrl, params, timeoutMs = 12000) {
@@ -544,6 +580,7 @@ function renderFilters() {
 }
 
 function renderEditor() {
+  renderSavedTemplatesDropdown();
   const wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95)), hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
   TPL.wMm = wMm; TPL.hMm = hMm; $('stageDims').textContent = `${wMm} × ${hMm} mm`;
   const sc = Math.min(540 / wMm, 230 / hMm, 5.4), cv = $('canvas');
@@ -585,6 +622,70 @@ $('btnAddText').onclick = () => addZone('TEXT', 'Ô chữ', '{ORDER}', 34, 22);
 $('btnAddQr').onclick = () => addZone('QR', 'QR', '{ORDER}', 22, 76);
 $('btnAddBar').onclick = () => addZone('BARCODE', 'Barcode', '{ORDER}', 45, 45);
 $('btnAddZone').onclick = () => addZone('AUTO_INFO', 'Thông tin', '', 34, 50);
+
+// Lưu / áp dụng / ghi đè / xóa mẫu tem mới
+$('btnSaveNewTpl').onclick = () => {
+  const name = ($('newTplName').value || '').trim();
+  if (!name) { alert('Nhập tên mẫu tem mới trước khi lưu.'); $('newTplName').focus(); return; }
+  TPL.wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
+  TPL.hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL));
+  ACTIVE_SAVED_TPL = name;
+  $('newTplName').value = '';
+  saveState();
+  renderSavedTemplatesDropdown();
+  $('syncStatus').textContent = `Đã lưu mẫu tem mới: "${name}"`;
+};
+$('btnOverwriteTpl').onclick = () => {
+  const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value || '');
+  if (!name || !SAVED_TEMPLATES[name]) { alert('Chọn 1 mẫu đã lưu để ghi đè.'); return; }
+  TPL.wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
+  TPL.hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
+  SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL));
+  ACTIVE_SAVED_TPL = name;
+  saveState();
+  $('syncStatus').textContent = `Đã ghi đè mẫu: "${name}"`;
+};
+$('savedTplSelect').onchange = e => {
+  const name = decodeURIComponent(e.target.value || '');
+  if (!name || !SAVED_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; return; }
+  TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[name]));
+  TPL.zones = (TPL.zones || []).map(z => Object.assign({ locked:false }, z));
+  SEL_ZONE_ID = TPL.zones[0]?.id || '';
+  ACTIVE_SAVED_TPL = name;
+  $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
+  saveState(); renderEditor(); renderLabels();
+  $('syncStatus').textContent = `Đang dùng mẫu: "${name}"`;
+};
+$('btnDeleteTpl').onclick = () => {
+  const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value || '');
+  if (!name || !SAVED_TEMPLATES[name]) return;
+  delete SAVED_TEMPLATES[name];
+  if (ACTIVE_SAVED_TPL === name) ACTIVE_SAVED_TPL = '';
+  saveState(); renderSavedTemplatesDropdown();
+  $('syncStatus').textContent = `Đã xóa mẫu: "${name}"`;
+};
+$('btnExportTpl').onclick = () => {
+  const payload = JSON.stringify({ name: ACTIVE_SAVED_TPL || 'Mau_NTH', tpl: TPL }, null, 2);
+  navigator.clipboard?.writeText(payload).catch(() => {});
+  $('syncStatus').textContent = 'Đã copy JSON mẫu tem vào clipboard.';
+};
+$('btnImportTpl').onclick = () => {
+  const raw = prompt('Dán JSON mẫu tem:');
+  if (!raw) return;
+  try {
+    const p = JSON.parse(raw);
+    const tplObj = p?.tpl?.zones ? p.tpl : (p?.zones ? p : null);
+    if (!tplObj) return;
+    const name = String(p?.name || '').trim();
+    TPL = JSON.parse(JSON.stringify(tplObj));
+    TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z));
+    SEL_ZONE_ID = TPL.zones[0]?.id || '';
+    $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
+    if (name) { SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL)); ACTIVE_SAVED_TPL = name; }
+    saveState(); renderEditor(); renderLabels();
+  } catch (_) { alert('JSON mẫu không hợp lệ.'); }
+};
 
 $('canvas').addEventListener('dragover', e => { e.preventDefault(); $('canvas').classList.add('drop-over'); });
 $('canvas').addEventListener('dragleave', () => $('canvas').classList.remove('drop-over'));
@@ -679,8 +780,8 @@ $('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value;
 $('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas:true });
 $('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas:true });
 
-document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = PRESETS[b.dataset.preset]; if (!p) return; TPL = JSON.parse(JSON.stringify(p)); SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); });
-$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const p = PRESETS[b.dataset.preset]; if (!p) return; TPL = JSON.parse(JSON.stringify(p)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); });
+$('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; render(); };
 $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id || ''; renderEditor(); renderLabels(); };
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
