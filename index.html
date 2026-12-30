@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH In Tem Nhanh — v11-SAVED-TEMPLATES</title>
+  <title>NTH In Tem Nhanh — v12-SHEET-QUEUE</title>
   <style>
     :root {
       --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --line2:#cbd5e1; --txt:#0f172a; --muted:#64748b;
@@ -18,8 +18,8 @@
     @media (max-width:1020px) { .layout { grid-template-columns:1fr; } }
 
     input, select { border:1px solid var(--line2); border-radius:8px; padding:6px 9px; font-size:12.5px; background:#fff; color:var(--txt); }
-    button { border:1px solid var(--pri); background:var(--pri); color:#fff; border-radius:8px; padding:6px 11px; font-weight:700; cursor:pointer; font-size:12px; }
-    button.ghost { background:#fff; color:#334155; border-color:var(--line2); }
+    button, a.btn { border:1px solid var(--pri); background:var(--pri); color:#fff; border-radius:8px; padding:6px 11px; font-weight:700; cursor:pointer; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
+    button.ghost, a.btn.ghost { background:#fff; color:#334155; border-color:var(--line2); }
     button.ok { background:var(--ok); border-color:var(--ok); }
     button.err { background:var(--err); border-color:var(--err); }
     .pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--pri-soft); color:#0369a1; }
@@ -42,6 +42,10 @@
     .q-sub { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .q-acts { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
 
+    .sheet-bar {
+      background:#ecfdf5; border:1px solid #86efac; border-radius:8px; padding:7px 10px;
+      display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+    }
     .palette-bar {
       background:#eff6ff; border:1px dashed #60a5fa; border-radius:8px; padding:8px 10px;
       display:flex; flex-wrap:wrap; gap:6px; align-items:center;
@@ -58,7 +62,6 @@
       background:#f1f5f9; border:1px solid var(--line2); border-radius:8px; padding:7px 9px;
       display:flex; flex-wrap:wrap; gap:6px; align-items:center;
     }
-
     .editor-box { background:#f8fafc; border:1px solid var(--line2); border-radius:10px; padding:10px 12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
     .editor-grid { display:grid; grid-template-columns:minmax(0,1.4fr) 300px; gap:10px; align-items:start; }
     @media (max-width:980px) { .editor-grid { grid-template-columns:1fr; } }
@@ -112,7 +115,7 @@
 <div class="wrap">
   <div class="card top no-print">
     <div>
-      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v11-SAVED-TEMPLATES</span></div>
+      <div style="font-size:16px;font-weight:900">NTH In Tem Nhanh <span class="pill ok">v12-SHEET-QUEUE</span></div>
       <div class="sync-note" id="syncStatus">Đang tự lấy đơn từ BE...</div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -129,6 +132,20 @@
       </label>
       <button class="ok" id="btnPrintSelected">In tem đã chọn (<span id="selCnt">0</span>)</button>
     </div>
+  </div>
+
+  <!-- Thanh Sheet nhập tạm: copy/paste thủ công -> lấy -> in -> tự xóa -->
+  <div class="card sheet-bar no-print">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <b>Sheet nhập tạm (NHẬP_TEM_TẠM):</b>
+      <a class="btn ghost" id="btnOpenSheetTam" href="https://docs.google.com/spreadsheets/d/1SeMsm1PAj4U-b7AZnXGezGZ52XQjlbqC2fgeSpFaHYQ/edit" target="_blank" rel="noopener">Mở Sheet dán dữ liệu</a>
+      <button type="button" class="ghost" id="btnLoadSheetTam">Lấy từ Sheet tạm</button>
+      <button type="button" class="err" id="btnClearSheetTam">Xóa sạch Sheet tạm</button>
+      <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="chkAutoClearTam" /> Tự xóa Sheet tạm sau khi in xong
+      </label>
+    </div>
+    <span class="sync-note" id="tamStatus">Dán dữ liệu từ dòng 2, bấm "Lấy từ Sheet tạm"</span>
   </div>
 
   <div class="layout">
@@ -169,12 +186,16 @@
       <div class="queue-list" id="queueList"></div>
 
       <details style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
-        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#475569">Khổ tem & Link backend</summary>
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#475569">Khổ tem, Link backend & Sao lưu mẫu</summary>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
           <input id="lblW" type="number" value="95" title="Rộng mm" />
           <input id="lblH" type="number" value="45" title="Cao mm" />
         </div>
         <input id="apiUrl" value="https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec" style="width:100%;margin-top:6px" />
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" class="ghost" style="flex:1;font-size:11px" id="btnExportTpl">Copy mẫu (nâng cao)</button>
+          <button type="button" class="ghost" style="flex:1;font-size:11px" id="btnImportTpl">Dán mẫu (nâng cao)</button>
+        </div>
       </details>
     </div>
 
@@ -197,7 +218,6 @@
           </div>
         </div>
 
-        <!-- Quản lý mẫu tem đã lưu -->
         <div class="tpl-bar">
           <span style="font-size:11px;font-weight:800;color:#334155">Mẫu đã lưu:</span>
           <select id="savedTplSelect" style="min-width:170px;font-weight:700"></select>
@@ -205,8 +225,6 @@
           <button type="button" class="ok" style="padding:5px 10px;font-size:11.5px" id="btnSaveNewTpl">Lưu mẫu tem mới</button>
           <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnOverwriteTpl">Ghi đè mẫu</button>
           <button type="button" class="err" style="padding:5px 9px;font-size:11.5px" id="btnDeleteTpl">Xóa mẫu</button>
-          <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnExportTpl">Copy JSON</button>
-          <button type="button" class="ghost" style="padding:5px 9px;font-size:11.5px" id="btnImportTpl">Dán JSON</button>
         </div>
 
         <div class="palette-bar" id="dragPalette">
@@ -264,7 +282,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_editor_v11_templates';
+const LS_KEY = 'nth_qr_editor_v12_sheet_queue';
 const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 
 const FIELD_META = [
@@ -313,10 +331,9 @@ let ROWS = [], BE_CUSTOMERS = [], SELECTED = new Set();
 let ACTIVE_CUST = 'ALL', ACTIVE_SHEET = 'ALL', ACTIVE_DATE_RANGE = 'ALL', PICKED_DATE = '';
 let CUST_PROFILES = { DEFAULT: ['customer','source_tab','date','qty'] };
 let TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45));
-let SAVED_TEMPLATES = {};
-let ACTIVE_SAVED_TPL = '';
+let SAVED_TEMPLATES = {}, ACTIVE_SAVED_TPL = '';
 let SEL_ZONE_ID = TPL.zones[0].id;
-let pollTimer = null, isDraggingZone = false;
+let pollTimer = null, isDraggingZone = false, loadedFromTam = false;
 
 const round1 = v => Math.round(Number(v || 0) * 10) / 10;
 const snapMaybe = v => $('chkSnap')?.checked ? Math.round(Number(v || 0) / 5) * 5 : round1(v);
@@ -330,10 +347,8 @@ const normOrd = v => {
 function getSelectedZone() { return TPL.zones.find(x => x.id === SEL_ZONE_ID) || null; }
 
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true } = {}) {
-  const z = getSelectedZone();
-  if (!z) return;
-  mutator(z);
-  saveState();
+  const z = getSelectedZone(); if (!z) return;
+  mutator(z); saveState();
   if (rebuildCanvas) renderEditor();
   else {
     const el = $('canvas')?.querySelector(`.zone[data-id="${z.id}"]`);
@@ -348,8 +363,7 @@ function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = tr
 }
 
 function renderSavedTemplatesDropdown() {
-  const sel = $('savedTplSelect');
-  if (!sel) return;
+  const sel = $('savedTplSelect'); if (!sel) return;
   const names = Object.keys(SAVED_TEMPLATES);
   sel.innerHTML = `<option value="">-- Chọn mẫu đã lưu (${names.length}) --</option>` +
     names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
@@ -367,8 +381,7 @@ function syncZoneSelectOptions() {
 
 function renderPropsOnly() {
   syncZoneSelectOptions();
-  const z = getSelectedZone();
-  const lockBtn = $('btnLockZone');
+  const z = getSelectedZone(); const lockBtn = $('btnLockZone');
   if (!z) { if (lockBtn) lockBtn.disabled = true; return; }
   if (lockBtn) { lockBtn.disabled = false; lockBtn.textContent = z.locked ? 'Mở khóa' : 'Khóa vị trí'; }
   if (document.activeElement !== $('zX')) $('zX').value = z.x;
@@ -425,6 +438,7 @@ function loadState() {
     if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z)); SEL_ZONE_ID = TPL.zones[0].id; }
     $('apiUrl').value = s?.apiUrl || DEFAULT_API;
     $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
+    if ($('chkAutoClearTam')) $('chkAutoClearTam').checked = Boolean(s?.autoClearTam);
   } catch (_) { $('apiUrl').value = DEFAULT_API; }
 }
 
@@ -433,7 +447,8 @@ function saveState() {
     localStorage.setItem(LS_KEY, JSON.stringify({
       rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
       custProfiles:CUST_PROFILES, tpl:TPL, savedTemplates:SAVED_TEMPLATES,
-      activeSavedTpl:ACTIVE_SAVED_TPL, apiUrl:($('apiUrl').value||'').trim()||DEFAULT_API
+      activeSavedTpl:ACTIVE_SAVED_TPL, autoClearTam:Boolean($('chkAutoClearTam')?.checked),
+      apiUrl:($('apiUrl').value||'').trim()||DEFAULT_API
     }));
   } catch (_) {}
 }
@@ -452,11 +467,12 @@ function fetchJsonp(baseUrl, params, timeoutMs = 12000) {
   });
 }
 
-async function requestBackend(force = true) {
+async function callBackendOp(op, extraParams = {}) {
   const url = ($('apiUrl').value || '').trim() || DEFAULT_API;
-  const params = { op: 'hang_doi', force: force ? '1' : '0' };
+  const params = { op, ...extraParams };
+  const qs = new URLSearchParams(params).toString();
   try {
-    const res = await fetch(`${url}?op=hang_doi&force=${force ? '1' : '0'}`, { cache: 'no-store' });
+    const res = await fetch(`${url}?${qs}`, { cache: 'no-store' });
     return { data: JSON.parse(await res.text()), via: 'FETCH' };
   } catch (fetchErr) {
     try { return { data: await fetchJsonp(url, params), via: 'JSONP' }; }
@@ -464,12 +480,10 @@ async function requestBackend(force = true) {
   }
 }
 
-function ingestPayload(data) {
-  if (Array.isArray(data?.customers)) BE_CUSTOMERS = data.customers.map(c => String(c?.customer || c?.name || c).trim()).filter(Boolean);
-  const raw = Array.isArray(data?.items) ? data.items : [];
-  const map = new Map(ROWS.map(r => [r.order_number, r]));
+function ingestRows(rawItems, replaceAll = false) {
+  const map = replaceAll ? new Map() : new Map(ROWS.map(r => [r.order_number, r]));
   let count = 0;
-  raw.forEach(it => {
+  rawItems.forEach(it => {
     const list = Array.isArray(it?.orders) && it.orders.length ? it.orders : [it?.order_number || it?.order_norm];
     const cust = String(it?.customer || '').trim(), sheet = String(it?.source_tab || it?.sheet_tab || '').trim(), dt = toDayKey(it?.synced_at || it?.date || it?.updated_at || '');
     list.forEach(oRaw => {
@@ -484,15 +498,22 @@ function ingestPayload(data) {
       count++;
     });
   });
-  if (count > 0) { ROWS = Array.from(map.values()); if (!SELECTED.size) SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number)); }
+  if (count > 0 || replaceAll) {
+    ROWS = Array.from(map.values());
+    SELECTED = new Set(ROWS.slice(0, 30).map(r => r.order_number));
+  }
   return count;
 }
 
 async function syncNow(force = true) {
   $('syncStatus').textContent = 'Đang tự lấy đơn từ BE...';
   try {
-    const { data, via } = await requestBackend(force);
-    const added = ingestPayload(data); saveState();
+    const { data, via } = await callBackendOp('hang_doi', { force: force ? '1' : '0' });
+    if (Array.isArray(data?.customers)) BE_CUSTOMERS = data.customers.map(c => String(c?.customer || c?.name || c).trim()).filter(Boolean);
+    if (data?.nhap_tam_url) $('btnOpenSheetTam').href = data.nhap_tam_url;
+    const added = ingestRows(Array.isArray(data?.items) ? data.items : [], false);
+    loadedFromTam = false;
+    saveState();
     $('diagPill').className = added ? 'pill ok' : 'pill warn'; $('diagPill').textContent = `${via} · ${added} dòng`;
     $('syncStatus').textContent = added ? `Đã đồng bộ ${added} đơn lúc ${new Date().toLocaleTimeString('vi-VN')}` : `BE trả 0 đơn`;
   } catch (err) {
@@ -500,6 +521,34 @@ async function syncNow(force = true) {
     $('syncStatus').textContent = `${err.message} (cache: ${ROWS.length} dòng)`;
   }
   render();
+}
+
+async function loadSheetTam() {
+  $('tamStatus').textContent = 'Đang đọc NHẬP_TEM_TẠM...';
+  try {
+    const { data } = await callBackendOp('doc_nhap_tam');
+    if (data?.sheet_url) $('btnOpenSheetTam').href = data.sheet_url;
+    const items = Array.isArray(data?.items) ? data.items : [];
+    const n = ingestRows(items, true);
+    loadedFromTam = true;
+    ACTIVE_CUST = 'ALL'; ACTIVE_SHEET = 'ALL';
+    saveState(); render();
+    $('tamStatus').textContent = `Đã nạp ${n} dòng từ NHẬP_TEM_TẠM (sẵn sàng in).`;
+  } catch (err) {
+    $('tamStatus').textContent = `Lỗi đọc Sheet tạm: ${err.message}`;
+  }
+}
+
+async function clearSheetTam(silent = false) {
+  if (!silent && !confirm('Xóa sạch dữ liệu từ dòng 2 trở đi trong NHẬP_TEM_TẠM?')) return;
+  $('tamStatus').textContent = 'Đang xóa Sheet tạm...';
+  try {
+    const { data } = await callBackendOp('xoa_nhap_tam');
+    loadedFromTam = false;
+    $('tamStatus').textContent = `Đã xóa ${data?.cleared ?? 0} dòng tạm (giữ nguyên tiêu đề dòng 1).`;
+  } catch (err) {
+    $('tamStatus').textContent = `Lỗi xóa Sheet tạm: ${err.message}`;
+  }
 }
 
 function barcodeUrl(code) {
@@ -623,27 +672,20 @@ $('btnAddQr').onclick = () => addZone('QR', 'QR', '{ORDER}', 22, 76);
 $('btnAddBar').onclick = () => addZone('BARCODE', 'Barcode', '{ORDER}', 45, 45);
 $('btnAddZone').onclick = () => addZone('AUTO_INFO', 'Thông tin', '', 34, 50);
 
-// Lưu / áp dụng / ghi đè / xóa mẫu tem mới
 $('btnSaveNewTpl').onclick = () => {
   const name = ($('newTplName').value || '').trim();
   if (!name) { alert('Nhập tên mẫu tem mới trước khi lưu.'); $('newTplName').focus(); return; }
   TPL.wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
   TPL.hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
   SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL));
-  ACTIVE_SAVED_TPL = name;
-  $('newTplName').value = '';
-  saveState();
-  renderSavedTemplatesDropdown();
+  ACTIVE_SAVED_TPL = name; $('newTplName').value = '';
+  saveState(); renderSavedTemplatesDropdown();
   $('syncStatus').textContent = `Đã lưu mẫu tem mới: "${name}"`;
 };
 $('btnOverwriteTpl').onclick = () => {
   const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value || '');
-  if (!name || !SAVED_TEMPLATES[name]) { alert('Chọn 1 mẫu đã lưu để ghi đè.'); return; }
-  TPL.wMm = Math.max(30, Number($('lblW').value || TPL.wMm || 95));
-  TPL.hMm = Math.max(15, Number($('lblH').value || TPL.hMm || 45));
-  SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL));
-  ACTIVE_SAVED_TPL = name;
-  saveState();
+  if (!name || !SAVED_TEMPLATES[name]) return;
+  SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL)); ACTIVE_SAVED_TPL = name; saveState();
   $('syncStatus').textContent = `Đã ghi đè mẫu: "${name}"`;
 };
 $('savedTplSelect').onchange = e => {
@@ -651,40 +693,26 @@ $('savedTplSelect').onchange = e => {
   if (!name || !SAVED_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; return; }
   TPL = JSON.parse(JSON.stringify(SAVED_TEMPLATES[name]));
   TPL.zones = (TPL.zones || []).map(z => Object.assign({ locked:false }, z));
-  SEL_ZONE_ID = TPL.zones[0]?.id || '';
-  ACTIVE_SAVED_TPL = name;
+  SEL_ZONE_ID = TPL.zones[0]?.id || ''; ACTIVE_SAVED_TPL = name;
   $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
   saveState(); renderEditor(); renderLabels();
-  $('syncStatus').textContent = `Đang dùng mẫu: "${name}"`;
 };
 $('btnDeleteTpl').onclick = () => {
   const name = ACTIVE_SAVED_TPL || decodeURIComponent($('savedTplSelect').value || '');
   if (!name || !SAVED_TEMPLATES[name]) return;
-  delete SAVED_TEMPLATES[name];
-  if (ACTIVE_SAVED_TPL === name) ACTIVE_SAVED_TPL = '';
+  delete SAVED_TEMPLATES[name]; if (ACTIVE_SAVED_TPL === name) ACTIVE_SAVED_TPL = '';
   saveState(); renderSavedTemplatesDropdown();
-  $('syncStatus').textContent = `Đã xóa mẫu: "${name}"`;
 };
-$('btnExportTpl').onclick = () => {
-  const payload = JSON.stringify({ name: ACTIVE_SAVED_TPL || 'Mau_NTH', tpl: TPL }, null, 2);
-  navigator.clipboard?.writeText(payload).catch(() => {});
-  $('syncStatus').textContent = 'Đã copy JSON mẫu tem vào clipboard.';
-};
+$('btnExportTpl').onclick = () => navigator.clipboard?.writeText(JSON.stringify({ name: ACTIVE_SAVED_TPL || 'Mau_NTH', tpl: TPL }, null, 2)).catch(() => {});
 $('btnImportTpl').onclick = () => {
-  const raw = prompt('Dán JSON mẫu tem:');
-  if (!raw) return;
+  const raw = prompt('Dán mã mẫu:'); if (!raw) return;
   try {
-    const p = JSON.parse(raw);
-    const tplObj = p?.tpl?.zones ? p.tpl : (p?.zones ? p : null);
+    const p = JSON.parse(raw), tplObj = p?.tpl?.zones ? p.tpl : (p?.zones ? p : null);
     if (!tplObj) return;
-    const name = String(p?.name || '').trim();
-    TPL = JSON.parse(JSON.stringify(tplObj));
-    TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z));
-    SEL_ZONE_ID = TPL.zones[0]?.id || '';
-    $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
-    if (name) { SAVED_TEMPLATES[name] = JSON.parse(JSON.stringify(TPL)); ACTIVE_SAVED_TPL = name; }
+    TPL = JSON.parse(JSON.stringify(tplObj)); TPL.zones = TPL.zones.map(z => Object.assign({ locked:false }, z));
+    SEL_ZONE_ID = TPL.zones[0]?.id || ''; $('lblW').value = TPL.wMm || 95; $('lblH').value = TPL.hMm || 45;
     saveState(); renderEditor(); renderLabels();
-  } catch (_) { alert('JSON mẫu không hợp lệ.'); }
+  } catch (_) {}
 };
 
 $('canvas').addEventListener('dragover', e => { e.preventDefault(); $('canvas').classList.add('drop-over'); });
@@ -730,7 +758,16 @@ function renderLabels() {
 function render() { renderPalette(); renderFilters(); renderEditor(); renderLabels(); }
 
 window.togglePrint = ord => { const r = ROWS.find(x => x.order_number === ord); if (r) { r.printed = !r.printed; renderLabels(); } };
-window.printOne = ord => { SELECTED = new Set([ord]); renderLabels(); setTimeout(() => window.print(), 60); };
+window.printOne = ord => { SELECTED = new Set([ord]); renderLabels(); setTimeout(() => finishPrint(false), 60); };
+
+async function finishPrint(batchMode) {
+  window.print();
+  ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; });
+  renderLabels();
+  if ($('chkAutoClearTam')?.checked && (loadedFromTam || batchMode)) {
+    await clearSheetTam(true);
+  }
+}
 
 document.addEventListener('pointerdown', e => {
   const cv = $('canvas'); if (!cv || !cv.contains(e.target)) return;
@@ -786,11 +823,14 @@ $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
 $('btnMarkPrinted').onclick = () => { getFilteredRows().forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; }); renderLabels(); };
-$('btnPrintSelected').onclick = () => { if (!SELECTED.size) return; window.print(); ROWS.forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; }); renderLabels(); };
+$('btnPrintSelected').onclick = () => { if (!SELECTED.size) return; finishPrint(true); };
 $('qSearch').oninput = renderLabels;
 $('lblW').oninput = () => { renderEditor(); renderLabels(); };
 $('lblH').oninput = () => { renderEditor(); renderLabels(); };
 $('btnSync').onclick = () => syncNow(true);
+$('btnLoadSheetTam').onclick = loadSheetTam;
+$('btnClearSheetTam').onclick = () => clearSheetTam(false);
+$('chkAutoClearTam').onchange = saveState;
 
 $('filePick').onchange = e => {
   const f = e.target.files?.[0]; if (!f) return;
@@ -800,9 +840,7 @@ $('filePick').onchange = e => {
     let inc = [];
     if (f.name.toLowerCase().endsWith('.json')) { const p = JSON.parse(txt); inc = Array.isArray(p) ? p : (p.items || []); }
     else inc = txt.split(/\r?\n/).filter(Boolean).map((line, i) => { const c = line.split(',').map(s => s.replace(/^"|"$/g,'').trim()); if (i===0 && /order/i.test(c[0])) return null; return { order_number:c[0], customer:c[1]||'', source_tab:c[2]||'', date:c[3]||'', batch_id:c[4]||'', material:c[5]||'', qty:Number(c[6]||1)||1, sku:c[7]||'', note:c[8]||'' }; }).filter(Boolean);
-    const map = new Map(ROWS.map(r => [r.order_number, r]));
-    inc.forEach(x => { const ord = normOrd(x.order_number || x.order_norm); if (ord) map.set(ord, { ...map.get(ord), ...x, order_number:ord, printed:Boolean(map.get(ord)?.printed) }); });
-    ROWS = Array.from(map.values()); SELECTED = new Set(ROWS.slice(0, 15).map(r => r.order_number));
+    ingestRows(inc, false);
     $('syncStatus').textContent = `Đã nạp ${inc.length} dòng từ ${f.name}`; render();
   };
   fr.readAsText(f);
