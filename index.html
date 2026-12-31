@@ -73,7 +73,6 @@
     .tag.warn { background:var(--warn-soft); color:var(--warn); }
     .tag.err { background:var(--err-soft); color:var(--err); }
 
-    /* Shell Sidebar + Main */
     .shell { display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:start; }
     .shell.sidebar-collapsed { grid-template-columns:minmax(0,1fr); }
     .shell.sidebar-collapsed .sidebar { display:none; }
@@ -97,19 +96,13 @@
 
     .main-col { display:flex; flex-direction:column; gap:10px; }
 
-    /* Thẻ tham chiếu nhỏ gọn (chỉ đọc) ở chế độ In */
     .ref-strip {
       display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
       background:var(--subtle); border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px;
     }
-    .ref-mini-wrap {
-      display:inline-flex; align-items:center; gap:10px;
-    }
-    .ref-mini-sheet {
-      position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; flex:0 0 auto;
-    }
+    .ref-mini-wrap { display:inline-flex; align-items:center; gap:10px; }
+    .ref-mini-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; flex:0 0 auto; }
 
-    /* Bàn dựng đầy đủ ở chế độ Sửa */
     .tpl-strip { background:var(--subtle); border:1px solid var(--border); border-radius:var(--radius); padding:8px 10px; display:flex; flex-direction:column; gap:7px; }
     .dim { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px; font-size:11.5px; font-weight:600; background:#fff; }
     .dim input { width:44px; border:0; padding:1px; text-align:center; font-weight:700; box-shadow:none; }
@@ -120,19 +113,27 @@
     .studio-grid { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:10px; align-items:start; }
     @media (max-width:960px) { .studio-grid { grid-template-columns:1fr; } }
 
-    .stage { background:#e6ebf1; border:1px solid var(--border-strong); border-radius:var(--radius); padding:22px 16px 16px; min-height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
+    .stage { background:#e6ebf1; border:1px solid var(--border-strong); border-radius:var(--radius); padding:38px 16px 16px; min-height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:auto; }
     .canvas { position:relative; background:#fff; border:1.5px solid var(--ink); user-select:none; touch-action:none; overflow:visible; }
     .zone { position:absolute; border:1px solid #64748b; background:#fff; padding:2px 4px; overflow:visible; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
     .zone-inner { width:100%; height:100%; overflow:hidden; display:flex; flex-direction:column; justify-content:center; overflow-wrap:anywhere; word-break:break-word; }
     .zone.dragging { cursor:grabbing; z-index:20; border-color:var(--brand); }
     .zone.locked { cursor:default; border-style:dotted; }
     .zone.sel { border:1.5px solid var(--brand); z-index:10; box-shadow:0 0 0 1px rgba(2,132,199,.25); }
-    .zone-tag { position:absolute; top:0; left:0; background:var(--ink); color:#fff; font-size:9px; font-weight:700; padding:1px 4px; pointer-events:none; }
+    .zone-tag {
+      position:absolute; top:-16px; left:-1px; background:var(--ink); color:#fff;
+      font-size:9px; font-weight:700; padding:1px 5px; border-radius:4px 4px 0 0;
+      pointer-events:none; opacity:0; transition:opacity .12s ease;
+    }
+    .zone:hover .zone-tag, .zone.sel .zone-tag { opacity:1; }
     .zone.sel .zone-tag { background:var(--brand); }
     .rz { position:absolute; right:0; bottom:0; width:10px; height:10px; background:var(--ink); cursor:nwse-resize; }
     .zone.sel .rz { background:var(--brand); }
     .zone.locked .rz { display:none; }
-    .zone-toolbar { position:absolute; top:-26px; left:0; z-index:30; display:none; gap:2px; background:var(--ink); border-radius:5px; padding:2px 4px; white-space:nowrap; }
+    .zone-toolbar {
+      position:absolute; top:-38px; left:-1px; z-index:30; display:none; gap:2px;
+      background:var(--ink); border-radius:5px; padding:2px 4px; white-space:nowrap;
+    }
     .zone.sel .zone-toolbar { display:inline-flex; }
     .zone-toolbar button { border:0; background:transparent; color:#fff; padding:1px 6px; font-size:10.5px; }
     .zone-toolbar button.danger { color:#fca5a5; }
@@ -159,10 +160,15 @@
     .preview { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:10px; }
     .tem { border:1px solid var(--border); border-radius:var(--radius); padding:8px; background:#fff; display:flex; flex-direction:column; gap:6px; }
     .tem.done { border-color:#86efac; background:#f0fdf4; }
+    .tem.reprint { border-color:#fcd34d; background:#fffbeb; }
     .tem-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; max-width:100%; }
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
     .r-zone > div { overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
+
+    .log-box { margin-top:8px; border-top:1px solid var(--border); padding-top:8px; }
+    .log-list { display:flex; flex-direction:column; gap:3px; max-height:120px; overflow:auto; font-size:11px; font-variant-numeric:tabular-nums; }
+    .log-item { display:flex; justify-content:space-between; gap:8px; padding:3px 6px; border-radius:4px; background:var(--subtle); }
     .hide { display:none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -198,7 +204,6 @@
   </div>
 
   <div class="shell" id="shell">
-    <!-- Sidebar trái: Lọc + Hàng đợi đơn (tách hẳn khỏi hồ sơ 30 cột) -->
     <aside class="box sidebar">
       <div class="sec"><span>1. Khách hàng</span><span class="tag" id="custCount">0</span></div>
       <select id="custSelect" style="width:100%;font-weight:600"></select>
@@ -227,16 +232,15 @@
       <div class="list" id="queueList"></div>
     </aside>
 
-    <!-- Cột chính -->
     <main class="main-col">
-      <!-- Chế độ In: Thẻ tham chiếu mẫu nhỏ (chỉ đọc) -->
       <section class="ref-strip" id="refStrip">
         <div class="ref-mini-wrap">
           <div class="ref-mini-sheet" id="refMiniSheet"></div>
           <div>
             <div class="group">
-              <b style="font-size:12.5px">Mẫu đang dùng:</b>
+              <b style="font-size:12.5px">Mẫu phát hành:</b>
               <span class="tag" id="refTplName">Mặc định</span>
+              <span class="tag" id="refTplRev">rev:local</span>
               <span class="meta" id="refTplDims">70 × 50 mm</span>
             </div>
             <div class="meta" id="refProfileInfo" style="margin-top:2px">Hồ sơ khách: DEFAULT</div>
@@ -248,7 +252,6 @@
         </div>
       </section>
 
-      <!-- Chế độ Sửa: Bàn dựng mẫu + Hồ sơ & tên 30 cột theo khách -->
       <section class="box hide" id="studioBox">
         <div class="tpl-strip">
           <div class="bar">
@@ -282,6 +285,8 @@
               <button type="button" id="btnAddBar">+ Barcode</button>
               <button type="button" id="btnAddZone">+ Khối hồ sơ</button>
               <label class="check" title="Tự động căn bám bước 5% khi thả khối"><input type="checkbox" id="chkSnap" /> Bám lưới 5%</label>
+              <label class="check" title="Ẩn các dòng không có giá trị khi in/xuất"><input type="checkbox" id="chkHideEmpty" checked /> Ẩn dòng trống</label>
+              <label class="check" title="Cảnh báo khi in lại mã đã chốt"><input type="checkbox" id="chkWarnDup" checked /> Cảnh báo trùng</label>
             </div>
           </div>
         </div>
@@ -299,6 +304,7 @@
             <div class="bar">
               <b style="font-size:12px" id="inspHeading">Khối đang chọn</b>
               <div class="group">
+                <button type="button" style="padding:2px 7px;font-size:11px" id="btnDupZone">Nhân bản</button>
                 <button type="button" style="padding:2px 7px;font-size:11px" id="btnLockZone">Khóa</button>
                 <button type="button" class="danger" style="padding:2px 7px;font-size:11px" id="btnDelZone">Xóa</button>
               </div>
@@ -331,12 +337,13 @@
               </div>
             </div>
 
-            <!-- Hồ sơ & tên 30 cột theo khách (đặt đúng chỗ cùng mẫu tem) -->
             <div class="insp-sec">
               <div class="bar">
                 <span class="meta" style="font-weight:700;color:var(--ink)" id="profileTitle">Hồ sơ 30 cột khách</span>
                 <div class="group">
                   <button type="button" style="padding:1px 6px;font-size:10.5px" id="btnToggleColMap">Đặt tên cột</button>
+                  <button type="button" style="padding:1px 6px;font-size:10.5px" id="btnExportProfileJson">Xuất JSON</button>
+                  <label class="btn" style="padding:1px 6px;font-size:10.5px;cursor:pointer">Nạp JSON<input type="file" id="profileJsonPick" accept=".json" style="display:none" /></label>
                   <button type="button" class="primary" style="padding:1px 6px;font-size:10.5px" id="btnSaveCustProfile">Lưu hồ sơ</button>
                 </div>
               </div>
@@ -350,7 +357,6 @@
         </div>
       </section>
 
-      <!-- Kiểm tem & In lô -->
       <section class="box" id="printSection">
         <div class="thermal-bar">
           <div class="group">
@@ -359,6 +365,11 @@
               <option value="1" selected>1 tem / hàng</option>
               <option value="2">2 tem / hàng</option>
               <option value="3">3 tem / hàng</option>
+            </select>
+            <select id="printRotate" title="Bù góc xoay khi trình in khóa cứng">
+              <option value="0" selected>Xoay 0°</option>
+              <option value="-90">Xoay -90°</option>
+              <option value="90">Xoay +90°</option>
             </select>
             <span class="dim">Khe <input id="gapX" type="number" step="0.5" value="2" />mm</span>
             <span class="dim">Bù X <input id="offX" type="number" step="0.5" value="0" />mm</span>
@@ -371,6 +382,8 @@
           </div>
           <div class="group">
             <span class="tag" id="pageRollSize">Cuộn: 70×50 mm</span>
+            <button type="button" id="btnExportPngBatch">Tải lô PNG</button>
+            <button type="button" id="btnMarkReprint">Bù tem</button>
             <button type="button" id="btnMarkPrinted">Chốt đã in</button>
             <button type="button" class="ok" id="btnPrintSelected">In lô tem (<span id="selCnt">0</span>)</button>
           </div>
@@ -381,16 +394,26 @@
           <div class="group">
             <span class="tag" id="diagPill">Đang tải...</span>
             <span class="tag" id="donePill">0 đã in</span>
+            <button type="button" style="padding:2px 7px;font-size:11px" id="btnExportLogCsv">Log CSV</button>
+            <button type="button" style="padding:2px 7px;font-size:11px" id="btnExportLogJsonl">Log JSONL</button>
           </div>
         </div>
         <div class="preview" id="labelGrid"></div>
+
+        <div class="log-box">
+          <div class="bar" style="margin-bottom:4px">
+            <span class="meta" style="font-weight:700;color:var(--ink)">Nhật ký append-only (<span id="logCnt">0</span>)</span>
+            <button type="button" style="padding:1px 6px;font-size:10.5px" id="btnClearLog">Xóa log</button>
+          </div>
+          <div class="log-list" id="auditLogList"></div>
+        </div>
       </section>
     </main>
   </div>
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v27';
+const LS_KEY = 'nth_qr_sheet_tpl_v29';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 
@@ -414,25 +437,25 @@ const TOGGLE_FIELDS = BASE_FIELDS.filter(f => f.key !== 'order_number');
 const $ = id => document.getElementById(id);
 
 const PRESETS = {
-  ORDER_95x45: { wMm:95, hMm:45, zones:[
+  ORDER_95x45: { rev:'preset-95x45', wMm:95, hMm:45, zones:[
     { id:'z_top', name:'Mã đơn', type:'TEXT', align:'left', x:2, y:5, w:54, h:24, font:9.5, border:false, locked:false, text:'#{ORDER}' },
     { id:'z_bar', name:'Barcode', type:'BARCODE', align:'center', x:2, y:34, w:54, h:58, font:6, border:false, locked:false, text:'{ORDER}' },
     { id:'z_info', name:'Thông tin', type:'AUTO_INFO', align:'left', x:58, y:5, w:40, h:87, font:7, border:true, locked:false, text:'' }
   ]},
-  NTH_100x24: { wMm:100, hMm:24, zones:[
+  NTH_100x24: { rev:'preset-100x24', wMm:100, hMm:24, zones:[
     { id:'z_ord', name:'Mã đơn', type:'TEXT', align:'left', x:2, y:5, w:46, h:28, font:9, border:false, locked:false, text:'{ORDER}' },
     { id:'z_bar', name:'Barcode', type:'BARCODE', align:'center', x:2, y:36, w:46, h:56, font:6, border:false, locked:false, text:'{ORDER}' },
     { id:'z_meta', name:'Thông tin', type:'AUTO_INFO', align:'left', x:50, y:5, w:26, h:87, font:6.5, border:true, locked:false, text:'' },
     { id:'z_qr', name:'QR', type:'QR', align:'center', x:78, y:8, w:20, h:84, font:5, border:false, locked:false, text:'{ORDER}' }
   ]},
-  QR_80x50: { wMm:80, hMm:50, zones:[
+  QR_80x50: { rev:'preset-80x50', wMm:80, hMm:50, zones:[
     { id:'z_code', name:'Mã đơn', type:'TEXT', align:'left', x:3, y:5, w:55, h:22, font:9.5, border:false, locked:false, text:'{ORDER}' },
     { id:'z_meta', name:'Thông tin', type:'AUTO_INFO', align:'left', x:3, y:31, w:55, h:62, font:7, border:false, locked:false, text:'' },
     { id:'z_qr', name:'QR', type:'QR', align:'center', x:61, y:8, w:36, h:84, font:5, border:true, locked:false, text:'{ORDER}' }
   ]}
 };
 
-let ROWS = [], BE_CUSTOMERS = [], SELECTED = new Set();
+let ROWS = [], BE_CUSTOMERS = [], SELECTED = new Set(), AUDIT_LOG = [];
 let ACTIVE_CUST = 'ALL', ACTIVE_SHEET = 'ALL', ACTIVE_DATE_RANGE = 'ALL', PICKED_DATE = '';
 let CUST_PROFILES = { DEFAULT: ['customer','source_tab','date','qty'] };
 let COL_LABELS_BY_CUST = {};
@@ -447,20 +470,76 @@ const isUrlLike = s => /^https?:\/\//i.test(String(s || '').trim());
 const normOrd = v => { const s = String(v || '').trim(); return (!s || isUrlLike(s)) ? '' : s.replace(/^#+/, '').replace(/\s+/g, '').toUpperCase(); };
 const getSelectedZone = () => TPL.zones.find(x => x.id === SEL_ZONE_ID) || null;
 const parseZoneTokens = text => FIELD_META.filter(f => String(text || '').includes(f.token));
-
 const getProfileKey = () => ACTIVE_CUST === 'ALL' ? 'DEFAULT' : ACTIVE_CUST;
 const getActiveFieldKeys = () => CUST_PROFILES[getProfileKey()] || CUST_PROFILES.DEFAULT || [];
-const getFieldLabel = key => {
-  const custMap = COL_LABELS_BY_CUST[getProfileKey()] || {};
-  if (custMap[key]) return custMap[key];
-  return FIELD_META.find(f => f.key === key)?.label || key;
-};
+const getFieldLabel = key => COL_LABELS_BY_CUST[getProfileKey()]?.[key] || FIELD_META.find(f => f.key === key)?.label || key;
+const normalizeZoneType = z => ['TEXT','AUTO_INFO','BARCODE','QR'].includes(z?.type) ? z.type : 'TEXT';
+
+function computeTplRevision(tpl) {
+  const raw = JSON.stringify({ wMm:tpl.wMm, hMm:tpl.hMm, zones:tpl.zones });
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'r' + (h >>> 0).toString(16).slice(0, 7);
+}
+
+function cleanEmptyLines(txt) {
+  if (!$('chkHideEmpty')?.checked) return String(txt || '');
+  return String(txt || '').split('\n').filter(line => {
+    const m = line.match(/^[^:]+:\s*(.*)$/);
+    return m ? m[1].trim() !== '' : line.trim() !== '';
+  }).join('\n');
+}
 
 function getRowFieldValue(r, key) {
   if (key === 'date') return toDayKey(r.date);
   if (r && Object.prototype.hasOwnProperty.call(r, key)) return r[key];
   if (r?.cols && Object.prototype.hasOwnProperty.call(r.cols, key)) return r.cols[key];
   return '';
+}
+
+function getPrintProfileSnapshot() {
+  const g = getThermalGeometry();
+  return {
+    template: ACTIVE_SAVED_TPL || 'DEFAULT',
+    rev: TPL.rev || computeTplRevision(TPL),
+    wMm: g.wMm, hMm: g.hMm, cols: g.cols, gapX: g.gapX, offX: g.offX, offY: g.offY,
+    rotate: Number($('printRotate')?.value || 0),
+    dpi: Number($('imgDpi')?.value || 300),
+    hideBorder: Boolean($('chkPrintNoBorder')?.checked),
+    hideEmpty: Boolean($('chkHideEmpty')?.checked)
+  };
+}
+
+function appendAuditLog(action, orders, detail = '') {
+  const prof = getPrintProfileSnapshot();
+  const entry = {
+    ts: new Date().toISOString(),
+    localTime: new Date().toLocaleTimeString('vi-VN'),
+    action,
+    count: orders.length,
+    orders: orders.slice(0, 12).join(','),
+    template: prof.template,
+    rev: prof.rev,
+    profile: prof,
+    detail
+  };
+  AUDIT_LOG = [entry, ...AUDIT_LOG].slice(0, 200);
+  saveDraftState();
+  renderAuditLog();
+}
+
+function renderAuditLog() {
+  $('logCnt').textContent = AUDIT_LOG.length;
+  $('auditLogList').innerHTML = AUDIT_LOG.map(e =>
+    `<div class="log-item"><span><b>${e.localTime}</b> · ${e.action} · ${e.count} tem (${e.template}@${e.rev}, ${e.profile?.rotate||0}°)</span><span class="meta">${e.orders}${e.detail?' · '+e.detail:''}</span></div>`
+  ).join('') || '<div class="meta">Chưa có bản ghi in/xuất.</div>';
+}
+
+function confirmDuplicateGuard(rowsToRun, labelAction) {
+  if (!$('chkWarnDup')?.checked) return true;
+  const dups = rowsToRun.filter(r => r.printed && r.printState !== 'REPRINT');
+  if (!dups.length) return true;
+  return confirm(`Cảnh báo: có ${dups.length} đơn đã chốt in trước đó (${dups.slice(0,4).map(x=>x.order_number).join(', ')}). Vẫn tiếp tục ${labelAction}?`);
 }
 
 function applyWorkMode() {
@@ -473,29 +552,38 @@ function applyWorkMode() {
 
 function renderRefMini() {
   const g = getThermalGeometry();
+  const rev = TPL.rev || computeTplRevision(TPL);
   $('refTplName').textContent = ACTIVE_SAVED_TPL || 'Mặc định';
+  $('refTplRev').textContent = rev;
   $('refTplDims').textContent = `${g.wMm} × ${g.hMm} mm`;
   $('refProfileInfo').textContent = `Hồ sơ khách: ${getProfileKey()} (${getActiveFieldKeys().length} trường)`;
   const sc = Math.min(120 / g.wMm, 52 / g.hMm, 2.2);
   const mini = $('refMiniSheet');
   mini.style.width = Math.round(g.wMm * sc) + 'px';
   mini.style.height = Math.round(g.hMm * sc) + 'px';
-  mini.innerHTML = TPL.zones.map(z => `<div style="position:absolute;left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;border:${z.border?'0.5px solid #0f172a':'0.5px dashed #94a3b8'};background:${z.type==='QR'?'#0f172a':z.type==='BARCODE'?'#cbd5e1':'#f1f5f9'};opacity:.7"></div>`).join('');
+  mini.innerHTML = TPL.zones.map(z => {
+    const t = normalizeZoneType(z);
+    return `<div style="position:absolute;left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;border:${z.border?'0.5px solid #0f172a':'0.5px dashed #94a3b8'};background:${t==='QR'?'#0f172a':t==='BARCODE'?'#cbd5e1':'#f1f5f9'};opacity:.75"></div>`;
+  }).join('');
 }
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v26') || localStorage.getItem('nth_qr_sheet_tpl_v25') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v28') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
+    if (Array.isArray(s?.auditLog)) AUDIT_LOG = s.auditLog;
     if (s?.custProfiles) CUST_PROFILES = Object.assign({ DEFAULT: ['customer','source_tab','date','qty'] }, s.custProfiles);
     if (s?.colLabelsByCust && typeof s.colLabelsByCust === 'object') COL_LABELS_BY_CUST = s.colLabelsByCust;
     ACTIVE_SAVED_TPL = String(s?.activeSavedTpl || '');
-    if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false, align:'left' }, z)); SEL_ZONE_ID = TPL.zones[0].id; }
+    if (s?.tpl?.zones?.length) { TPL = s.tpl; TPL.zones = TPL.zones.map(z => Object.assign({ locked:false, align:'left' }, z)); TPL.rev = TPL.rev || computeTplRevision(TPL); SEL_ZONE_ID = TPL.zones[0].id; }
     $('lblW').value = TPL.wMm || 70; $('lblH').value = TPL.hMm || 50;
     if (typeof s?.snap === 'boolean') $('chkSnap').checked = s.snap;
+    if (typeof s?.hideEmpty === 'boolean') $('chkHideEmpty').checked = s.hideEmpty;
+    if (typeof s?.warnDup === 'boolean') $('chkWarnDup').checked = s.warnDup;
     if (s?.thermalCols) $('thermalCols').value = String(s.thermalCols);
+    if (typeof s?.rotate === 'number') $('printRotate').value = String(s.rotate);
     if (typeof s?.gapX === 'number') $('gapX').value = s.gapX;
     if (typeof s?.offX === 'number') $('offX').value = s.offX;
     if (typeof s?.offY === 'number') $('offY').value = s.offY;
@@ -508,12 +596,12 @@ function loadDraftState() {
 function saveDraftState() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({
-      rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED),
+      rows:ROWS, beCustomers:BE_CUSTOMERS, selected:Array.from(SELECTED), auditLog:AUDIT_LOG,
       custProfiles:CUST_PROFILES, colLabelsByCust:COL_LABELS_BY_CUST,
       tpl:TPL, activeSavedTpl:ACTIVE_SAVED_TPL,
-      snap:Boolean($('chkSnap')?.checked),
+      snap:Boolean($('chkSnap')?.checked), hideEmpty:Boolean($('chkHideEmpty')?.checked), warnDup:Boolean($('chkWarnDup')?.checked),
       autoClearTam:Boolean($('chkAutoClearTam')?.checked),
-      thermalCols:Number($('thermalCols')?.value || 1),
+      thermalCols:Number($('thermalCols')?.value || 1), rotate:Number($('printRotate')?.value || 0),
       gapX:Number($('gapX')?.value || 0), offX:Number($('offX')?.value || 0), offY:Number($('offY')?.value || 0),
       imgDpi:Number($('imgDpi')?.value || 300), printNoBorder:Boolean($('chkPrintNoBorder')?.checked)
     }));
@@ -549,6 +637,7 @@ async function loadTemplatesFromSheet() {
     if (ACTIVE_SAVED_TPL && SHEET_TEMPLATES[ACTIVE_SAVED_TPL]) {
       TPL = JSON.parse(JSON.stringify(SHEET_TEMPLATES[ACTIVE_SAVED_TPL]));
       TPL.zones = (TPL.zones || []).map(z => Object.assign({ locked:false, align:'left' }, z));
+      TPL.rev = TPL.rev || computeTplRevision(TPL);
       SEL_ZONE_ID = TPL.zones[0]?.id || '';
       $('lblW').value = TPL.wMm || 70; $('lblH').value = TPL.hMm || 50;
     }
@@ -561,13 +650,15 @@ async function saveTemplateToSheet(name) {
   const tplCopy = JSON.parse(JSON.stringify(TPL));
   tplCopy.wMm = Math.max(20, Number($('lblW').value || tplCopy.wMm || 70));
   tplCopy.hMm = Math.max(12, Number($('lblH').value || tplCopy.hMm || 50));
+  tplCopy.rev = computeTplRevision(tplCopy);
+  tplCopy.print_profile = getPrintProfileSnapshot();
   TPL = tplCopy;
-  $('syncStatus').textContent = `Đang lưu mẫu "${name}"...`;
+  $('syncStatus').textContent = `Đang lưu mẫu "${name}" (${tplCopy.rev})...`;
   const { data } = await callBackendOp('luu_mau_tem', { name, tpl_json: JSON.stringify(tplCopy) });
   if (!data || !data.ok) throw new Error(data?.loi || 'Lưu thất bại');
   SHEET_TEMPLATES[name] = JSON.parse(JSON.stringify(tplCopy));
   ACTIVE_SAVED_TPL = name; saveDraftState(); renderSavedTemplatesDropdown(); applyWorkMode();
-  $('syncStatus').textContent = `Đã lưu kho mẫu "${name}"`;
+  $('syncStatus').textContent = `Đã lưu "${name}" @ ${tplCopy.rev}`;
 }
 
 async function deleteTemplateFromSheet(name) {
@@ -593,15 +684,25 @@ function getThermalGeometry() {
 
 function applyPrintPageSize() {
   const g = getThermalGeometry();
-  $('pageRollSize').textContent = `Cuộn: ${g.totalWMm}×${g.totalHMm} mm (${g.cols} tem/hàng)`;
-  $('dynamicPrintPage').textContent = `@page { size: ${g.totalWMm}mm ${g.totalHMm}mm; margin: 0; }`;
+  const rot = Number($('printRotate')?.value || 0);
+  const swap = Math.abs(rot) === 90;
+  const pw = swap ? g.totalHMm : g.totalWMm;
+  const ph = swap ? g.totalWMm : g.totalHMm;
+  $('pageRollSize').textContent = `Cuộn: ${g.totalWMm}×${g.totalHMm} mm (${g.cols} tem/hàng, ${rot}°)`;
+  $('dynamicPrintPage').textContent = `@page { size: ${pw}mm ${ph}mm; margin: 0; }`;
 }
 
 function buildSingleLabelInnerHtml(r) {
   return TPL.zones.map(z => {
-    const rawTxt = renderZoneContent(z, r); if (z.type === 'AUTO_INFO' && !rawTxt) return '';
+    const t = normalizeZoneType(z);
+    const rawTxt = cleanEmptyLines(renderZoneContent(z, r));
+    if (t === 'AUTO_INFO' && !rawTxt) return '';
     const bCss = z.border ? 'border:0.35mm solid #0f172a;padding:0.6mm 1mm;' : '';
-    let inner = z.type === 'BARCODE' ? (barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '') : z.type === 'QR' ? makeRealQrHtml(rawTxt || r.order_number) : `<div style="font-size:${z.font||7}pt;font-weight:700;font-family:${FONT_STACK};text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
+    let inner = t === 'BARCODE'
+      ? (barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '')
+      : t === 'QR'
+        ? makeRealQrHtml(rawTxt || r.order_number)
+        : `<div style="font-size:${z.font||7}pt;font-weight:700;font-family:${FONT_STACK};text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
     return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
   }).join('');
 }
@@ -610,13 +711,32 @@ function buildPrintDocumentHtml(rowsToPrint) {
   const g = getThermalGeometry(), chunks = [];
   for (let i = 0; i < rowsToPrint.length; i += g.cols) chunks.push(rowsToPrint.slice(i, i + g.cols));
   const hideBorder = Boolean($('chkPrintNoBorder')?.checked);
-  const rowsHtml = chunks.map(rowItems => `<div class="p-row" style="width:${g.totalWMm}mm;height:${g.totalHMm}mm;">${rowItems.map((r, idx) => `<div class="p-cell" style="width:${g.wMm}mm;height:${g.hMm}mm;margin-left:${idx===0?g.offX:g.gapX}mm;margin-top:${g.offY}mm;">${buildSingleLabelInnerHtml(r)}</div>`).join('')}</div>`).join('');
+  const rot = Number($('printRotate')?.value || 0);
+  const swap = Math.abs(rot) === 90;
+  const pageW = swap ? g.totalHMm : g.totalWMm;
+  const pageH = swap ? g.totalWMm : g.totalHMm;
+
+  const rowsHtml = chunks.map(rowItems =>
+    `<div class="p-row" style="width:${g.totalWMm}mm;height:${g.totalHMm}mm;">` +
+    rowItems.map((r, idx) => {
+      const ml = idx === 0 ? `${g.offX}mm` : `${g.gapX}mm`;
+      return `<div class="p-cell" style="width:${g.wMm}mm;height:${g.hMm}mm;margin-left:${ml};margin-top:${g.offY}mm;">${buildSingleLabelInnerHtml(r)}</div>`;
+    }).join('') +
+    `</div>`
+  ).join('');
+
+  const rotCss = rot === -90
+    ? `.p-row{transform:rotate(-90deg);transform-origin:top left;position:relative;top:${pageH}mm;left:0;}`
+    : rot === 90
+      ? `.p-row{transform:rotate(90deg);transform-origin:top left;position:relative;top:0;left:${pageW}mm;}`
+      : '';
+
   return `<!doctype html><html><head><meta charset="utf-8"><title>.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link id="printFontCss" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    @page { size: ${g.totalWMm}mm ${g.totalHMm}mm; margin: 0; }
+    @page { size: ${pageW}mm ${pageH}mm; margin: 0; }
     html, body, .p-row, .p-cell, .r-zone, .r-zone > div { margin:0; padding:0; background:#fff; font-family:${FONT_STACK} !important; -webkit-font-smoothing:antialiased; }
     .p-row { display:flex; flex-direction:row; align-items:flex-start; page-break-after:always; break-after:page; break-inside:avoid; }
     .p-row:last-child { page-break-after:auto; break-after:auto; }
@@ -624,6 +744,7 @@ function buildPrintDocumentHtml(rowsToPrint) {
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
     .r-zone > div { overflow-wrap:anywhere; word-break:break-word; width:100%; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
+    ${rotCss}
     ${hideBorder ? '.r-zone { border:0 !important; }' : ''}
   </style></head><body>${rowsHtml}</body></html>`;
 }
@@ -638,7 +759,7 @@ async function waitForPrintFonts(win, timeoutMs = 850) {
 }
 
 async function runThermalPrint(rowsToPrint, onAfter) {
-  if (!rowsToPrint.length) return;
+  if (!rowsToPrint.length || !confirmDuplicateGuard(rowsToPrint, 'in lô')) return;
   const html = buildPrintDocumentHtml(rowsToPrint);
   const win = window.open('', '_blank', 'noopener,width=480,height=360');
   if (win) {
@@ -649,6 +770,7 @@ async function runThermalPrint(rowsToPrint, onAfter) {
     await new Promise(res => { if (win.document.readyState === 'complete') res(); else win.addEventListener('load', res, { once: true }); setTimeout(res, 400); });
     await waitForPrintFonts(win, 850);
     win.focus(); try { win.print(); } finally { setTimeout(finish, 1800); }
+    appendAuditLog('IN_CUON', rowsToPrint.map(x => x.order_number));
     return;
   }
   const iframe = document.createElement('iframe');
@@ -658,6 +780,7 @@ async function runThermalPrint(rowsToPrint, onAfter) {
   let done = false;
   const finish = () => { if (done) return; done = true; setTimeout(() => { iframe.remove(); if (typeof onAfter === 'function') onAfter(); }, 150); };
   iframe.onload = async () => { const winFrame = iframe.contentWindow; winFrame.onafterprint = finish; await waitForPrintFonts(winFrame, 850); winFrame.focus(); try { winFrame.print(); } finally { setTimeout(finish, 1500); } };
+  appendAuditLog('IN_IFRAME', rowsToPrint.map(x => x.order_number));
 }
 
 const mmToPx = (mm, dpi) => Math.max(1, Math.round((Number(mm) / 25.4) * dpi));
@@ -672,14 +795,20 @@ function drawContain(ctx, img, x, y, w, h) {
 
 async function renderLabelToCanvas(row, wMm, hMm, dpi) {
   if (document.fonts?.ready) { try { await document.fonts.ready; } catch (_) {} }
-  const canvas = document.createElement('canvas'); canvas.width = mmToPx(wMm, dpi); canvas.height = mmToPx(hMm, dpi);
-  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const rot = Number($('printRotate')?.value || 0);
+  const swap = Math.abs(rot) === 90;
+  const baseW = mmToPx(wMm, dpi), baseH = mmToPx(hMm, dpi);
+  const baseCanvas = document.createElement('canvas'); baseCanvas.width = baseW; baseCanvas.height = baseH;
+  const ctx = baseCanvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, baseW, baseH);
+
   for (const z of TPL.zones) {
-    const rawTxt = renderZoneContent(z, row); if (z.type === 'AUTO_INFO' && !rawTxt) continue;
-    const x = (z.x/100)*canvas.width, y = (z.y/100)*canvas.height, w = (z.w/100)*canvas.width, h = (z.h/100)*canvas.height;
-    if (z.border) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1, (dpi/300)*1.6); ctx.strokeRect(x, y, w, h); }
-    if (z.type === 'QR') { const img = await svgHtmlToImage(makeRealQrHtml(rawTxt || row.order_number)); drawContain(ctx, img, x, y, w, h); }
-    else if (z.type === 'BARCODE') { const url = barcodeUrl(row.order_number); const img = url ? await loadImage(url) : null; drawContain(ctx, img, x, y, w, h); }
+    const t = normalizeZoneType(z);
+    const rawTxt = cleanEmptyLines(renderZoneContent(z, row));
+    if (t === 'AUTO_INFO' && !rawTxt) continue;
+    const x = (z.x/100)*baseW, y = (z.y/100)*baseH, w = (z.w/100)*baseW, h = (z.h/100)*baseH;
+    if (z.border && !$('chkPrintNoBorder')?.checked) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(1, (dpi/300)*1.6); ctx.strokeRect(x, y, w, h); }
+    if (t === 'QR') { const img = await svgHtmlToImage(makeRealQrHtml(rawTxt || row.order_number)); drawContain(ctx, img, x, y, w, h); }
+    else if (t === 'BARCODE') { const url = barcodeUrl(row.order_number); const img = url ? await loadImage(url) : null; drawContain(ctx, img, x, y, w, h); }
     else {
       const fontPx = ((z.font || 7) / 72) * dpi; ctx.fillStyle = '#0f172a'; ctx.font = `700 ${fontPx}px ${FONT_STACK}`;
       ctx.textAlign = z.align || 'left'; ctx.textBaseline = 'top';
@@ -687,20 +816,32 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
       String(rawTxt || '').split('\n').forEach((line, i) => ctx.fillText(line, tx, y + pad + i * fontPx * 1.18));
     }
   }
-  return canvas;
+  if (!swap) return baseCanvas;
+
+  const outCanvas = document.createElement('canvas'); outCanvas.width = baseH; outCanvas.height = baseW;
+  const octx = outCanvas.getContext('2d'); octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+  octx.save();
+  if (rot === -90) { octx.translate(0, baseW); octx.rotate(-Math.PI / 2); }
+  else { octx.translate(baseH, 0); octx.rotate(Math.PI / 2); }
+  octx.drawImage(baseCanvas, 0, 0);
+  octx.restore();
+  return outCanvas;
 }
 
 window.copyLabelPng = async ord => {
   const r = ROWS.find(x => x.order_number === ord); if (!r) return;
   const dpi = Number($('imgDpi')?.value || 300), g = getThermalGeometry(), canvas = await renderLabelToCanvas(r, g.wMm, g.hMm, dpi);
   if (!navigator.clipboard?.write) { $('syncStatus').textContent = 'Trình duyệt chặn chép PNG — hãy Tải PNG.'; return; }
-  canvas.toBlob(async blob => { if (!blob) return; await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); $('syncStatus').textContent = `Đã chép PNG ${ord} (${g.wMm}×${g.hMm}mm · ${dpi}DPI)`; }, 'image/png');
+  canvas.toBlob(async blob => { if (!blob) return; await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); $('syncStatus').textContent = `Đã chép PNG ${ord} (${canvas.width}×${canvas.height}px)`; }, 'image/png');
+  appendAuditLog('CHEP_PNG', [ord]);
 };
+
 window.downloadLabelPng = async ord => {
   const r = ROWS.find(x => x.order_number === ord); if (!r) return;
   const dpi = Number($('imgDpi')?.value || 300), g = getThermalGeometry(), canvas = await renderLabelToCanvas(r, g.wMm, g.hMm, dpi);
-  const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `${ord}_${g.wMm}x${g.hMm}mm_${dpi}dpi.png`; a.click();
-  $('syncStatus').textContent = `Đã tải PNG ${ord} (${g.wMm}×${g.hMm}mm · ${dpi}DPI)`;
+  const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `${ord}_${canvas.width}x${canvas.height}_${dpi}dpi.png`; a.click();
+  $('syncStatus').textContent = `Đã tải PNG ${ord} (${canvas.width}×${canvas.height}px)`;
+  appendAuditLog('TAI_PNG', [ord]);
 };
 
 function toDayKey(raw) {
@@ -725,7 +866,8 @@ function ingestRows(rawItems, replaceAll = false) {
     const cols = (it?.cols && typeof it.cols === 'object') ? it.cols : {};
     list.forEach(oRaw => {
       const ord = normOrd(oRaw); if (!ord) return; const skuRaw = String(it?.sku||'').trim();
-      map.set(ord, { order_number:ord, customer:cust||map.get(ord)?.customer||'', source_tab:sheet||map.get(ord)?.source_tab||'', date:dt||map.get(ord)?.date||'', batch_id:isUrlLike(it?.batch_id)?'':String(it?.batch_id||'').trim(), material:isUrlLike(it?.material)?'':String(it?.material||'').trim(), qty:Number(it?.qty||it?.qty_sheets||1)||1, sku:isUrlLike(skuRaw)?'':skuRaw, note:isUrlLike(it?.note)?'':String(it?.note||'').trim(), cols:Object.assign({}, map.get(ord)?.cols||{}, cols), printed:Boolean(map.get(ord)?.printed) });
+      const prev = map.get(ord);
+      map.set(ord, { order_number:ord, customer:cust||prev?.customer||'', source_tab:sheet||prev?.source_tab||'', date:dt||prev?.date||'', batch_id:isUrlLike(it?.batch_id)?'':String(it?.batch_id||'').trim(), material:isUrlLike(it?.material)?'':String(it?.material||'').trim(), qty:Number(it?.qty||it?.qty_sheets||1)||1, sku:isUrlLike(skuRaw)?'':skuRaw, note:isUrlLike(it?.note)?'':String(it?.note||'').trim(), cols:Object.assign({}, prev?.cols||{}, cols), printed:Boolean(prev?.printed), printState:prev?.printState||'PENDING' });
       count++;
     });
   });
@@ -775,7 +917,7 @@ const expandVar = (tplStr, r) => {
   EXTRA_30_FIELDS.forEach(f => { out = out.replace(new RegExp(f.token.replace(/[{}]/g,'\\$&'),'g'), String(getRowFieldValue(r, f.key) || '')); });
   return out;
 };
-const renderZoneContent = (z, r) => z.type === 'AUTO_INFO' ? buildAutoInfoText(r) : expandVar(z.text, r);
+const renderZoneContent = (z, r) => normalizeZoneType(z) === 'AUTO_INFO' ? buildAutoInfoText(r) : expandVar(z.text, r);
 
 function getFilteredRows() {
   const q = ($('qSearch').value || '').trim().toLowerCase();
@@ -784,7 +926,7 @@ function getFilteredRows() {
 
 function toggleFieldOnZone(z, fieldMeta) {
   if (!z) return;
-  if (z.type === 'AUTO_INFO') { const key = getProfileKey(), cur = new Set(CUST_PROFILES[key] || []); cur.has(fieldMeta.key) ? cur.delete(fieldMeta.key) : cur.add(fieldMeta.key); CUST_PROFILES[key] = Array.from(cur); renderProfilePanel(); return; }
+  if (normalizeZoneType(z) === 'AUTO_INFO') { const key = getProfileKey(), cur = new Set(CUST_PROFILES[key] || []); cur.has(fieldMeta.key) ? cur.delete(fieldMeta.key) : cur.add(fieldMeta.key); CUST_PROFILES[key] = Array.from(cur); renderProfilePanel(); return; }
   const lbl = getFieldLabel(fieldMeta.key);
   const line = `${lbl}: ${fieldMeta.token}`, lines = String(z.text || '').split('\n').map(s => s.trim()).filter(Boolean), idx = lines.findIndex(l => l.includes(fieldMeta.token));
   if (idx >= 0) lines.splice(idx, 1); else lines.push(line); z.text = lines.join('\n');
@@ -793,28 +935,26 @@ function toggleFieldOnZone(z, fieldMeta) {
 function renderSavedTemplatesDropdown() {
   const names = Object.keys(SHEET_TEMPLATES);
   const opts = `<option value="">Kho mẫu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join('');
-  $('savedTplSelect').innerHTML = opts;
-  $('quickTplSelect').innerHTML = opts;
-  renderRefMini();
+  $('savedTplSelect').innerHTML = opts; $('quickTplSelect').innerHTML = opts; renderRefMini();
 }
 
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true } = {}) {
-  const z = getSelectedZone(); if (!z) return; mutator(z); saveDraftState();
+  const z = getSelectedZone(); if (!z) return; mutator(z); z.type = normalizeZoneType(z); TPL.rev = computeTplRevision(TPL); saveDraftState();
   if (rebuildCanvas) renderEditor();
   else { const el = $('canvas')?.querySelector(`.zone[data-id="${z.id}"]`); if (el) { el.style.left=z.x+'%'; el.style.top=z.y+'%'; el.style.width=z.w+'%'; el.style.height=z.h+'%'; el.style.borderStyle=z.locked?'dotted':(z.border?'solid':'dashed'); el.style.borderColor=z.id===SEL_ZONE_ID?'#0284c7':'#64748b'; el.classList.toggle('locked',Boolean(z.locked)); } }
-  if (rebuildLabels) renderLabels();
-  renderRefMini();
+  if (rebuildLabels) renderLabels(); renderRefMini();
 }
 
 function renderPropsOnly() {
-  const sel = $('zoneSel'), sig = TPL.zones.map(x => `${x.id}:${x.name}:${x.type}:${x.locked?1:0}`).join('|');
+  const sel = $('zoneSel'), sig = TPL.zones.map(x => `${x.id}:${x.name}:${normalizeZoneType(x)}:${x.locked?1:0}`).join('|');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = TPL.zones.map(x => `<option value="${x.id}">${x.locked?'[Khóa] ':''}${x.name}</option>`).join(''); }
   if (SEL_ZONE_ID && sel.value !== SEL_ZONE_ID) sel.value = SEL_ZONE_ID;
   const z = getSelectedZone(); if (!z) return;
+  const t = normalizeZoneType(z);
   $('inspHeading').textContent = `Khối: ${z.name}`; $('btnLockZone').textContent = z.locked ? 'Mở khóa' : 'Khóa';
   if (document.activeElement !== $('zX')) $('zX').value = z.x; if (document.activeElement !== $('zY')) $('zY').value = z.y; if (document.activeElement !== $('zW')) $('zW').value = z.w; if (document.activeElement !== $('zH')) $('zH').value = z.h;
-  if (document.activeElement !== $('zFont')) $('zFont').value = z.font || 7; if (document.activeElement !== $('zType')) $('zType').value = z.type || 'TEXT'; if (document.activeElement !== $('zText')) $('zText').value = z.text || ''; if (document.activeElement !== $('zBorder')) $('zBorder').checked = Boolean(z.border);
-  const isCode = z.type === 'QR' || z.type === 'BARCODE', isAuto = z.type === 'AUTO_INFO';
+  if (document.activeElement !== $('zFont')) $('zFont').value = z.font || 7; if (document.activeElement !== $('zType')) $('zType').value = t; if (document.activeElement !== $('zText')) $('zText').value = z.text || ''; if (document.activeElement !== $('zBorder')) $('zBorder').checked = Boolean(z.border);
+  const isCode = t === 'QR' || t === 'BARCODE', isAuto = t === 'AUTO_INFO';
   $('zFontWrap').classList.toggle('hide', isCode); $('zTextWrap').classList.toggle('hide', isAuto); $('inspFieldsBlock').classList.toggle('hide', isCode);
   document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('on', b.dataset.align === (z.align || 'left')));
   const activeSet = isAuto ? new Set(getActiveFieldKeys()) : new Set(parseZoneTokens(z.text).map(f => f.key));
@@ -876,7 +1016,8 @@ function renderEditor() {
   const sample = getFilteredRows().find(r => SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
 
   cv.innerHTML = TPL.zones.map(z => {
-    let preview = z.type === 'QR' ? makeRealQrHtml(expandVar(z.text, sample) || sample.order_number) : z.type === 'BARCODE' ? (barcodeUrl(sample.order_number) ? `<img src="${barcodeUrl(sample.order_number)}" alt="" style="width:100%;height:70%;object-fit:contain" />` : '') : `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${renderZoneContent(z, sample)}</div>`;
+    const t = normalizeZoneType(z);
+    let preview = t === 'QR' ? makeRealQrHtml(expandVar(z.text, sample) || sample.order_number) : t === 'BARCODE' ? (barcodeUrl(sample.order_number) ? `<img src="${barcodeUrl(sample.order_number)}" alt="" style="width:100%;height:70%;object-fit:contain" />` : '') : `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${cleanEmptyLines(renderZoneContent(z, sample))}</div>`;
     return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#0f172a;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
   }).join('');
 
@@ -887,15 +1028,16 @@ function renderEditor() {
 
 function addZone(type, name, text, w = 28, h = 28) {
   const id = 'z_' + Date.now().toString(36), offset = (TPL.zones.length * 5) % 45;
-  TPL.zones.push({ id, name, type, align:'left', x:5+offset, y:5+(offset%30), w, h, font:type==='TEXT'?8:6.5, border:type!=='BARCODE', locked:false, text });
-  SEL_ZONE_ID = id; renderEditor(); renderLabels(); saveDraftState();
+  TPL.zones.push({ id, name, type:normalizeZoneType({type}), align:'left', x:5+offset, y:5+(offset%30), w, h, font:type==='TEXT'?8:6.5, border:type!=='BARCODE', locked:false, text });
+  TPL.rev = computeTplRevision(TPL); SEL_ZONE_ID = id; renderEditor(); renderLabels(); saveDraftState();
 }
 
 function renderLabels() {
   const vis = getFilteredRows(); $('rowCount').textContent = vis.length;
   $('queueList').innerHTML = vis.map(r => {
     const sel = SELECTED.has(r.order_number);
-    return `<div class="row-item ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="row-code">${r.order_number}</div><div class="row-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="group" style="flex-direction:column;align-items:flex-end;gap:2px"><span class="tag ${r.printed?'ok':'warn'}">${r.printed?'Đã in':'Chờ'}</span><button type="button" class="ok" style="padding:2px 7px;font-size:11px" data-print-one="${r.order_number}">In</button></div></div>`;
+    const stTag = r.printState === 'REPRINT' ? '<span class="tag warn">Bù tem</span>' : (r.printed ? '<span class="tag ok">Đã in</span>' : '<span class="tag warn">Chờ</span>');
+    return `<div class="row-item ${sel?'selected':''}" data-ord="${r.order_number}"><input type="checkbox" ${sel?'checked':''} /><div style="min-width:0"><div class="row-code">${r.order_number}</div><div class="row-sub">${r.customer||'-'} · ${r.source_tab||'-'} · ${toDayKey(r.date)||'-'} · SL ${r.qty||1}</div></div><div class="group" style="flex-direction:column;align-items:flex-end;gap:2px">${stTag}<button type="button" class="ok" style="padding:2px 7px;font-size:11px" data-print-one="${r.order_number}">In</button></div></div>`;
   }).join('') || '<div class="meta">Không có đơn khớp bộ lọc.</div>';
   $('queueList').querySelectorAll('[data-print-one]').forEach(btn => btn.onclick = e => { e.stopPropagation(); printOne(btn.dataset.printOne); });
   $('queueList').querySelectorAll('.row-item').forEach(row => row.onclick = () => { const ord = row.dataset.ord; SELECTED.has(ord) ? SELECTED.delete(ord) : SELECTED.add(ord); renderLabels(); });
@@ -903,14 +1045,17 @@ function renderLabels() {
   const chosen = vis.filter(r => SELECTED.has(r.order_number)), g = getThermalGeometry();
   $('selCnt').textContent = chosen.length; $('prevCnt').textContent = chosen.length; $('donePill').textContent = `${chosen.filter(x => x.printed).length} đã in`;
 
-  $('labelGrid').innerHTML = chosen.map(r => `<div class="tem ${r.printed?'done':''}"><div class="tem-sheet" style="width:${g.wMm}mm;height:${g.hMm}mm">${buildSingleLabelInnerHtml(r)}</div><div class="tem-foot bar" style="font-size:11px"><span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span><div class="group"><button type="button" style="padding:2px 7px;font-size:11px" onclick="copyLabelPng('${r.order_number}')">Chép PNG</button><button type="button" style="padding:2px 7px;font-size:11px" onclick="downloadLabelPng('${r.order_number}')">Tải PNG</button><button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Mở in':'Đã in'}</button><button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button></div></div></div>`).join('') || '<div class="meta">Tích chọn đơn ở hàng đợi để kiểm tem.</div>';
+  $('labelGrid').innerHTML = chosen.map(r => {
+    const cls = r.printState === 'REPRINT' ? 'reprint' : (r.printed ? 'done' : '');
+    return `<div class="tem ${cls}"><div class="tem-sheet" style="width:${g.wMm}mm;height:${g.hMm}mm">${buildSingleLabelInnerHtml(r)}</div><div class="tem-foot bar" style="font-size:11px"><span class="meta"><b>${r.order_number}</b> · ${r.customer||'-'}</span><div class="group"><button type="button" style="padding:2px 7px;font-size:11px" onclick="copyLabelPng('${r.order_number}')">Chép PNG</button><button type="button" style="padding:2px 7px;font-size:11px" onclick="downloadLabelPng('${r.order_number}')">Tải PNG</button><button type="button" style="padding:2px 7px;font-size:11px" onclick="togglePrint('${r.order_number}')">${r.printed?'Mở in':'Đã in'}</button><button type="button" class="ok" style="padding:2px 7px;font-size:11px" onclick="printOne('${r.order_number}')">In</button></div></div></div>`;
+  }).join('') || '<div class="meta">Tích chọn đơn ở hàng đợi để kiểm tem.</div>';
   saveDraftState();
 }
 
-function render() { renderPalette(); renderFilters(); renderEditor(); renderLabels(); applyWorkMode(); }
+function render() { renderPalette(); renderFilters(); renderEditor(); renderLabels(); renderAuditLog(); applyWorkMode(); }
 
-window.togglePrint = ord => { const r = ROWS.find(x => x.order_number === ord); if (r) { r.printed = !r.printed; renderLabels(); } };
-window.printOne = async ord => { const r = ROWS.find(x => x.order_number === ord); if (!r) return; await runThermalPrint([r], async () => { r.printed = true; renderLabels(); if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true); }); };
+window.togglePrint = ord => { const r = ROWS.find(x => x.order_number === ord); if (r) { r.printed = !r.printed; r.printState = r.printed ? 'PRINTED' : 'PENDING'; renderLabels(); } };
+window.printOne = async ord => { const r = ROWS.find(x => x.order_number === ord); if (!r) return; await runThermalPrint([r], async () => { r.printed = true; r.printState = 'PRINTED'; renderLabels(); if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true); }); };
 
 document.addEventListener('pointerdown', e => {
   const cv = $('canvas'); if (!cv || !cv.contains(e.target) || e.target.closest('.zone-toolbar')) return;
@@ -929,6 +1074,7 @@ document.addEventListener('pointerdown', e => {
     const snapVal = v => useSnap ? Math.round(v / 5) * 5 : round1(v);
     z.w = Math.max(10, Math.min(98, snapVal(z.w))); z.h = Math.max(10, Math.min(98, snapVal(z.h)));
     z.x = Math.max(1, Math.min(99 - z.w, snapVal(z.x))); z.y = Math.max(1, Math.min(99 - z.h, snapVal(z.y)));
+    TPL.rev = computeTplRevision(TPL);
     zEl.classList.remove('dragging'); isDraggingZone = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
     renderPropsOnly(); renderLabels(); renderRefMini();
   };
@@ -938,7 +1084,8 @@ document.addEventListener('pointerdown', e => {
 const applySavedTplByName = name => {
   if (!name || !SHEET_TEMPLATES[name]) { ACTIVE_SAVED_TPL = ''; renderRefMini(); return; }
   TPL = JSON.parse(JSON.stringify(SHEET_TEMPLATES[name]));
-  TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left' }, z));
+  TPL.zones = (TPL.zones||[]).map(z => Object.assign({ locked:false, align:'left', type:normalizeZoneType(z) }, z));
+  TPL.rev = TPL.rev || computeTplRevision(TPL);
   SEL_ZONE_ID = TPL.zones[0]?.id||''; ACTIVE_SAVED_TPL = name;
   $('lblW').value = TPL.wMm||70; $('lblH').value = TPL.hMm||50;
   saveDraftState(); renderSavedTemplatesDropdown(); renderEditor(); renderLabels();
@@ -949,6 +1096,17 @@ $('btnOpenEditorMode').onclick = () => { WORK_MODE = 'edit'; applyWorkMode(); re
 $('btnDoneEditMode').onclick = () => { WORK_MODE = 'print'; applyWorkMode(); renderLabels(); };
 $('btnToggleSidebar').onclick = () => $('shell').classList.toggle('sidebar-collapsed');
 $('btnToggleColMap').onclick = () => $('colMapPanel').classList.toggle('hide');
+
+$('btnDupZone').onclick = () => {
+  const z = getSelectedZone(); if (!z) return;
+  const copy = JSON.parse(JSON.stringify(z));
+  copy.id = 'z_' + Date.now().toString(36);
+  copy.name = z.name + ' (Bản sao)';
+  copy.x = Math.min(99 - copy.w, round1(z.x + 4));
+  copy.y = Math.min(99 - copy.h, round1(z.y + 4));
+  TPL.zones.push(copy); TPL.rev = computeTplRevision(TPL); SEL_ZONE_ID = copy.id;
+  renderEditor(); renderLabels(); saveDraftState();
+};
 
 document.querySelectorAll('.align-btn').forEach(b => b.onclick = () => updateSelectedZone(z => { z.align = b.dataset.align; }, { rebuildCanvas:true, rebuildLabels:true }));
 $('btnAddText').onclick = () => addZone('TEXT', 'Khối chữ', '{ORDER}', 34, 22);
@@ -969,21 +1127,73 @@ $('sheetSelect').onchange = e => { ACTIVE_SHEET = e.target.value; renderLabels()
 $('datePicker').onchange = e => { PICKED_DATE = e.target.value; renderLabels(); };
 document.querySelectorAll('#dateChips button').forEach(b => b.onclick = () => { PICKED_DATE = ''; $('datePicker').value = ''; ACTIVE_DATE_RANGE = b.dataset.dr; document.querySelectorAll('#dateChips button').forEach(x => x.classList.toggle('active', x===b)); renderLabels(); });
 $('btnSaveCustProfile').onclick = () => { CUST_PROFILES[getProfileKey()] = Array.from(document.querySelectorAll('.f-chk:checked')).map(x => x.value); saveDraftState(); $('syncStatus').textContent = `Đã lưu hồ sơ ${getProfileKey()}`; renderRefMini(); };
+
+$('btnExportProfileJson').onclick = () => {
+  const payload = { version:'v29', profiles:CUST_PROFILES, labels:COL_LABELS_BY_CUST };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nth_30col_profiles.json'; a.click();
+};
+$('profileJsonPick').onchange = e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const p = JSON.parse(String(fr.result || '{}'));
+      if (p.profiles) CUST_PROFILES = Object.assign(CUST_PROFILES, p.profiles);
+      if (p.labels) COL_LABELS_BY_CUST = Object.assign(COL_LABELS_BY_CUST, p.labels);
+      saveDraftState(); render(); $('syncStatus').textContent = 'Đã nạp hồ sơ 30 cột JSON';
+    } catch (_) { $('syncStatus').textContent = 'File JSON hồ sơ không hợp lệ'; }
+  };
+  fr.readAsText(f);
+};
+
 $('zoneSel').onchange = e => { SEL_ZONE_ID = e.target.value; renderEditor(); };
 $('btnLockZone').onclick = () => updateSelectedZone(z => { z.locked = !z.locked; }, { rebuildCanvas:true, rebuildLabels:false });
 ['zX','zY','zW','zH'].forEach(id => $(id).oninput = () => updateSelectedZone(z => { z.x=Math.max(0,Math.min(100-z.w,round1($('zX').value))); z.y=Math.max(0,Math.min(100-z.h,round1($('zY').value))); z.w=Math.max(10,Math.min(100-z.x,round1($('zW').value))); z.h=Math.max(10,Math.min(100-z.y,round1($('zH').value))); }));
 $('zFont').oninput = () => updateSelectedZone(z => { z.font = Math.max(4, Math.min(24, Number($('zFont').value||7))); }, { rebuildCanvas:true });
-$('zType').onchange = () => updateSelectedZone(z => { z.type = $('zType').value; }, { rebuildCanvas:true });
+$('zType').onchange = () => updateSelectedZone(z => { z.type = normalizeZoneType({ type:$('zType').value }); }, { rebuildCanvas:true });
 $('zText').oninput = () => updateSelectedZone(z => { z.text = $('zText').value; }, { rebuildCanvas:true });
 $('zBorder').onchange = () => updateSelectedZone(z => { z.border = $('zBorder').checked; }, { rebuildCanvas:true });
 $('chkSnap').onchange = saveDraftState;
+$('chkWarnDup').onchange = saveDraftState;
+$('chkHideEmpty').onchange = () => { saveDraftState(); renderEditor(); renderLabels(); };
 $('btnResetLayout').onclick = () => { TPL = JSON.parse(JSON.stringify(PRESETS.ORDER_95x45)); ACTIVE_SAVED_TPL = ''; SEL_ZONE_ID = TPL.zones[0].id; $('lblW').value = TPL.wMm; $('lblH').value = TPL.hMm; $('presetSelect').value = 'ORDER_95x45'; render(); };
 $('btnDelZone').onclick = () => { TPL.zones = TPL.zones.filter(x => x.id !== SEL_ZONE_ID); SEL_ZONE_ID = TPL.zones[0]?.id||''; renderEditor(); renderLabels(); };
 $('btnSelAll').onclick = () => { getFilteredRows().forEach(r => SELECTED.add(r.order_number)); renderLabels(); };
 $('btnClrAll').onclick = () => { SELECTED.clear(); renderLabels(); };
-$('btnMarkPrinted').onclick = () => { getFilteredRows().forEach(r => { if (SELECTED.has(r.order_number)) r.printed = true; }); renderLabels(); };
-$('btnPrintSelected').onclick = async () => { const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number)); if (!chosen.length) return; await runThermalPrint(chosen, async () => { chosen.forEach(r => { r.printed = true; }); renderLabels(); if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true); }); };
-['thermalCols','gapX','offX','offY','imgDpi','chkPrintNoBorder'].forEach(id => $(id).onchange = () => { applyPrintPageSize(); saveDraftState(); });
+$('btnMarkReprint').onclick = () => { const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number)); chosen.forEach(r => { r.printed = true; r.printState = 'REPRINT'; }); renderLabels(); if (chosen.length) appendAuditLog('BU_TEM', chosen.map(x => x.order_number)); };
+$('btnMarkPrinted').onclick = () => { const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number)); chosen.forEach(r => { r.printed = true; r.printState = 'PRINTED'; }); renderLabels(); if (chosen.length) appendAuditLog('CHOT_DA_IN', chosen.map(x => x.order_number)); };
+$('btnPrintSelected').onclick = async () => { const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number)); if (!chosen.length) return; await runThermalPrint(chosen, async () => { chosen.forEach(r => { r.printed = true; r.printState = 'PRINTED'; }); renderLabels(); if ($('chkAutoClearTam')?.checked && loadedFromTam) await clearSheetTam(true); }); };
+
+$('btnExportPngBatch').onclick = async () => {
+  const chosen = getFilteredRows().filter(r => SELECTED.has(r.order_number));
+  if (!chosen.length || !confirmDuplicateGuard(chosen, 'xuất lô PNG')) return;
+  const dpi = Number($('imgDpi')?.value || 300), g = getThermalGeometry();
+  for (const r of chosen) {
+    const canvas = await renderLabelToCanvas(r, g.wMm, g.hMm, dpi);
+    const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `${r.order_number}_${canvas.width}x${canvas.height}_${dpi}dpi.png`; a.click();
+    r.printed = true; r.printState = 'PRINTED';
+    await new Promise(res => setTimeout(res, 120));
+  }
+  renderLabels();
+  appendAuditLog('LO_PNG', chosen.map(x => x.order_number), `${dpi}DPI`);
+  $('syncStatus').textContent = `Đã xuất ${chosen.length} file PNG chuẩn`;
+};
+
+$('btnExportLogCsv').onclick = () => {
+  const lines = ['ts,action,count,template,rev,rotate,dpi,orders,detail', ...AUDIT_LOG.map(e => [e.ts,e.action,e.count,e.template,e.rev,e.profile?.rotate||0,e.profile?.dpi||300,`"${e.orders}"`,`"${e.detail||''}"`].join(','))];
+  const blob = new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `nth_print_log_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+};
+
+$('btnExportLogJsonl').onclick = () => {
+  const jsonl = AUDIT_LOG.map(e => JSON.stringify(e)).join('\n');
+  const blob = new Blob([jsonl], { type:'application/x-ndjson;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `nth_print_log_${new Date().toISOString().slice(0,10)}.jsonl`; a.click();
+};
+
+$('btnClearLog').onclick = () => { AUDIT_LOG = []; saveDraftState(); renderAuditLog(); };
+['thermalCols','printRotate','gapX','offX','offY','imgDpi','chkPrintNoBorder'].forEach(id => $(id).onchange = () => { applyPrintPageSize(); saveDraftState(); renderLabels(); renderRefMini(); });
 $('qSearch').oninput = renderLabels;
 $('lblW').oninput = () => { renderEditor(); renderLabels(); };
 $('lblH').oninput = () => { renderEditor(); renderLabels(); };
