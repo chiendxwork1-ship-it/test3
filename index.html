@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v45-EXCEL-DEL-9ALIGN)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v47-POLISHED-STABLE)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -164,6 +164,15 @@
     .tem.reprint { border-color:#fef08a; background:var(--warn-soft); }
     .tem-sheet { position:relative; background:#fff; border:0.35mm solid var(--ink); overflow:hidden; max-width:100%; }
     .r-zone { position:absolute; overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .r-zone.pos-tl { justify-content:flex-start; align-items:flex-start; text-align:left; }
+    .r-zone.pos-tc { justify-content:flex-start; align-items:center; text-align:center; }
+    .r-zone.pos-tr { justify-content:flex-start; align-items:flex-end; text-align:right; }
+    .r-zone.pos-ml { justify-content:center; align-items:flex-start; text-align:left; }
+    .r-zone.pos-mc { justify-content:center; align-items:center; text-align:center; }
+    .r-zone.pos-mr { justify-content:center; align-items:flex-end; text-align:right; }
+    .r-zone.pos-bl { justify-content:flex-end; align-items:flex-start; text-align:left; }
+    .r-zone.pos-bc { justify-content:flex-end; align-items:center; text-align:center; }
+    .r-zone.pos-br { justify-content:flex-end; align-items:flex-end; text-align:right; }
     .r-zone > div { overflow-wrap:anywhere; word-break:break-word; hyphens:auto; }
     .qr-img { width:100%; height:100%; object-fit:contain; display:block; }
     .log-box { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
@@ -333,6 +342,21 @@
     .zone-inner.pos-bc { justify-content:flex-end; align-items:center; text-align:center; }
     .zone-inner.pos-br { justify-content:flex-end; align-items:flex-end; text-align:right; }
 
+
+    /* v46 Sync 9-point alignment on preview & print .r-zone */
+    .r-zone.pos-tl { justify-content:flex-start; align-items:flex-start; text-align:left; }
+    .r-zone.pos-tc { justify-content:flex-start; align-items:center; text-align:center; }
+    .r-zone.pos-tr { justify-content:flex-start; align-items:flex-end; text-align:right; }
+    .r-zone.pos-ml { justify-content:center; align-items:flex-start; text-align:left; }
+    .r-zone.pos-mc { justify-content:center; align-items:center; text-align:center; }
+    .r-zone.pos-mr { justify-content:center; align-items:flex-end; text-align:right; }
+    .r-zone.pos-bl { justify-content:flex-end; align-items:flex-start; text-align:left; }
+    .r-zone.pos-bc { justify-content:flex-end; align-items:center; text-align:center; }
+    .r-zone.pos-br { justify-content:flex-end; align-items:flex-end; text-align:right; }
+    .r-zone.pos-tl > div, .r-zone.pos-ml > div, .r-zone.pos-bl > div { text-align:left; }
+    .r-zone.pos-tc > div, .r-zone.pos-mc > div, .r-zone.pos-bc > div { text-align:center; }
+    .r-zone.pos-tr > div, .r-zone.pos-mr > div, .r-zone.pos-br > div { text-align:right; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -346,7 +370,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v45-EXCEL-DEL-9ALIGN</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v47-POLISHED-STABLE</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -706,7 +730,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v45';
+const LS_KEY = 'nth_qr_sheet_tpl_v47';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -851,7 +875,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v44') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v46') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -954,7 +978,8 @@ function buildSingleLabelInnerHtml(r) {
     else if (t === 'IMAGE') inner = rawTxt ? `<img src="${rawTxt}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '';
     else if (t === 'TABLE') inner = renderTableHtml(z, r);
     else inner = `<div style="font-size:${z.font||7}pt;font-weight:700;font-family:${FONT_STACK};text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
-    return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
+    const posCls = 'pos-' + ((z.valign||'middle')[0]) + ((z.align||'left')[0]);
+    return `<div class="r-zone ${posCls}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
   }).join('');
 }
 function buildPrintDocumentHtml(rowsToPrint) {
@@ -1044,20 +1069,30 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
   const ctx = baseCanvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, baseW, baseH);
   for (const z of TPL.zones) {
     const t = normalizeZoneType(z), rawTxt = cleanEmptyLines(renderZoneContent(z, row));
-    if ((t === 'AUTO_INFO' || t === 'TABLE') && !rawTxt) continue;
+    if (t === 'AUTO_INFO' && !rawTxt) continue;
     const x = (z.x/100)*baseW, y = (z.y/100)*baseH, w = (z.w/100)*baseW, h = (z.h/100)*baseH;
     if (z.border && !$('chkPrintNoBorder')?.checked) { ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, (dpi/300)*1.6); ctx.strokeRect(x, y, w, h); }
     if (t === 'QR') drawContain(ctx, await svgHtmlToImage(makeRealQrHtml(rawTxt || row.order_number)), x, y, w, h);
     else if (t === 'BARCODE') { const url = barcodeUrl(row.order_number); drawContain(ctx, url ? await loadImage(url) : null, x, y, w, h); }
     else if (t === 'IMAGE') drawContain(ctx, rawTxt ? await loadImage(rawTxt) : null, x, y, w, h);
     else if (t === 'TABLE') {
-      const td = ensureTableData(z), rh = h / Math.max(1, td.rows), cw = w / Math.max(1, td.cols);
+      const td = ensureTableData(z);
+      const cwSum = td.colWidths.reduce((s,v)=>s+Number(v||0),0) || 100;
+      const rhSum = td.rowHeights.reduce((s,v)=>s+Number(v||0),0) || 100;
+      const colPx = td.colWidths.map(v => (Number(v||0)/cwSum)*w);
+      const rowPx = td.rowHeights.map(v => (Number(v||0)/rhSum)*h);
+      const colOff = [], rowOff = [];
+      let ax = 0, ay = 0;
+      for (let k=0;k<td.cols;k++){ colOff.push(ax); ax += colPx[k]; }
+      for (let k=0;k<td.rows;k++){ rowOff.push(ay); ay += rowPx[k]; }
       const fontPx = ((z.font || 6.5) / 72) * dpi;
       ctx.textBaseline = 'middle';
       for (let i = 0; i < td.rows; i++) {
         for (let j = 0; j < td.cols; j++) {
           const cell = td.cells[i]?.[j]; if (!cell || cell.m) continue;
-          const cx = x + j * cw, cy = y + i * rh, cellW = cw * (cell.cs || 1), cellH = rh * (cell.rs || 1);
+          const cx = x + colOff[j], cy = y + rowOff[i];
+          let cellW = 0; for (let cc=0; cc<(cell.cs||1); cc++) cellW += colPx[j+cc]||0;
+          let cellH = 0; for (let rr=0; rr<(cell.rs||1); rr++) cellH += rowPx[i+rr]||0;
           if (cell.h) { ctx.fillStyle = '#f3f4f6'; ctx.fillRect(cx, cy, cellW, cellH); }
           if (!$('chkPrintNoBorder')?.checked) {
             const bd = cell.bd || { t:true, r:true, b:true, l:true };
@@ -1082,9 +1117,17 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
       }
     } else {
       const fontPx = ((z.font || 7) / 72) * dpi; ctx.fillStyle = '#111827'; ctx.font = `700 ${fontPx}px ${FONT_STACK}`;
-      ctx.textAlign = z.align || 'left'; ctx.textBaseline = 'top';
-      const pad = Math.max(2, (dpi/300)*5), tx = z.align === 'center' ? x + w/2 : z.align === 'right' ? x + w - pad : x + pad;
-      String(rawTxt || '').split('\n').forEach((line, i) => ctx.fillText(line, tx, y + pad + i * fontPx * 1.18));
+      const al = z.align || 'left', va = z.valign || 'middle';
+      ctx.textAlign = al;
+      const pad = Math.max(2, (dpi/300)*5);
+      const tx = al === 'center' ? x + w/2 : al === 'right' ? x + w - pad : x + pad;
+      const lines = String(rawTxt || '').split('\n');
+      const totalH = lines.length * fontPx * 1.18;
+      let startY = y + pad;
+      ctx.textBaseline = 'top';
+      if (va === 'middle') startY = y + (h - totalH) / 2;
+      else if (va === 'bottom') startY = y + h - totalH - pad;
+      lines.forEach((line, i) => ctx.fillText(line, tx, startY + i * fontPx * 1.18));
     }
   }
   if (!swap) return baseCanvas;
@@ -1277,7 +1320,7 @@ function renderExcelEditor(z) {
         const rg = getExRange(), src = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c];
         if (src) {
           for (let i = rg.rMin; i <= rg.rMax; i++) for (let j = rg.cMin; j <= rg.cMax; j++) {
-            if (!td.cells[i][j].m) { td.cells[i][j].t = src.t; td.cells[i][j].b = src.b; td.cells[i][j].h = src.h; td.cells[i][j].a = src.a; }
+            if (!td.cells[i][j].m) { td.cells[i][j].t = src.t; td.cells[i][j].b = src.b; td.cells[i][j].h = src.h; td.cells[i][j].a = src.a; td.cells[i][j].va = src.va || 'middle'; }
           }
         }
         exDragMode = null; TPL.rev = computeTplRevision(TPL); saveDraftState(); renderExcelEditor(z); renderEditor(); renderLabels();
@@ -1690,10 +1733,10 @@ function resetPoll(){if(pollTimer)clearInterval(pollTimer);const sec=Number($('a
 $('autoSec').onchange=resetPoll;
 
 
-$('exAddRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.push(Array.from({length:td.cols},()=>({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left'}))); td.rows++; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
-$('exDelRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.rows<=1) return; pushUndoSnapshot(); td.cells.pop(); td.rows--; EX_ANCHOR.r=Math.min(EX_ANCHOR.r,td.rows-1); EX_SEL.r1=EX_SEL.r2=EX_ANCHOR.r; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
-$('exAddCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.forEach(row=>row.push({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left'})); td.cols++; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
-$('exDelCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.cols<=1) return; pushUndoSnapshot(); td.cells.forEach(row=>row.pop()); td.cols--; EX_ANCHOR.c=Math.min(EX_ANCHOR.c,td.cols-1); EX_SEL.c1=EX_SEL.c2=EX_ANCHOR.c; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exAddRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.push(Array.from({length:td.cols},()=>({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left',va:'middle',bd:{t:true,r:true,b:true,l:true}}))); td.rows++; td.rowHeights = Array.from({length:td.rows},()=>round1(100/td.rows)); TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exDelRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.rows<=1) return; pushUndoSnapshot(); td.cells.pop(); td.rows--; td.rowHeights = Array.from({length:td.rows},()=>round1(100/td.rows)); EX_ANCHOR.r=Math.min(EX_ANCHOR.r,td.rows-1); EX_SEL.r1=EX_SEL.r2=EX_ANCHOR.r; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exAddCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.forEach(row=>row.push({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left',va:'middle',bd:{t:true,r:true,b:true,l:true}})); td.cols++; td.colWidths = Array.from({length:td.cols},()=>round1(100/td.cols)); TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exDelCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.cols<=1) return; pushUndoSnapshot(); td.cells.forEach(row=>row.pop()); td.cols--; td.colWidths = Array.from({length:td.cols},()=>round1(100/td.cols)); EX_ANCHOR.c=Math.min(EX_ANCHOR.c,td.cols-1); EX_SEL.c1=EX_SEL.c2=EX_ANCHOR.c; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
 $('exMerge').onclick = () => {
   const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
   const td = ensureTableData(z), rg = getExRange();
