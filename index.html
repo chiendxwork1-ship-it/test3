@@ -188,6 +188,12 @@
     .tbl-zone td.al-right { text-align:right; }
     .tbl-zone td.al-left { text-align:left; }
 
+
+    .excel-presets { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+    .excel-presets input { width:42px; padding:2px 4px; font-size:10.5px; text-align:center; }
+    .excel-editor-tbl td.ex-fill-target { outline:2px dashed var(--ok); outline-offset:-2px; background:var(--ok-soft); }
+    .excel-handle { position:absolute; right:-3px; bottom:-3px; width:8px; height:8px; background:var(--brand); border:1px solid #fff; cursor:crosshair; z-index:5; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -395,19 +401,30 @@
                     <button type="button" id="exDelCol">- Cột</button>
                   </div>
                 </div>
+                <div class="excel-presets">
+                  <span class="meta">Kẻ nhanh:</span>
+                  <input id="exInitRows" type="number" min="1" max="12" value="3" title="Số hàng" />
+                  <span class="meta">×</span>
+                  <input id="exInitCols" type="number" min="1" max="8" value="2" title="Số cột" />
+                  <button type="button" id="exApplySize">Tạo lưới</button>
+                  <button type="button" data-ex-preset="2x2">2×2</button>
+                  <button type="button" data-ex-preset="3x2">3×2</button>
+                  <button type="button" data-ex-preset="4x2">4×2</button>
+                  <label class="check" style="margin-left:auto"><input type="checkbox" id="exKeepEmpty" checked /> Giữ ô trống</label>
+                </div>
                 <div class="excel-bar">
-                  <button type="button" id="exMerge" title="Giữ Shift click chọn nhiều ô rồi bấm Gộp">Gộp ô</button>
+                  <button type="button" id="exMerge" title="Kéo quét chọn nhiều ô rồi bấm Gộp">Gộp ô</button>
                   <button type="button" id="exUnmerge">Tách ô</button>
                   <button type="button" id="exBold"><b>B</b></button>
                   <button type="button" id="exHdr">Nền xám</button>
+                  <button type="button" id="exClearCells">Xóa chữ</button>
                   <button type="button" data-ex-align="left">Trái</button>
                   <button type="button" data-ex-align="center">Giữa</button>
                   <button type="button" data-ex-align="right">Phải</button>
                 </div>
-                <div class="meta" style="font-size:10px">Click ô để sửa · Shift+Click chọn vùng để gộp · Bấm thẻ trường nhanh để chèn vào ô đang chọn.</div>
+                <div class="meta" style="font-size:10px">Kéo quét chọn vùng · Kéo chấm xanh góc để sao chép/kéo · Click ô sửa · Bấm thẻ trường để chèn.</div>
                 <div class="excel-grid-wrap" id="exGridWrap"></div>
               </div>
-
             </div>
             <div class="insp-sec">
               <div class="insp-grid">
@@ -504,7 +521,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v34';
+const LS_KEY = 'nth_qr_sheet_tpl_v35';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -649,7 +666,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v33') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v34') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -958,18 +975,22 @@ function getExRange() {
 
 function renderTableHtml(z, r, fontSizeOverride) {
   const td = ensureTableData(z);
+  const keepEmpty = Boolean($('exKeepEmpty')?.checked);
   const fsz = fontSizeOverride ? `font-size:${fontSizeOverride}` : `font-size:${z.font||6.5}pt`;
   let out = `<table class="tbl-zone" style="${fsz}">`;
   for (let i = 0; i < td.rows; i++) {
+    const rowCells = td.cells[i] || [];
+    const rowHasVal = keepEmpty || rowCells.some(c => c && !c.m && String(r ? expandVar(c.t || '', r) : (c.t || '')).trim() !== '');
+    if (!rowHasVal) continue;
     out += '<tr>';
     for (let j = 0; j < td.cols; j++) {
-      const cell = td.cells[i]?.[j];
+      const cell = rowCells[j];
       if (!cell || cell.m) continue;
       const val = r ? expandVar(cell.t || '', r) : (cell.t || '');
       const cls = [cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`].filter(Boolean).join(' ');
       const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
       const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
-      out += `<td class="${cls}"${rs}${cs}>${val}</td>`;
+      out += `<td class="${cls}"${rs}${cs}>${val || (keepEmpty ? '&nbsp;' : '')}</td>`;
     }
     out += '</tr>';
   }
@@ -1002,20 +1023,64 @@ function renderExcelEditor(z) {
   h += '</table>';
   $('exGridWrap').innerHTML = h;
 
+  let exDragMode = null;
+  const paintExRange = (rng, isFill = false) => {
+    $('exGridWrap').querySelectorAll('td[data-r]').forEach(x => {
+      const xr = Number(x.dataset.r), xc = Number(x.dataset.c);
+      const on = xr >= rng.rMin && xr <= rng.rMax && xc >= rng.cMin && xc <= rng.cMax;
+      x.classList.toggle('ex-sel', on);
+      x.classList.toggle('ex-fill-target', isFill && on);
+    });
+  };
+  const selCell = $('exGridWrap').querySelector(`td[data-r="${EX_ANCHOR.r}"][data-c="${EX_ANCHOR.c}"]`);
+  if (selCell) {
+    const hnd = document.createElement('span');
+    hnd.className = 'excel-handle';
+    hnd.title = 'Kéo để sao chép nội dung ô';
+    hnd.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      pushUndoSnapshot();
+      exDragMode = 'fill';
+      const onMove = ev => {
+        const tgt = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('td[data-r]');
+        if (!tgt) return;
+        const tr = Number(tgt.dataset.r), tc = Number(tgt.dataset.c);
+        EX_SEL = { r1: EX_ANCHOR.r, c1: EX_ANCHOR.c, r2: tr, c2: tc };
+        paintExRange(getExRange(), true);
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+        const rg = getExRange(), src = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c];
+        if (src) {
+          for (let i = rg.rMin; i <= rg.rMax; i++) for (let j = rg.cMin; j <= rg.cMax; j++) {
+            if (!td.cells[i][j].m) { td.cells[i][j].t = src.t; td.cells[i][j].b = src.b; td.cells[i][j].h = src.h; td.cells[i][j].a = src.a; }
+          }
+        }
+        exDragMode = null; TPL.rev = computeTplRevision(TPL); saveDraftState(); renderExcelEditor(z); renderEditor(); renderLabels();
+      };
+      window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+    });
+    selCell.appendChild(hnd);
+  }
   $('exGridWrap').querySelectorAll('td[data-r]').forEach(el => {
     el.addEventListener('mousedown', e => {
+      if (e.target.classList?.contains('excel-handle')) return;
       const r = Number(el.dataset.r), c = Number(el.dataset.c);
-      if (e.shiftKey) {
-        EX_SEL = { r1: EX_ANCHOR.r, c1: EX_ANCHOR.c, r2: r, c2: c };
+      if (e.shiftKey) EX_SEL = { r1: EX_ANCHOR.r, c1: EX_ANCHOR.c, r2: r, c2: c };
+      else { EX_ANCHOR = { r, c }; EX_SEL = { r1: r, c1: c, r2: r, c2: c }; }
+      if (e.target.tagName !== 'INPUT') {
+        exDragMode = 'select';
+        const onMove = ev => {
+          const tgt = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('td[data-r]');
+          if (!tgt) return;
+          EX_SEL = { r1: EX_ANCHOR.r, c1: EX_ANCHOR.c, r2: Number(tgt.dataset.r), c2: Number(tgt.dataset.c) };
+          paintExRange(getExRange(), false);
+        };
+        const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); exDragMode = null; renderExcelEditor(z); };
+        window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
       } else {
-        EX_ANCHOR = { r, c };
-        EX_SEL = { r1: r, c1: c, r2: r, c2: c };
+        paintExRange(getExRange(), false);
       }
-      if (e.target.tagName !== 'INPUT') renderExcelEditor(z);
-      else $('exGridWrap').querySelectorAll('td').forEach(x => {
-        const xr = Number(x.dataset.r), xc = Number(x.dataset.c), rg = getExRange();
-        x.classList.toggle('ex-sel', xr >= rg.rMin && xr <= rg.rMax && xc >= rg.cMin && xc <= rg.cMax);
-      });
     });
   });
 
@@ -1353,6 +1418,32 @@ $('exUnmerge').onclick = () => {
 $('exBold').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].b = !td.cells[i][j].b; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
 $('exHdr').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].h = !td.cells[i][j].h; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
 document.querySelectorAll('[data-ex-align]').forEach(btn => btn.onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].a = btn.dataset.exAlign; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); });
+
+
+function buildExcelGrid(z, rows, cols, presetMode) {
+  pushUndoSnapshot();
+  const old = z.table?.cells || [];
+  const cells = [];
+  for (let i = 0; i < rows; i++) {
+    const row = [];
+    for (let j = 0; j < cols; j++) {
+      const prev = old[i]?.[j];
+      let t = prev?.t || '', h = false, b = false;
+      if (presetMode === '2x2') { t = i === 0 ? (j === 0 ? 'Khách' : '{CUST}') : (j === 0 ? 'SL' : '{QTY}'); h = j === 0; b = true; }
+      else if (presetMode === '3x2') { const defs = [['Mã đơn','{ORDER}'],['Khách','{CUST}'],['SL','{QTY}']]; t = defs[i]?.[j] || ''; h = j === 0; b = j === 0; }
+      else if (presetMode === '4x2') { const defs = [['Mã đơn','{ORDER}'],['Tab','{SHEET}'],['Ngày','{DATE}'],['SL','{QTY}']]; t = defs[i]?.[j] || ''; h = j === 0; b = j === 0; }
+      row.push({ t, rs:1, cs:1, m:false, b, h, a:'left' });
+    }
+    cells.push(row);
+  }
+  z.table = { rows, cols, cells };
+  EX_ANCHOR = { r:0, c:0 }; EX_SEL = { r1:0, c1:0, r2:0, c2:0 };
+  TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+}
+$('exApplySize').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; buildExcelGrid(z, Math.max(1,Math.min(12,Number($('exInitRows').value||3))), Math.max(1,Math.min(8,Number($('exInitCols').value||2))), ''); };
+document.querySelectorAll('[data-ex-preset]').forEach(b => b.onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const [r,c] = b.dataset.exPreset.split('x').map(Number); buildExcelGrid(z, r, c, b.dataset.exPreset); });
+$('exClearCells').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) if (!td.cells[i][j].m) td.cells[i][j].t = ''; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exKeepEmpty').onchange = () => { saveDraftState(); renderEditor(); renderLabels(); };
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
 </script>
