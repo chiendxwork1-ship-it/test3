@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v40-TRACE-FORMAT-LOCK)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v41-EXCEL-FLEX-TABLE)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -227,6 +227,30 @@
     .trace-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .trace-bar input[type="range"] { width:90px; padding:0; }
 
+
+    /* v41 Flexible Table Geometry & Cell Borders */
+    .excel-dim-bar { display:flex; flex-wrap:wrap; gap:4px; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:5px; padding:4px 6px; }
+    .excel-dim-bar input[type="number"] { width:50px; padding:2px 4px; font-size:10.5px; text-align:center; }
+    .tbl-zone { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
+    .tbl-zone td { padding:0.4mm 0.8mm; font-weight:600; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-sizing:border-box; }
+    .tbl-zone td.ex-bold { font-weight:700; }
+    .tbl-zone td.ex-hdr { background:#f3f4f6; color:#374151; }
+    .tbl-zone td.al-center { text-align:center; }
+    .tbl-zone td.al-right { text-align:right; }
+    .tbl-zone td.al-left { text-align:left; }
+    .tbl-zone td.no-b-all { border:0 !important; }
+    .tbl-zone td.no-b-top { border-top:0 !important; }
+    .tbl-zone td.no-b-bottom { border-bottom:0 !important; }
+    .tbl-zone td.no-b-left { border-left:0 !important; }
+    .tbl-zone td.no-b-right { border-right:0 !important; }
+    .excel-editor-tbl td.no-b-all { background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(148,163,184,.18) 4px,rgba(148,163,184,.18) 5px); }
+    .excel-editor-tbl col.ex-col-resize { cursor:col-resize; }
+    .ex-col-hdr-row th { background:#f1f5f9; color:#334155; font-size:9.5px; font-weight:700; border:1px solid #cbd5e1; padding:2px; position:relative; user-select:none; }
+    .ex-col-handle { position:absolute; top:0; right:-2px; bottom:0; width:5px; cursor:col-resize; background:transparent; }
+    .ex-col-handle:hover { background:var(--brand); }
+    .ex-row-handle { position:absolute; left:0; right:0; bottom:-2px; height:5px; cursor:row-resize; background:transparent; z-index:4; }
+    .ex-row-handle:hover { background:var(--brand); }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -240,7 +264,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v40-TRACE-FORMAT-LOCK</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v41-EXCEL-FLEX-TABLE</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -464,6 +488,22 @@
                   <button type="button" data-ex-align="center">Giữa</button>
                   <button type="button" data-ex-align="right">Phải</button>
                 </div>
+                <div class="excel-dim-bar">
+                  <span class="meta">Cột <b id="exActiveColIdx">A</b> rộng%:</span>
+                  <input id="exColW" type="number" min="8" max="90" step="1" title="Độ rộng cột đang chọn (%)" />
+                  <span class="meta">Hàng <b id="exActiveRowIdx">1</b> cao%:</span>
+                  <input id="exRowH" type="number" min="8" max="90" step="1" title="Chiều cao hàng đang chọn (%)" />
+                  <button type="button" id="exEvenCols">Đều cột</button>
+                  <button type="button" id="exEvenRows">Đều hàng</button>
+                </div>
+                <div class="excel-bar">
+                  <span class="meta">Viền ô:</span>
+                  <button type="button" data-ex-border="all">Đủ viền</button>
+                  <button type="button" data-ex-border="none">Bỏ viền</button>
+                  <button type="button" data-ex-border="h-only">Chỉ ngang</button>
+                  <button type="button" data-ex-border="v-only">Chỉ dọc</button>
+                  <button type="button" data-ex-border="outer">Khung ngoài</button>
+                </div>
                 <div class="excel-formula-bar">
                   <span class="cell-ref" id="exCellRef">A1</span>
                   <input id="exFormulaInput" placeholder="Gõ chữ tự do (vd: IN GẤP, ĐÃ QC) hoặc chèn biến {ORDER}..." />
@@ -567,7 +607,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v40';
+const LS_KEY = 'nth_qr_sheet_tpl_v41';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -712,7 +752,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v39') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v40') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -920,7 +960,16 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
           const cell = td.cells[i]?.[j]; if (!cell || cell.m) continue;
           const cx = x + j * cw, cy = y + i * rh, cellW = cw * (cell.cs || 1), cellH = rh * (cell.rs || 1);
           if (cell.h) { ctx.fillStyle = '#f3f4f6'; ctx.fillRect(cx, cy, cellW, cellH); }
-          if (!$('chkPrintNoBorder')?.checked) { ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, (dpi/300)*1.2); ctx.strokeRect(cx, cy, cellW, cellH); }
+          if (!$('chkPrintNoBorder')?.checked) {
+            const bd = cell.bd || { t:true, r:true, b:true, l:true };
+            ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, (dpi/300)*1.2);
+            ctx.beginPath();
+            if (bd.t) { ctx.moveTo(cx, cy); ctx.lineTo(cx + cellW, cy); }
+            if (bd.r) { ctx.moveTo(cx + cellW, cy); ctx.lineTo(cx + cellW, cy + cellH); }
+            if (bd.b) { ctx.moveTo(cx, cy + cellH); ctx.lineTo(cx + cellW, cy + cellH); }
+            if (bd.l) { ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + cellH); }
+            ctx.stroke();
+          }
           const txt = expandVar(cell.t || '', row);
           ctx.fillStyle = cell.h ? '#374151' : '#111827';
           ctx.font = `${cell.b ? '700' : '500'} ${fontPx}px ${FONT_STACK}`;
@@ -1003,13 +1052,38 @@ function ensureTableData(z) {
       const row = [];
       for (let c = 0; c < cols; c++) {
         const val = parsed[r] ? (c === 0 ? parsed[r][0] : parsed[r][1]) : '';
-        row.push({ t: val || '', rs: 1, cs: 1, m: false, b: c === 0, h: c === 0, a: 'left' });
+        row.push({ t: val || '', rs: 1, cs: 1, m: false, b: c === 0, h: c === 0, a: 'left', bd: { t:true, r:true, b:true, l:true } });
       }
       cells.push(row);
     }
-    z.table = { rows, cols, cells };
+    z.table = {
+      rows, cols,
+      colWidths: Array.from({ length: cols }, () => round1(100 / cols)),
+      rowHeights: Array.from({ length: rows }, () => round1(100 / rows)),
+      cells
+    };
   }
-  return z.table;
+  const td = z.table;
+  if (!Array.isArray(td.colWidths) || td.colWidths.length !== td.cols) {
+    td.colWidths = Array.from({ length: td.cols }, () => round1(100 / Math.max(1, td.cols)));
+  }
+  if (!Array.isArray(td.rowHeights) || td.rowHeights.length !== td.rows) {
+    td.rowHeights = Array.from({ length: td.rows }, () => round1(100 / Math.max(1, td.rows)));
+  }
+  for (let i = 0; i < td.rows; i++) {
+    for (let j = 0; j < td.cols; j++) {
+      const c = td.cells[i]?.[j];
+      if (!c) continue;
+      if (!c.bd) c.bd = { t:true, r:true, b:true, l:true };
+    }
+  }
+  return td;
+}
+
+function cellBorderCss_(cell) {
+  const bd = cell?.bd || { t:true, r:true, b:true, l:true };
+  const s = '0.35mm solid #111827';
+  return `border-top:${bd.t?s:'0'};border-right:${bd.r?s:'0'};border-bottom:${bd.b?s:'0'};border-left:${bd.l?s:'0'};`;
 }
 
 function getExRange() {
@@ -1023,12 +1097,14 @@ function renderTableHtml(z, r, fontSizeOverride) {
   const td = ensureTableData(z);
   const keepEmpty = Boolean($('exKeepEmpty')?.checked);
   const fsz = fontSizeOverride ? `font-size:${fontSizeOverride}` : `font-size:${z.font||6.5}pt`;
-  let out = `<table class="tbl-zone" style="${fsz}">`;
+  const colsHtml = '<colgroup>' + td.colWidths.map(w => `<col style="width:${w}%" />`).join('') + '</colgroup>';
+  let out = `<table class="tbl-zone" style="${fsz}">${colsHtml}`;
   for (let i = 0; i < td.rows; i++) {
     const rowCells = td.cells[i] || [];
     const rowHasVal = keepEmpty || rowCells.some(c => c && !c.m && String(r ? expandVar(c.t || '', r) : (c.t || '')).trim() !== '');
     if (!rowHasVal) continue;
-    out += '<tr>';
+    const rh = td.rowHeights[i] || round1(100 / td.rows);
+    out += `<tr style="height:${rh}%">`;
     for (let j = 0; j < td.cols; j++) {
       const cell = rowCells[j];
       if (!cell || cell.m) continue;
@@ -1036,7 +1112,7 @@ function renderTableHtml(z, r, fontSizeOverride) {
       const cls = [cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`].filter(Boolean).join(' ');
       const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
       const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
-      out += `<td class="${cls}"${rs}${cs}>${val || (keepEmpty ? '&nbsp;' : '')}</td>`;
+      out += `<td class="${cls}" style="${cellBorderCss_(cell)}"${rs}${cs}>${val || (keepEmpty ? '&nbsp;' : '')}</td>`;
     }
     out += '</tr>';
   }
@@ -1135,6 +1211,10 @@ function renderExcelEditor(z) {
     const refEl = $('exCellRef'), fInp = $('exFormulaInput');
     if (refEl) refEl.textContent = toCellRef(EX_ANCHOR.r, EX_ANCHOR.c);
     if (fInp && document.activeElement !== fInp) fInp.value = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c]?.t || '';
+    if ($('exActiveColIdx')) $('exActiveColIdx').textContent = String.fromCharCode(65 + EX_ANCHOR.c);
+    if ($('exActiveRowIdx')) $('exActiveRowIdx').textContent = String(EX_ANCHOR.r + 1);
+    if ($('exColW') && document.activeElement !== $('exColW')) $('exColW').value = td.colWidths[EX_ANCHOR.c] ?? round1(100/td.cols);
+    if ($('exRowH') && document.activeElement !== $('exRowH')) $('exRowH').value = td.rowHeights[EX_ANCHOR.r] ?? round1(100/td.rows);
   };
   syncFormulaBar();
 
@@ -1864,6 +1944,49 @@ $('traceOpacity').oninput = () => {
 };
 $('btnTraceClear').onclick = () => { TRACE_DATA_URL = ''; $('btnAutoDetectZones').disabled = true; renderEditor(); };
 $('chkAutoTraceSize').onchange = async () => { if (TRACE_DATA_URL && $('chkAutoTraceSize').checked) await applyTraceStandardSize_(); };
+
+
+$('exColW')?.addEventListener('input', () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  const td = ensureTableData(z);
+  td.colWidths[EX_ANCHOR.c] = Math.max(8, Math.min(90, round1($('exColW').value || 25)));
+  TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+});
+$('exRowH')?.addEventListener('input', () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  const td = ensureTableData(z);
+  td.rowHeights[EX_ANCHOR.r] = Math.max(8, Math.min(90, round1($('exRowH').value || 25)));
+  TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+});
+$('exEvenCols')?.addEventListener('click', () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  pushUndoSnapshot(); const td = ensureTableData(z);
+  td.colWidths = Array.from({ length: td.cols }, () => round1(100 / td.cols));
+  TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+});
+$('exEvenRows')?.addEventListener('click', () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  pushUndoSnapshot(); const td = ensureTableData(z);
+  td.rowHeights = Array.from({ length: td.rows }, () => round1(100 / td.rows));
+  TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+});
+document.querySelectorAll('[data-ex-border]').forEach(btn => {
+  btn.onclick = () => {
+    const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+    pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(), mode = btn.dataset.exBorder;
+    for (let i = rg.rMin; i <= rg.rMax; i++) {
+      for (let j = rg.cMin; j <= rg.cMax; j++) {
+        const cell = td.cells[i]?.[j]; if (!cell || cell.m) continue;
+        if (mode === 'all') cell.bd = { t:true, r:true, b:true, l:true };
+        else if (mode === 'none') cell.bd = { t:false, r:false, b:false, l:false };
+        else if (mode === 'h-only') cell.bd = { t:true, r:false, b:true, l:false };
+        else if (mode === 'v-only') cell.bd = { t:false, r:true, b:false, l:true };
+        else if (mode === 'outer') cell.bd = { t: i===rg.rMin, r: j===rg.cMax, b: i===rg.rMax, l: j===rg.cMin };
+      }
+    }
+    TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+  };
+});
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
 </script>
