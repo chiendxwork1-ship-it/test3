@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v36-EXCEL-CLEAN-INPUT)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v37-TRACE-AUTOGEN)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -207,10 +207,31 @@
     .excel-modal-card { width:min(760px,96vw); max-height:90vh; overflow:auto; }
     .excel-hint { font-size:10.5px; color:var(--muted); line-height:1.35; }
 
+
+    /* v37 Fix Inspector Jitter & Trace Overlay */
+    .insp {
+      position:sticky; top:64px;
+      height:calc(100vh - 82px); max-height:calc(100vh - 82px);
+      overflow-y:auto; overflow-x:hidden;
+      scrollbar-gutter:stable;
+      contain:layout style;
+      flex:0 0 292px;
+    }
+    .studio-grid {
+      display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:12px; align-items:start;
+    }
+    .trace-overlay-img {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:contain; pointer-events:none; z-index:1;
+    }
+    .trace-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .trace-bar input[type="range"] { width:90px; padding:0; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
@@ -219,7 +240,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v36-EXCEL-CLEAN-INPUT</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v37-TRACE-AUTOGEN</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -317,6 +338,13 @@
               <button type="button" id="btnAddQr">+ QR</button>
               <button type="button" id="btnAddBar">+ Barcode</button>
               <button type="button" id="btnAddZone">+ Hồ sơ</button>
+            </div>
+            <div class="group trace-bar" style="border-top:1px solid var(--border);padding-top:6px;margin-top:2px;">
+              <label class="btn" style="padding:3px 7px;font-size:11px;cursor:pointer;">Nạp ảnh/PDF mẫu<input type="file" id="traceFilePick" accept=".png,.jpg,.jpeg,.webp,.pdf" style="display:none" /></label>
+              <button type="button" id="btnAutoDetectZones" style="padding:3px 7px;font-size:11px;" disabled>Tự dò khung</button>
+              <label class="check" title="Độ mờ ảnh nền mẫu"><input type="checkbox" id="chkTraceShow" checked /> Nền</label>
+              <input type="range" id="traceOpacity" min="0" max="90" value="38" title="Độ mờ nền mẫu (%)" />
+              <button type="button" class="danger" id="btnTraceClear" style="padding:2px 6px;font-size:10.5px;">Xóa nền</button>
             </div>
           </div>
 
@@ -538,7 +566,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v36';
+const LS_KEY = 'nth_qr_sheet_tpl_v37';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -683,7 +711,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v35') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v36') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1233,7 +1261,8 @@ function renderEditor() {
     else preview = `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${rawTxt}</div>`;
     return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#111827;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
   }).join('');
-  cv.innerHTML = gridHtml + manualGuidesHtml + zonesHtml + '<div class="guide-badge hide" id="guideBadge"></div>';
+  const traceHtml = (TRACE_DATA_URL && $('chkTraceShow')?.checked) ? `<img class="trace-overlay-img" src="${TRACE_DATA_URL}" style="opacity:${Number($('traceOpacity')?.value||38)/100}" alt="" />` : '';
+  cv.innerHTML = traceHtml + gridHtml + manualGuidesHtml + zonesHtml + '<div class="guide-badge hide" id="guideBadge"></div>';
   cv.querySelectorAll('.manual-guide-v, .manual-guide-h').forEach(el => {
     el.ondblclick = e => { e.stopPropagation(); pushUndoSnapshot(); const [axis, idx] = el.dataset.mg.split(':'); TPL.guides[axis].splice(Number(idx), 1); saveDraftState(); renderEditor(); };
     el.onpointerdown = e => {
@@ -1340,8 +1369,15 @@ document.addEventListener('keydown', e => {
   }
 });
 
+let _lastStageW = 0, _lastStageH = 0, _roTimer = null;
 if (typeof ResizeObserver === 'function' && $('stageBox')) {
-  new ResizeObserver(() => { if (WORK_MODE === 'edit' && !isDraggingZone) renderEditor(); }).observe($('stageBox'));
+  new ResizeObserver(entries => {
+    const cr = entries[0]?.contentRect; if (!cr) return;
+    if (Math.abs(cr.width - _lastStageW) < 4 && Math.abs(cr.height - _lastStageH) < 4) return;
+    _lastStageW = cr.width; _lastStageH = cr.height;
+    if (_roTimer) clearTimeout(_roTimer);
+    _roTimer = setTimeout(() => { if (WORK_MODE === 'edit' && !isDraggingZone) renderEditor(); }, 120);
+  }).observe($('stageBox'));
 }
 
 document.querySelectorAll('[data-snap-edge]').forEach(b => b.onclick = () => updateSelectedZone(z => {
@@ -1497,6 +1533,144 @@ $('exApplySize').onclick = () => { const z = getSelectedZone(); if (!z || normal
 document.querySelectorAll('[data-ex-preset]').forEach(b => b.onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const [r,c] = b.dataset.exPreset.split('x').map(Number); buildExcelGrid(z, r, c, b.dataset.exPreset); });
 $('exClearCells').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) if (!td.cells[i][j].m) td.cells[i][j].t = ''; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
 $('exKeepEmpty').onchange = () => { saveDraftState(); renderEditor(); renderLabels(); };
+
+
+let TRACE_DATA_URL = '';
+
+async function loadTraceFile(file) {
+  if (!file) return;
+  $('syncStatus').textContent = 'Đang nạp mẫu nền...';
+  const name = (file.name || '').toLowerCase();
+  if (name.endsWith('.pdf')) {
+    try {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 2.0 });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        TRACE_DATA_URL = c.toDataURL('image/png');
+      } else {
+        $('syncStatus').textContent = 'Không tải được pdf.js — hãy dùng ảnh PNG/JPG.';
+        return;
+      }
+    } catch (err) {
+      $('syncStatus').textContent = 'Lỗi đọc PDF: ' + err.message;
+      return;
+    }
+  } else {
+    TRACE_DATA_URL = await new Promise(res => {
+      const fr = new FileReader(); fr.onload = () => res(String(fr.result || '')); fr.readAsDataURL(file);
+    });
+  }
+  $('btnAutoDetectZones').disabled = !TRACE_DATA_URL;
+  $('syncStatus').textContent = 'Đã nạp nền mẫu — bấm "Tự dò khung" hoặc căn đè.';
+  renderEditor();
+}
+
+async function autoDetectZonesFromTrace() {
+  if (!TRACE_DATA_URL) return;
+  $('syncStatus').textContent = 'Đang dò khung tự động...';
+  const img = await loadImage(TRACE_DATA_URL);
+  if (!img) { $('syncStatus').textContent = 'Không đọc được ảnh nền.'; return; }
+
+  const W = 240, H = Math.max(80, Math.round(W * (img.naturalHeight / Math.max(1, img.naturalWidth))));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(img, 0, 0, W, H);
+  const data = ctx.getImageData(0, 0, W, H).data;
+
+  // Threshold dark pixels
+  const dark = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const lum = 0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2];
+    dark[i] = lum < 195 ? 1 : 0;
+  }
+
+  // Simple connected-component clustering via coarse grid
+  const gw = 30, gh = Math.max(10, Math.round(gw * (H / W)));
+  const cellW = W / gw, cellH = H / gh;
+  const grid = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) {
+    for (let gx = 0; gx < gw; gx++) {
+      let cnt = 0, tot = 0;
+      const x0 = Math.floor(gx * cellW), x1 = Math.min(W, Math.floor((gx + 1) * cellW));
+      const y0 = Math.floor(gy * cellH), y1 = Math.min(H, Math.floor((gy + 1) * cellH));
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { cnt += dark[y * W + x]; tot++; }
+      grid[gy * gw + gx] = (tot && cnt / tot > 0.08) ? 1 : 0;
+    }
+  }
+
+  const vis = new Uint8Array(gw * gh);
+  const boxes = [];
+  for (let gy = 0; gy < gh; gy++) {
+    for (let gx = 0; gx < gw; gx++) {
+      const idx = gy * gw + gx;
+      if (!grid[idx] || vis[idx]) continue;
+      let q = [[gx, gy]]; vis[idx] = 1;
+      let minX = gx, maxX = gx, minY = gy, maxY = gy, cells = 0;
+      while (q.length) {
+        const [cx, cy] = q.pop(); cells++;
+        minX = Math.min(minX, cx); maxX = Math.max(maxX, cx);
+        minY = Math.min(minY, cy); maxY = Math.max(maxY, cy);
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx >= 0 && nx < gw && ny >= 0 && ny < gh) {
+            const ni = ny * gw + nx;
+            if (grid[ni] && !vis[ni]) { vis[ni] = 1; q.push([nx, ny]); }
+          }
+        }
+      }
+      if (cells >= 2) {
+        const x = round1((minX / gw) * 100), y = round1((minY / gh) * 100);
+        const w = round1(((maxX - minX + 1) / gw) * 100), h = round1(((maxY - minY + 1) / gh) * 100);
+        boxes.push({ x, y, w, h, cells });
+      }
+    }
+  }
+
+  if (!boxes.length) {
+    $('syncStatus').textContent = 'Không dò thấy khối rõ nét — hãy căn tay trên ảnh nền.';
+    return;
+  }
+
+  pushUndoSnapshot();
+  const newZones = boxes.slice(0, 10).map((b, i) => {
+    const ratio = (b.w * TPL.wMm) / Math.max(1, b.h * TPL.hMm);
+    let type = 'TEXT', name = `Khối ${i + 1}`, text = i === 0 ? '#{ORDER}' : '{CUST}';
+    if (ratio >= 0.75 && ratio <= 1.35 && b.w >= 18 && b.h >= 24) { type = 'QR'; name = 'QR'; text = '{ORDER}'; }
+    else if (ratio >= 1.9 && b.h >= 18 && b.w >= 28) { type = 'BARCODE'; name = 'Barcode'; text = '{ORDER}'; }
+    else if (b.w >= 30 && b.h >= 30) { type = 'TABLE'; name = 'Bảng'; text = 'Khách: {CUST}\nSL: {QTY}'; }
+    return {
+      id: 'z_auto_' + Date.now().toString(36) + '_' + i,
+      name, type, align: 'left',
+      x: Math.max(1, b.x), y: Math.max(1, b.y),
+      w: Math.max(10, Math.min(98 - Math.max(1, b.x), b.w)),
+      h: Math.max(10, Math.min(98 - Math.max(1, b.y), b.h)),
+      font: type === 'TEXT' ? 8 : 6.5,
+      border: type === 'TABLE',
+      locked: false, text
+    };
+  });
+
+  TPL.zones = newZones;
+  TPL.rev = computeTplRevision(TPL);
+  SEL_ZONE_ID = TPL.zones[0]?.id || '';
+  saveDraftState(); renderEditor(); renderLabels(); renderRefMini();
+  $('syncStatus').textContent = `Đã tự dò ${newZones.length} khối (Undo để hoàn tác).`;
+}
+
+$('traceFilePick').onchange = e => loadTraceFile(e.target.files?.[0]);
+$('btnAutoDetectZones').onclick = autoDetectZonesFromTrace;
+$('chkTraceShow').onchange = renderEditor;
+$('traceOpacity').oninput = () => {
+  const img = $('canvas')?.querySelector('.trace-overlay-img');
+  if (img) img.style.opacity = Number($('traceOpacity').value || 38) / 100;
+};
+$('btnTraceClear').onclick = () => { TRACE_DATA_URL = ''; $('btnAutoDetectZones').disabled = true; renderEditor(); };
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
 </script>
