@@ -170,6 +170,24 @@
     .log-list { display:flex; flex-direction:column; gap:3px; max-height:120px; overflow:auto; font-size:11px; font-variant-numeric:tabular-nums; }
     .log-item { display:flex; justify-content:space-between; gap:8px; padding:4px 7px; border-radius:5px; background:var(--subtle); border:1px solid var(--border); }
 
+
+    /* Excel-like Table Editor */
+    .excel-panel { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:7px; display:flex; flex-direction:column; gap:6px; }
+    .excel-bar { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+    .excel-bar button { padding:2px 6px; font-size:10.5px; }
+    .excel-grid-wrap { max-height:175px; overflow:auto; border:1px solid var(--border); border-radius:4px; background:#fff; }
+    .excel-editor-tbl { width:100%; border-collapse:collapse; table-layout:fixed; }
+    .excel-editor-tbl td { border:1px solid #cbd5e1; padding:0; position:relative; min-width:52px; height:24px; background:#fff; }
+    .excel-editor-tbl td.ex-sel { outline:2px solid var(--brand); outline-offset:-2px; background:var(--brand-soft); z-index:2; }
+    .excel-editor-tbl td.ex-bold input { font-weight:700; }
+    .excel-editor-tbl td.ex-hdr { background:#f1f5f9; }
+    .excel-editor-tbl td input { width:100%; height:100%; border:0; border-radius:0; background:transparent; padding:2px 4px; font-size:10.5px; outline:none; }
+    .tbl-zone td.ex-bold { font-weight:700; }
+    .tbl-zone td.ex-hdr { background:#f3f4f6; color:#374151; }
+    .tbl-zone td.al-center { text-align:center; }
+    .tbl-zone td.al-right { text-align:right; }
+    .tbl-zone td.al-left { text-align:left; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -367,6 +385,29 @@
                 <span class="meta">hoặc {LOGO_URL}</span>
               </div>
               <label class="insp-field-label" id="zTextWrap">Nội dung / Biến / URL ảnh <input id="zText" style="width:100%" /></label>
+              <div id="zTableEditor" class="excel-panel hide">
+                <div class="bar">
+                  <span class="meta" style="font-weight:600;color:var(--ink)">Bảng Excel (<span id="exDims">2×2</span>)</span>
+                  <div class="excel-bar">
+                    <button type="button" id="exAddRow">+ Hàng</button>
+                    <button type="button" id="exDelRow">- Hàng</button>
+                    <button type="button" id="exAddCol">+ Cột</button>
+                    <button type="button" id="exDelCol">- Cột</button>
+                  </div>
+                </div>
+                <div class="excel-bar">
+                  <button type="button" id="exMerge" title="Giữ Shift click chọn nhiều ô rồi bấm Gộp">Gộp ô</button>
+                  <button type="button" id="exUnmerge">Tách ô</button>
+                  <button type="button" id="exBold"><b>B</b></button>
+                  <button type="button" id="exHdr">Nền xám</button>
+                  <button type="button" data-ex-align="left">Trái</button>
+                  <button type="button" data-ex-align="center">Giữa</button>
+                  <button type="button" data-ex-align="right">Phải</button>
+                </div>
+                <div class="meta" style="font-size:10px">Click ô để sửa · Shift+Click chọn vùng để gộp · Bấm thẻ trường nhanh để chèn vào ô đang chọn.</div>
+                <div class="excel-grid-wrap" id="exGridWrap"></div>
+              </div>
+
             </div>
             <div class="insp-sec">
               <div class="insp-grid">
@@ -463,7 +504,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v33';
+const LS_KEY = 'nth_qr_sheet_tpl_v34';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -608,7 +649,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v32') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v33') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -703,13 +744,13 @@ function applyPrintPageSize() {
 function buildSingleLabelInnerHtml(r) {
   return TPL.zones.map(z => {
     const t = normalizeZoneType(z), rawTxt = cleanEmptyLines(renderZoneContent(z, r));
-    if ((t === 'AUTO_INFO' || t === 'TABLE') && !rawTxt) return '';
+    if (t === 'AUTO_INFO' && !rawTxt) return '';
     const bCss = z.border ? 'border:0.35mm solid #111827;padding:0.6mm 1mm;' : '';
     let inner = '';
     if (t === 'BARCODE') inner = barcodeUrl(r.order_number) ? `<img src="${barcodeUrl(r.order_number)}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '';
     else if (t === 'QR') inner = makeRealQrHtml(rawTxt || r.order_number);
     else if (t === 'IMAGE') inner = rawTxt ? `<img src="${rawTxt}" alt="" style="width:100%;height:100%;object-fit:contain" />` : '';
-    else if (t === 'TABLE') inner = `<table class="tbl-zone" style="font-size:${z.font||6.5}pt">${parseTableRows(rawTxt).map(([k,v]) => `<tr>${k?`<td class="k">${k}</td>`:''}<td>${v}</td></tr>`).join('')}</table>`;
+    else if (t === 'TABLE') inner = renderTableHtml(z, r);
     else inner = `<div style="font-size:${z.font||7}pt;font-weight:700;font-family:${FONT_STACK};text-align:${z.align||'left'};white-space:pre-line;line-height:1.18;width:100%">${rawTxt}</div>`;
     return `<div class="r-zone" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${bCss}">${inner}</div>`;
   }).join('');
@@ -808,13 +849,23 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
     else if (t === 'BARCODE') { const url = barcodeUrl(row.order_number); drawContain(ctx, url ? await loadImage(url) : null, x, y, w, h); }
     else if (t === 'IMAGE') drawContain(ctx, rawTxt ? await loadImage(rawTxt) : null, x, y, w, h);
     else if (t === 'TABLE') {
-      const rows = parseTableRows(rawTxt), rh = h / Math.max(1, rows.length), fontPx = ((z.font || 6.5) / 72) * dpi;
-      ctx.font = `700 ${fontPx}px ${FONT_STACK}`; ctx.textBaseline = 'middle';
-      rows.forEach(([k,v], i) => {
-        const ry = y + i * rh, kw = k ? w * 0.38 : 0;
-        if (k) { ctx.fillStyle = '#f9fafb'; ctx.fillRect(x, ry, kw, rh); ctx.strokeRect(x, ry, kw, rh); ctx.fillStyle = '#374151'; ctx.textAlign = 'left'; ctx.fillText(k, x + 4, ry + rh/2); }
-        ctx.strokeRect(x + kw, ry, w - kw, rh); ctx.fillStyle = '#111827'; ctx.textAlign = z.align || 'left'; ctx.fillText(v, x + kw + 4, ry + rh/2);
-      });
+      const td = ensureTableData(z), rh = h / Math.max(1, td.rows), cw = w / Math.max(1, td.cols);
+      const fontPx = ((z.font || 6.5) / 72) * dpi;
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < td.rows; i++) {
+        for (let j = 0; j < td.cols; j++) {
+          const cell = td.cells[i]?.[j]; if (!cell || cell.m) continue;
+          const cx = x + j * cw, cy = y + i * rh, cellW = cw * (cell.cs || 1), cellH = rh * (cell.rs || 1);
+          if (cell.h) { ctx.fillStyle = '#f3f4f6'; ctx.fillRect(cx, cy, cellW, cellH); }
+          if (!$('chkPrintNoBorder')?.checked) { ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, (dpi/300)*1.2); ctx.strokeRect(cx, cy, cellW, cellH); }
+          const txt = expandVar(cell.t || '', row);
+          ctx.fillStyle = cell.h ? '#374151' : '#111827';
+          ctx.font = `${cell.b ? '700' : '500'} ${fontPx}px ${FONT_STACK}`;
+          const al = cell.a || 'left'; ctx.textAlign = al;
+          const tx = al === 'center' ? cx + cellW / 2 : al === 'right' ? cx + cellW - 4 : cx + 4;
+          ctx.fillText(txt, tx, cy + cellH / 2);
+        }
+      }
     } else {
       const fontPx = ((z.font || 7) / 72) * dpi; ctx.fillStyle = '#111827'; ctx.font = `700 ${fontPx}px ${FONT_STACK}`;
       ctx.textAlign = z.align || 'left'; ctx.textBaseline = 'top';
@@ -862,13 +913,125 @@ const expandVar = (tplStr, r) => {
 };
 const renderZoneContent = (z, r) => normalizeZoneType(z)==='AUTO_INFO' ? buildAutoInfoText(r) : expandVar(z.text, r);
 function getFilteredRows() { const q = ($('qSearch').value||'').trim().toLowerCase(); return ROWS.filter(r => { if (ACTIVE_CUST!=='ALL' && r.customer!==ACTIVE_CUST) return false; if (ACTIVE_SHEET!=='ALL' && r.source_tab!==ACTIVE_SHEET) return false; if (!matchDateFilter(r)) return false; return !q || [r.order_number,r.customer,r.source_tab,r.date,r.batch_id,r.sku,r.material].join(' ').toLowerCase().includes(q); }); }
-function toggleFieldOnZone(z, f) { pushUndoSnapshot(); if (normalizeZoneType(z)==='AUTO_INFO') { const k = getProfileKey(), cur = new Set(CUST_PROFILES[k]||[]); cur.has(f.key)?cur.delete(f.key):cur.add(f.key); CUST_PROFILES[k]=Array.from(cur); renderProfilePanel(); return; } const line = `${getFieldLabel(f.key)}: ${f.token}`, lines = String(z.text||'').split('\n').map(s=>s.trim()).filter(Boolean), idx = lines.findIndex(l=>l.includes(f.token)); if (idx>=0) lines.splice(idx,1); else lines.push(line); z.text = lines.join('\n'); }
+function toggleFieldOnZone(z, f) {
+  pushUndoSnapshot();
+  if (normalizeZoneType(z) === 'TABLE') {
+    const td = ensureTableData(z);
+    const cell = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c];
+    if (cell && !cell.m) { cell.t = (cell.t ? cell.t + ' ' : '') + f.token; return; }
+  } if (normalizeZoneType(z)==='AUTO_INFO') { const k = getProfileKey(), cur = new Set(CUST_PROFILES[k]||[]); cur.has(f.key)?cur.delete(f.key):cur.add(f.key); CUST_PROFILES[k]=Array.from(cur); renderProfilePanel(); return; } const line = `${getFieldLabel(f.key)}: ${f.token}`, lines = String(z.text||'').split('\n').map(s=>s.trim()).filter(Boolean), idx = lines.findIndex(l=>l.includes(f.token)); if (idx>=0) lines.splice(idx,1); else lines.push(line); z.text = lines.join('\n'); }
 function renderSavedTemplatesDropdown() { const names = Object.keys(SHEET_TEMPLATES), opts = `<option value="">Kho mẫu (${names.length})</option>` + names.map(n => `<option value="${encodeURIComponent(n)}" ${ACTIVE_SAVED_TPL===n?'selected':''}>${n}</option>`).join(''); $('savedTplSelect').innerHTML = opts; $('quickTplSelect').innerHTML = opts; renderRefMini(); }
 function updateSelectedZone(mutator, { rebuildCanvas = false, rebuildLabels = true, recordUndo = true } = {}) {
   const z = getSelectedZone(); if (!z) return; if (recordUndo) pushUndoSnapshot(); mutator(z); z.type = normalizeZoneType(z); TPL.rev = computeTplRevision(TPL); saveDraftState();
   if (rebuildCanvas) renderEditor(); else { const el = $('canvas')?.querySelector(`.zone[data-id="${z.id}"]`); if (el) { el.style.left=z.x+'%'; el.style.top=z.y+'%'; el.style.width=z.w+'%'; el.style.height=z.h+'%'; } }
   if (rebuildLabels) renderLabels(); renderRefMini();
 }
+
+let EX_SEL = { r1:0, c1:0, r2:0, c2:0 };
+let EX_ANCHOR = { r:0, c:0 };
+
+function ensureTableData(z) {
+  if (!z.table || !Array.isArray(z.table.cells) || !z.table.cells.length) {
+    const parsed = parseTableRows(z.text || 'Khách: {CUST}\nSL: {QTY}');
+    const rows = Math.max(2, parsed.length || 2);
+    const cols = 2;
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      const row = [];
+      for (let c = 0; c < cols; c++) {
+        const val = parsed[r] ? (c === 0 ? parsed[r][0] : parsed[r][1]) : '';
+        row.push({ t: val || '', rs: 1, cs: 1, m: false, b: c === 0, h: c === 0, a: 'left' });
+      }
+      cells.push(row);
+    }
+    z.table = { rows, cols, cells };
+  }
+  return z.table;
+}
+
+function getExRange() {
+  return {
+    rMin: Math.min(EX_SEL.r1, EX_SEL.r2), rMax: Math.max(EX_SEL.r1, EX_SEL.r2),
+    cMin: Math.min(EX_SEL.c1, EX_SEL.c2), cMax: Math.max(EX_SEL.c1, EX_SEL.c2)
+  };
+}
+
+function renderTableHtml(z, r, fontSizeOverride) {
+  const td = ensureTableData(z);
+  const fsz = fontSizeOverride ? `font-size:${fontSizeOverride}` : `font-size:${z.font||6.5}pt`;
+  let out = `<table class="tbl-zone" style="${fsz}">`;
+  for (let i = 0; i < td.rows; i++) {
+    out += '<tr>';
+    for (let j = 0; j < td.cols; j++) {
+      const cell = td.cells[i]?.[j];
+      if (!cell || cell.m) continue;
+      const val = r ? expandVar(cell.t || '', r) : (cell.t || '');
+      const cls = [cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`].filter(Boolean).join(' ');
+      const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
+      const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
+      out += `<td class="${cls}"${rs}${cs}>${val}</td>`;
+    }
+    out += '</tr>';
+  }
+  return out + '</table>';
+}
+
+function renderExcelEditor(z) {
+  const wrap = $('zTableEditor');
+  if (!wrap) return;
+  const isTbl = normalizeZoneType(z) === 'TABLE';
+  wrap.classList.toggle('hide', !isTbl);
+  if (!isTbl) return;
+  const td = ensureTableData(z);
+  $('exDims').textContent = `${td.rows}×${td.cols}`;
+  const rng = getExRange();
+  let h = '<table class="excel-editor-tbl">';
+  for (let i = 0; i < td.rows; i++) {
+    h += '<tr>';
+    for (let j = 0; j < td.cols; j++) {
+      const cell = td.cells[i][j];
+      if (cell.m) continue;
+      const inSel = (i >= rng.rMin && i <= rng.rMax && j >= rng.cMin && j <= rng.cMax);
+      const cls = [inSel ? 'ex-sel' : '', cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : ''].filter(Boolean).join(' ');
+      const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
+      const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
+      h += `<td class="${cls}"${rs}${cs} data-r="${i}" data-c="${j}"><input data-er="${i}" data-ec="${j}" value="${String(cell.t||'').replace(/"/g,'&quot;')}" /></td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  $('exGridWrap').innerHTML = h;
+
+  $('exGridWrap').querySelectorAll('td[data-r]').forEach(el => {
+    el.addEventListener('mousedown', e => {
+      const r = Number(el.dataset.r), c = Number(el.dataset.c);
+      if (e.shiftKey) {
+        EX_SEL = { r1: EX_ANCHOR.r, c1: EX_ANCHOR.c, r2: r, c2: c };
+      } else {
+        EX_ANCHOR = { r, c };
+        EX_SEL = { r1: r, c1: c, r2: r, c2: c };
+      }
+      if (e.target.tagName !== 'INPUT') renderExcelEditor(z);
+      else $('exGridWrap').querySelectorAll('td').forEach(x => {
+        const xr = Number(x.dataset.r), xc = Number(x.dataset.c), rg = getExRange();
+        x.classList.toggle('ex-sel', xr >= rg.rMin && xr <= rg.rMax && xc >= rg.cMin && xc <= rg.cMax);
+      });
+    });
+  });
+
+  $('exGridWrap').querySelectorAll('input[data-er]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const r = Number(inp.dataset.er), c = Number(inp.dataset.ec);
+      td.cells[r][c].t = inp.value;
+      TPL.rev = computeTplRevision(TPL);
+      saveDraftState();
+      renderEditor();
+      renderLabels();
+      renderRefMini();
+    });
+  });
+}
+
 function renderPropsOnly() {
   const sel = $('zoneSel'), sig = TPL.zones.map(x => `${x.id}:${x.name}:${normalizeZoneType(x)}:${x.locked?1:0}`).join('|');
   if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.innerHTML = TPL.zones.map(x => `<option value="${x.id}">${x.locked?'[Khóa] ':''}${x.name}</option>`).join(''); }
@@ -878,7 +1041,8 @@ function renderPropsOnly() {
   if (document.activeElement!==$('zX')) $('zX').value = z.x; if (document.activeElement!==$('zY')) $('zY').value = z.y; if (document.activeElement!==$('zW')) $('zW').value = z.w; if (document.activeElement!==$('zH')) $('zH').value = z.h;
   if (document.activeElement!==$('zFont')) $('zFont').value = z.font||7; if (document.activeElement!==$('zType')) $('zType').value = t; if (document.activeElement!==$('zText')) $('zText').value = z.text||''; if (document.activeElement!==$('zBorder')) $('zBorder').checked = Boolean(z.border);
   const isCode = t==='QR'||t==='BARCODE', isAuto = t==='AUTO_INFO';
-  $('zFontWrap').classList.toggle('hide', isCode); $('zTextWrap').classList.toggle('hide', isAuto); $('inspFieldsBlock').classList.toggle('hide', isCode); $('zImageWrap').classList.toggle('hide', t!=='IMAGE');
+  $('zFontWrap').classList.toggle('hide', isCode); $('zTextWrap').classList.toggle('hide', isAuto || t==='TABLE');
+  renderExcelEditor(z); $('inspFieldsBlock').classList.toggle('hide', isCode); $('zImageWrap').classList.toggle('hide', t!=='IMAGE');
   document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('on', b.dataset.align===(z.align||'left')));
   const activeSet = isAuto ? new Set(getActiveFieldKeys()) : new Set(parseZoneTokens(z.text).map(f=>f.key));
   $('zoneTokenList').innerHTML = Array.from(activeSet).map(k => `<span class="token-chip">${getFieldLabel(k)}<button type="button" data-rm-field="${k}">×</button></span>`).join('') || '<span class="meta">Chưa gán trường</span>';
@@ -947,7 +1111,7 @@ function renderEditor() {
     if (t==='QR') preview = makeRealQrHtml(expandVar(z.text, sample)||sample.order_number);
     else if (t==='BARCODE') preview = barcodeUrl(sample.order_number)?`<img src="${barcodeUrl(sample.order_number)}" alt="" style="width:100%;height:70%;object-fit:contain" />`:'';
     else if (t==='IMAGE') preview = rawTxt?`<img src="${rawTxt}" alt="" style="width:100%;height:100%;object-fit:contain" />`:'<span class="meta">Ảnh</span>';
-    else if (t==='TABLE') preview = `<table class="tbl-zone" style="font-size:9px">${parseTableRows(rawTxt||'Khách: {CUST}\nSL: {QTY}').map(([k,v])=>`<tr>${k?`<td class="k">${k}</td>`:''}<td>${v}</td></tr>`).join('')}</table>`;
+    else if (t==='TABLE') preview = renderTableHtml(z, sample, '9px');
     else preview = `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${rawTxt}</div>`;
     return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#111827;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
   }).join('');
@@ -1162,6 +1326,33 @@ $('btnSync').onclick=()=>syncNow(true); $('btnLoadSheetTam').onclick=loadSheetTa
 $('filePick').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{const txt=String(fr.result||'');const inc=f.name.toLowerCase().endsWith('.json')?(Array.isArray(JSON.parse(txt))?JSON.parse(txt):(JSON.parse(txt).items||[])):txt.split(/\r?\n/).filter(Boolean).map((line,i)=>{const c=line.split(',').map(s=>s.replace(/^"|"$/g,'').trim());if(i===0&&/order/i.test(c[0]))return null;return{order_number:c[0],customer:c[1]||'',source_tab:c[2]||'',date:c[3]||'',batch_id:c[4]||'',material:c[5]||'',qty:Number(c[6]||1)||1,sku:c[7]||'',note:c[8]||''};}).filter(Boolean);ingestRows(inc,false);render();};fr.readAsText(f);};
 function resetPoll(){if(pollTimer)clearInterval(pollTimer);const sec=Number($('autoSec').value||0);if(sec>0)pollTimer=setInterval(()=>{if(!isDraggingZone)syncNow(false);},sec*1000);}
 $('autoSec').onchange=resetPoll;
+
+
+$('exAddRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.push(Array.from({length:td.cols},()=>({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left'}))); td.rows++; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exDelRow').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.rows<=1) return; pushUndoSnapshot(); td.cells.pop(); td.rows--; EX_ANCHOR.r=Math.min(EX_ANCHOR.r,td.rows-1); EX_SEL.r1=EX_SEL.r2=EX_ANCHOR.r; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exAddCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z); td.cells.forEach(row=>row.push({t:'',rs:1,cs:1,m:false,b:false,h:false,a:'left'})); td.cols++; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exDelCol').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; const td = ensureTableData(z); if (td.cols<=1) return; pushUndoSnapshot(); td.cells.forEach(row=>row.pop()); td.cols--; EX_ANCHOR.c=Math.min(EX_ANCHOR.c,td.cols-1); EX_SEL.c1=EX_SEL.c2=EX_ANCHOR.c; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exMerge').onclick = () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  const td = ensureTableData(z), rg = getExRange();
+  if (rg.rMin===rg.rMax && rg.cMin===rg.cMax) return;
+  pushUndoSnapshot();
+  const top = td.cells[rg.rMin][rg.cMin];
+  top.rs = rg.rMax - rg.rMin + 1; top.cs = rg.cMax - rg.cMin + 1; top.m = false;
+  for (let i=rg.rMin; i<=rg.rMax; i++) for (let j=rg.cMin; j<=rg.cMax; j++) if (i!==rg.rMin || j!==rg.cMin) { td.cells[i][j].m=true; td.cells[i][j].rs=1; td.cells[i][j].cs=1; }
+  TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+};
+$('exUnmerge').onclick = () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  const td = ensureTableData(z), cell = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c]; if (!cell) return;
+  pushUndoSnapshot();
+  const rs = cell.rs||1, cs = cell.cs||1;
+  for (let i=EX_ANCHOR.r; i<Math.min(td.rows,EX_ANCHOR.r+rs); i++) for (let j=EX_ANCHOR.c; j<Math.min(td.cols,EX_ANCHOR.c+cs); j++) { td.cells[i][j].m=false; td.cells[i][j].rs=1; td.cells[i][j].cs=1; }
+  TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+};
+$('exBold').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].b = !td.cells[i][j].b; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+$('exHdr').onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].h = !td.cells[i][j].h; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); };
+document.querySelectorAll('[data-ex-align]').forEach(btn => btn.onclick = () => { const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return; pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange(); for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) td.cells[i][j].a = btn.dataset.exAlign; TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels(); });
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
 </script>
