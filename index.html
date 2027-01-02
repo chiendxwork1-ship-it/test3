@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v38-TRACE-SMART-DETECT)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v39-TRACE-AUTO-SIZE)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -240,7 +240,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v38-TRACE-SMART-DETECT</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v39-TRACE-AUTO-SIZE</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -344,6 +344,7 @@
               <button type="button" id="btnAutoDetectZones" style="padding:3px 7px;font-size:11px;" disabled>Tự dò khung</button>
               <label class="check" title="Độ mờ ảnh nền mẫu"><input type="checkbox" id="chkTraceShow" checked /> Nền</label>
               <input type="range" id="traceOpacity" min="0" max="90" value="38" title="Độ mờ nền mẫu (%)" />
+              <label class="check" title="Tự khớp Rộng/Cao mm theo tỉ lệ ảnh/PDF nền"><input type="checkbox" id="chkAutoTraceSize" checked /> Tự khổ</label>
               <button type="button" class="danger" id="btnTraceClear" style="padding:2px 6px;font-size:10.5px;">Xóa nền</button>
             </div>
           </div>
@@ -566,7 +567,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v38';
+const LS_KEY = 'nth_qr_sheet_tpl_v39';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -711,7 +712,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v37') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v38') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1566,8 +1567,76 @@ async function loadTraceFile(file) {
     });
   }
   $('btnAutoDetectZones').disabled = !TRACE_DATA_URL;
+  if ($('chkAutoTraceSize')?.checked) {
+    const applied = await applyTraceStandardSize_();
+    if (applied) {
+      $('syncStatus').textContent = `Đã nạp nền & khớp chuẩn ${applied.wMm}×${applied.hMm} mm — bấm "Tự dò khung".`;
+      return;
+    }
+  }
   $('syncStatus').textContent = 'Đã nạp nền mẫu — bấm "Tự dò khung" hoặc căn đè.';
   renderEditor();
+}
+
+const STANDARD_LABEL_SIZES_MM = [
+  [100, 18], [100, 24], [70, 50], [80, 50], [95, 45], [100, 70], [100, 150], [50, 30], [60, 40]
+];
+
+function snapToStandardLabelSize_(ratio, baseW) {
+  let best = null;
+  for (const [sw, sh] of STANDARD_LABEL_SIZES_MM) {
+    const sr = sw / sh;
+    const relErr = Math.abs(sr - ratio) / Math.max(sr, ratio);
+    if (!best || relErr < best.relErr) best = { wMm: sw, hMm: sh, relErr };
+  }
+  if (best && best.relErr <= 0.16) return { wMm: best.wMm, hMm: best.hMm, snapped: true };
+  const wMm = Math.max(20, Math.min(160, Math.round(Number(baseW || $('lblW')?.value || 100))));
+  const hMm = Math.max(12, Math.min(200, Math.round(wMm / Math.max(0.25, ratio))));
+  return { wMm, hMm, snapped: false };
+}
+
+async function applyTraceStandardSize_() {
+  if (!TRACE_DATA_URL) return null;
+  const img = await loadImage(TRACE_DATA_URL);
+  if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+
+  const W = 480;
+  const H = Math.max(120, Math.round(W * (img.naturalHeight / img.naturalWidth)));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(img, 0, 0, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data;
+
+  const lum = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    lum[i] = (0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]) < 185 ? 1 : 0;
+  }
+
+  let top = 0, bottom = H - 1, left = 0, right = W - 1;
+  while (top < bottom && !hasInkRow_(lum, W, top, 0, W)) top++;
+  while (bottom > top && !hasInkRow_(lum, W, bottom, 0, W)) bottom--;
+  while (left < right && !hasInkCol_(lum, W, H, left, top, bottom)) left++;
+  while (right > left && !hasInkCol_(lum, W, H, right, top, bottom)) right--;
+
+  const cw = Math.max(20, right - left + 1);
+  const ch = Math.max(20, bottom - top + 1);
+  const ratio = cw / ch;
+
+  const curW = Number($('lblW')?.value || TPL.wMm || 100);
+  const picked = snapToStandardLabelSize_(ratio, curW);
+
+  pushUndoSnapshot();
+  TPL.wMm = picked.wMm;
+  TPL.hMm = picked.hMm;
+  $('lblW').value = String(picked.wMm);
+  $('lblH').value = String(picked.hMm);
+  TPL.rev = computeTplRevision(TPL);
+  saveDraftState();
+  renderEditor();
+  renderLabels();
+  renderRefMini();
+  return picked;
 }
 
 async function autoDetectZonesFromTrace() {
@@ -1721,6 +1790,7 @@ $('traceOpacity').oninput = () => {
   if (img) img.style.opacity = Number($('traceOpacity').value || 38) / 100;
 };
 $('btnTraceClear').onclick = () => { TRACE_DATA_URL = ''; $('btnAutoDetectZones').disabled = true; renderEditor(); };
+$('chkAutoTraceSize').onchange = async () => { if (TRACE_DATA_URL && $('chkAutoTraceSize').checked) await applyTraceStandardSize_(); };
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
 </script>
