@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v41-EXCEL-FLEX-TABLE)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v42-TRACE-SPLIT-5ZONE)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -264,7 +264,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v41-EXCEL-FLEX-TABLE</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v42-TRACE-SPLIT-5ZONE</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -607,7 +607,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v41';
+const LS_KEY = 'nth_qr_sheet_tpl_v42';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -752,7 +752,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v40') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v41') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1721,7 +1721,7 @@ async function applyTraceStandardSize_() {
 
 async function autoDetectZonesFromTrace() {
   if (!TRACE_DATA_URL) return;
-  $('syncStatus').textContent = 'Đang chuẩn hóa khổ & phân loại khối...';
+  $('syncStatus').textContent = 'Đang tách 5 vùng (Barcode, Mã, IN, CẮT, QR)...';
   const img = await loadImage(TRACE_DATA_URL);
   if (!img) { $('syncStatus').textContent = 'Không đọc được ảnh nền.'; return; }
 
@@ -1745,105 +1745,91 @@ async function autoDetectZonesFromTrace() {
   while (right > left && !hasInkCol_(lum, W, H, right, top, bottom)) right--;
   const cw = Math.max(24, right - left + 1), ch = Math.max(24, bottom - top + 1);
 
-  const wMm = Math.max(20, Number($('lblW')?.value || TPL.wMm || 100));
-  const hMm = Math.max(12, Number($('lblH')?.value || TPL.hMm || 24));
+  const dividers = [left];
+  for (let x = left + Math.round(cw * 0.15); x < right - Math.round(cw * 0.12); x++) {
+    let run = 0;
+    for (let y = top; y <= bottom; y++) if (lum[y * W + x]) run++;
+    if (run >= ch * 0.72) {
+      if (!dividers.length || x - dividers[dividers.length - 1] > cw * 0.08) dividers.push(x);
+    }
+  }
+  dividers.push(right);
 
-  const blocked = new Uint8Array(W * H);
-  const candidates = [];
-
-  // Pass 1: Detect Barcode strips (wide horizontal bars with dense vertical transitions)
-  const rawBars = findComponents_(lum, W, left, top, right, bottom, 28, 12, blocked)
-    .filter(b => {
-      const mmW = (b.w / cw) * wMm, mmH = (b.h / ch) * hMm;
-      const arMm = mmW / Math.max(1, mmH);
-      const vTrans = countVertTransitions_(lum, W, b);
-      const hTrans = countHorizTransitions_(lum, W, b);
-      return arMm >= 2.2 && vTrans >= b.w * 0.16 && vTrans > hTrans * 1.4;
-    });
-  rawBars.forEach(b => {
-    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
-    candidates.push({ type: 'BARCODE', text: '{ORDER}', b, score: 100 });
-  });
-
-  // Pass 2: Detect QR blocks (near-square in mm, high density, NOT wide strip)
-  const rawQrs = findComponents_(lum, W, left, top, right, bottom, 14, 14, blocked)
-    .filter(b => {
-      const mmW = (b.w / cw) * wMm, mmH = (b.h / ch) * hMm;
-      const arMm = mmW / Math.max(1, mmH);
-      const dens = b.ink / Math.max(1, b.w * b.h);
-      const vTrans = countVertTransitions_(lum, W, b);
-      const hTrans = countHorizTransitions_(lum, W, b);
-      const minSideMm = Math.min(mmW, mmH);
-      return arMm >= 0.78 && arMm <= 1.28 && minSideMm >= 8 && dens >= 0.30 && vTrans >= 10 && hTrans >= 10;
-    });
-  rawQrs.forEach(b => {
-    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
-    candidates.push({ type: 'QR', text: '{ORDER}', b, score: 90 });
-  });
-
-  // Pass 3: Detect Table / Box regions (contains grid lines or enclosed border)
-  const rawTbls = findComponents_(lum, W, left, top, right, bottom, 26, 16, blocked)
-    .filter(b => {
-      const gridInfo = detectGridLines_(lum, W, b);
-      const dens = b.ink / Math.max(1, b.w * b.h);
-      return (gridInfo.hLines >= 2 && gridInfo.vLines >= 2) || (dens < 0.26 && b.w >= cw * 0.14 && b.h >= ch * 0.25);
-    });
-  rawTbls.forEach(b => {
-    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
-    const gridInfo = detectGridLines_(lum, W, b);
-    const rows = Math.max(2, Math.min(6, gridInfo.hLines || 2));
-    const cols = Math.max(2, Math.min(4, gridInfo.vLines || 2));
-    candidates.push({ type: 'TABLE', text: 'Khách: {CUST}\nSL: {QTY}', b, score: 80, rows, cols });
-  });
-
-  // Pass 4: Remaining text clusters merged along same baseline
-  const rawTxts = findComponents_(lum, W, left, top, right, bottom, 5, 4, blocked)
-    .filter(b => b.ink >= 10);
-  const mergedTxts = mergeTextRows_(rawTxts, ch * 0.09);
-  mergedTxts.forEach((b, idx) => {
-    candidates.push({ type: 'TEXT', text: idx === 0 ? '#{ORDER}' : '{NOTE}', b, score: 50 });
-  });
-
-  // Prune heavy overlaps (keep higher-priority format)
-  const pruned = [];
-  for (const cand of candidates.sort((a, b) => b.score - a.score)) {
-    const overlaps = pruned.some(p => rectOverlapRatio_(p.b, cand.b) > 0.32);
-    if (!overlaps) pruned.push(cand);
+  const segs = [];
+  if (dividers.length >= 3) {
+    for (let i = 0; i < dividers.length - 1; i++) {
+      const x0 = dividers[i] + 2, x1 = dividers[i + 1] - 2;
+      if (x1 - x0 >= cw * 0.08) segs.push({ x0, x1 });
+    }
+  }
+  if (segs.length < 2) {
+    segs.length = 0;
+    segs.push({ x0: left, x1: left + Math.round(cw * 0.48) });
+    segs.push({ x0: left + Math.round(cw * 0.49), x1: left + Math.round(cw * 0.76) });
+    segs.push({ x0: left + Math.round(cw * 0.77), x1: right });
   }
 
-  if (!pruned.length) {
-    $('syncStatus').textContent = 'Không nhận diện được khối chuẩn — hãy căn tay trên ảnh nền.';
-    return;
-  }
+  const zones = [];
+  let seq = 1;
+
+  segs.forEach((seg, idx) => {
+    const sw = seg.x1 - seg.x0;
+    const xPct = Math.max(0, round1(((seg.x0 - left) / cw) * 100));
+    const wPct = Math.max(8, Math.min(100 - xPct, round1((sw / cw) * 100)));
+
+    const subMask = new Uint8Array(W * H);
+    const qrs = findComponents_(lum, W, seg.x0, top, seg.x1, bottom, 12, 12, subMask).filter(b => {
+      const ar = b.w / Math.max(1, b.h);
+      const dens = b.ink / Math.max(1, b.w * b.h);
+      return ar >= 0.75 && ar <= 1.35 && dens >= 0.28 && b.h >= ch * 0.45;
+    });
+
+    const bars = findComponents_(lum, W, seg.x0, top, seg.x1, bottom, 24, 10, subMask).filter(b => {
+      const ar = b.w / Math.max(1, b.h);
+      const vTrans = countVertTransitions_(lum, W, b);
+      return ar >= 2.0 && vTrans >= b.w * 0.14;
+    });
+
+    if (bars.length) {
+      const b = bars[0];
+      const by = Math.max(0, round1(((b.y - top) / ch) * 100));
+      const bh = Math.max(14, Math.min(72, round1((b.h / ch) * 100)));
+      zones.push({ id: `z_det_${seq}`, name: `Barcode ${seq}`, type: 'BARCODE', align: 'center', x: xPct, y: by, w: wPct, h: bh, font: 6, border: false, locked: false, text: '{ORDER}' });
+      seq++;
+      const ty = Math.min(92, round1(by + bh + 3));
+      const th = Math.max(12, round1(98 - ty));
+      zones.push({ id: `z_det_${seq}`, name: `Mã đơn ${seq}`, type: 'TEXT', align: 'left', x: xPct, y: ty, w: wPct, h: th, font: 8, border: false, locked: false, text: '#{ORDER}' });
+      seq++;
+    } else if (qrs.length) {
+      const q = qrs[0];
+      const qy = Math.max(0, round1(((q.y - top) / ch) * 100));
+      const qh = Math.max(20, Math.min(78, round1((q.h / ch) * 100)));
+      zones.push({ id: `z_det_${seq}`, name: `QR ${seq}`, type: 'QR', align: 'center', x: xPct, y: qy, w: wPct, h: qh, font: 5, border: false, locked: false, text: '{ORDER}' });
+      seq++;
+      const dy = Math.min(92, round1(qy + qh + 3));
+      const dh = Math.max(12, round1(98 - dy));
+      zones.push({ id: `z_det_${seq}`, name: `Ngày ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: dy, w: wPct, h: dh, font: 6.5, border: false, locked: false, text: '{DATE}' });
+      seq++;
+    } else {
+      if (wPct >= 22) {
+        const half = round1(wPct / 2);
+        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: 4, w: half - 1, h: 92, font: 8.5, border: true, locked: false, text: idx === 1 ? 'IN' : 'CẮT' });
+        seq++;
+        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: round1(xPct + half), y: 4, w: half - 1, h: 92, font: 8.5, border: true, locked: false, text: 'CẮT' });
+        seq++;
+      } else {
+        zones.push({ id: `z_det_${seq}`, name: `Khối ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: 4, w: wPct, h: 92, font: 8.5, border: true, locked: false, text: idx === 1 ? 'IN' : 'CẮT' });
+        seq++;
+      }
+    }
+  });
 
   pushUndoSnapshot();
-  const counts = { BARCODE: 0, QR: 0, TABLE: 0, TEXT: 0 };
-  TPL.zones = pruned.slice(0, 14).map((item, i) => {
-    counts[item.type] = (counts[item.type] || 0) + 1;
-    const z = makeDetectedZone_(i + 1, item.type, item.text, item.b, left, top, cw, ch, {
-      border: item.type === 'TABLE',
-      font: item.type === 'TEXT' ? 8 : 6.5
-    });
-    z.name = `${item.type} ${counts[item.type]}`;
-    if (item.type === 'TABLE') {
-      const rCnt = item.rows || 2, cCnt = item.cols || 2;
-      z.table = {
-        rows: rCnt, cols: cCnt,
-        cells: Array.from({ length: rCnt }, (_, ri) =>
-          Array.from({ length: cCnt }, (_, ci) => ({
-            t: ri === 0 && ci === 0 ? 'Mục' : (ri === 0 && ci === 1 ? '{ORDER}' : ''),
-            rs: 1, cs: 1, m: false, b: ri === 0 || ci === 0, h: ri === 0, a: 'left'
-          }))
-        )
-      };
-    }
-    return z;
-  });
-
+  TPL.zones = zones.slice(0, 10);
   TPL.rev = computeTplRevision(TPL);
-  SEL_ZONE_ID = TPL.zones[0].id;
+  SEL_ZONE_ID = TPL.zones[0]?.id || '';
   saveDraftState(); renderEditor(); renderLabels(); renderRefMini();
-  $('syncStatus').textContent = `Đã chuẩn hóa ${TPL.zones.length} khối (Bar:${counts.BARCODE||0}, QR:${counts.QR||0}, Bảng:${counts.TABLE||0}, Chữ:${counts.TEXT||0}).`;
+  $('syncStatus').textContent = `Đã tách ${TPL.zones.length} vùng trên tem.`;
 }
 
 function hasInkRow_(lum, W, y, x0, x1) { for (let x = x0; x < x1; x++) if (lum[y * W + x]) return true; return false; }
