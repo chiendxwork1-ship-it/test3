@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v43-TABLE-CELL-ALIGN)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v44-STUDIO-CLEAN-LOCK)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -268,6 +268,51 @@
     .excel-grid-wrap td.al-right input { text-align:right; }
     .excel-grid-wrap td.al-left input { text-align:left; }
 
+
+    /* v44 Clean Zone Layout, Zero Overlap & Crisp Inspector */
+    .stage { background:#eef1f5; border:1px solid var(--border-strong); border-radius:var(--radius); padding:14px; min-height:500px; }
+    .stage-viewport { padding:38px 14px 18px; overflow:auto; }
+    .canvas { background:#fff; border:1.5px solid #111827; box-shadow:0 1px 0 rgba(17,24,39,.06); }
+    .zone {
+      border:1px solid #94a3b8; background:#ffffff; padding:0;
+      box-sizing:border-box; overflow:visible; transition:border-color .1s ease;
+    }
+    .zone-inner {
+      width:100%; height:100%; overflow:hidden; padding:2px 4px;
+      display:flex; flex-direction:column; justify-content:center; align-items:stretch;
+      box-sizing:border-box;
+    }
+    .zone.sel { border:1.5px solid var(--brand); z-index:22; box-shadow:0 0 0 2px rgba(37,99,235,.14); }
+    .zone-tag {
+      top:-18px; left:0; border-radius:4px 4px 0 0; padding:1px 6px;
+      font-size:9.5px; font-weight:600; letter-spacing:.01em;
+    }
+    .zone-toolbar {
+      top:-36px; left:0; right:auto; background:#111827; border-radius:5px;
+      padding:2px 5px; gap:4px; box-shadow:0 2px 6px rgba(17,24,39,.18);
+    }
+    .zone-toolbar button { font-size:10.5px; padding:1px 6px; border-radius:3px; }
+    .zone-toolbar button:hover { background:rgba(255,255,255,.14); }
+    .rz { width:10px; height:10px; border-radius:2px 0 0 0; }
+
+    /* Clean table rendering & no clipping on short labels/dates */
+    .tbl-zone { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#fff; }
+    .tbl-zone td {
+      padding:2px 4px; font-weight:600; line-height:1.15;
+      overflow:hidden; text-overflow:clip; white-space:nowrap; box-sizing:border-box;
+    }
+    .r-zone { overflow:hidden; box-sizing:border-box; }
+    .r-zone > div { overflow:hidden; text-overflow:clip; max-width:100%; max-height:100%; }
+
+    /* Inspector sections spacing */
+    .insp { gap:8px; padding:11px; }
+    .insp-sec { gap:6px; padding-top:8px; }
+    .insp-grid { gap:7px; }
+    .align-matrix button, .align-btn { font-size:10.5px; }
+    .excel-grid-wrap { max-height:210px; }
+    .excel-editor-tbl td { height:28px; }
+    .excel-editor-tbl td input { padding:3px 6px; font-size:11px; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -281,7 +326,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v43-TABLE-CELL-ALIGN</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v44-STUDIO-CLEAN-LOCK</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -407,6 +452,7 @@
               <button type="button" style="padding:2px 6px;font-size:10.5px" data-align-all="same-h">Cùng cao</button>
               <button type="button" style="padding:2px 6px;font-size:10.5px" data-align-all="dist-x">Đều ngang</button>
               <button type="button" style="padding:2px 6px;font-size:10.5px" data-align-all="dist-y">Đều dọc</button>
+              <button type="button" style="padding:2px 6px;font-size:10.5px" id="btnCleanLayout">Tách chồng</button>
             </div>
           </div>
         </div>
@@ -627,7 +673,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v43';
+const LS_KEY = 'nth_qr_sheet_tpl_v44';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -772,7 +818,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v42') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v43') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1825,20 +1871,21 @@ async function autoDetectZonesFromTrace() {
       seq++;
     } else if (qrs.length) {
       const q = qrs[0];
-      const qy = Math.max(0, round1(((q.y - top) / ch) * 100));
-      const qh = Math.max(20, Math.min(78, round1((q.h / ch) * 100)));
+      const qy = 3;
+      const qh = 72;
       zones.push({ id: `z_det_${seq}`, name: `QR ${seq}`, type: 'QR', align: 'center', x: xPct, y: qy, w: wPct, h: qh, font: 5, border: false, locked: false, text: '{ORDER}' });
       seq++;
-      const dy = Math.min(92, round1(qy + qh + 3));
-      const dh = Math.max(12, round1(98 - dy));
-      zones.push({ id: `z_det_${seq}`, name: `Ngày ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: dy, w: wPct, h: dh, font: 6.5, border: false, locked: false, text: '{DATE}' });
+      const dy = 78;
+      const dh = 19;
+      zones.push({ id: `z_det_${seq}`, name: `Ngày ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: dy, w: wPct, h: dh, font: 6, border: false, locked: false, text: '{DATE}' });
       seq++;
     } else {
-      if (wPct >= 22) {
-        const half = round1(wPct / 2);
-        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: 4, w: half - 1, h: 92, font: 8.5, border: true, locked: false, text: idx === 1 ? 'IN' : 'CẮT' });
+      if (wPct >= 20) {
+        const gap = 1.2;
+        const half = round1((wPct - gap) / 2);
+        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: 4, w: half, h: 92, font: 8.5, border: true, locked: false, text: 'IN' });
         seq++;
-        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: round1(xPct + half), y: 4, w: half - 1, h: 92, font: 8.5, border: true, locked: false, text: 'CẮT' });
+        zones.push({ id: `z_det_${seq}`, name: `Ô ${seq}`, type: 'TEXT', align: 'center', x: round1(xPct + half + gap), y: 4, w: Math.max(6, round1(100 - (xPct + half + gap) - 0.5)), h: 92, font: 8.5, border: true, locked: false, text: 'CẮT' });
         seq++;
       } else {
         zones.push({ id: `z_det_${seq}`, name: `Khối ${seq}`, type: 'TEXT', align: 'center', x: xPct, y: 4, w: wPct, h: 92, font: 8.5, border: true, locked: false, text: idx === 1 ? 'IN' : 'CẮT' });
@@ -2003,6 +2050,24 @@ document.querySelectorAll('[data-ex-valign]').forEach(btn => btn.onclick = () =>
   pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange();
   for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) if (!td.cells[i][j].m) td.cells[i][j].va = btn.dataset.exValign;
   TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
+});
+
+
+$('btnCleanLayout')?.addEventListener('click', () => {
+  if (!TPL.zones.length) return;
+  pushUndoSnapshot();
+  // Sort horizontally by x, then vertically by y, and resolve horizontal overlaps cleanly
+  const sorted = [...TPL.zones].sort((a, b) => a.x - b.x || a.y - b.y);
+  let cursorX = 0;
+  for (const z of sorted) {
+    if (z.type === 'TEXT' && (z.text === 'IN' || z.text === 'CẮT' || z.y > 70)) continue;
+    if (z.x < cursorX) z.x = round1(Math.min(100 - z.w, cursorX + 1));
+    if (z.x + z.w > 100) z.w = Math.max(8, round1(100 - z.x));
+    if (z.type === 'BARCODE' || z.type === 'QR') cursorX = Math.max(cursorX, z.x + z.w);
+  }
+  TPL.rev = computeTplRevision(TPL);
+  saveDraftState(); renderEditor(); renderLabels(); renderRefMini();
+  $('syncStatus').textContent = 'Đã giãn & khử chồng khối.';
 });
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
