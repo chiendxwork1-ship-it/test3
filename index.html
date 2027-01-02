@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v39-TRACE-AUTO-SIZE)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v40-TRACE-FORMAT-LOCK)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -240,7 +240,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v39-TRACE-AUTO-SIZE</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v40-TRACE-FORMAT-LOCK</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -567,7 +567,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v39';
+const LS_KEY = 'nth_qr_sheet_tpl_v40';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -712,7 +712,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v38') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v39') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1641,12 +1641,12 @@ async function applyTraceStandardSize_() {
 
 async function autoDetectZonesFromTrace() {
   if (!TRACE_DATA_URL) return;
-  $('syncStatus').textContent = 'Đang phân tích QR, Barcode, Bảng & Chữ...';
+  $('syncStatus').textContent = 'Đang chuẩn hóa khổ & phân loại khối...';
   const img = await loadImage(TRACE_DATA_URL);
   if (!img) { $('syncStatus').textContent = 'Không đọc được ảnh nền.'; return; }
 
-  const W = 480;
-  const H = Math.max(120, Math.round(W * (img.naturalHeight / Math.max(1, img.naturalWidth))));
+  const W = 640;
+  const H = Math.max(140, Math.round(W * (img.naturalHeight / Math.max(1, img.naturalWidth))));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
@@ -1655,7 +1655,7 @@ async function autoDetectZonesFromTrace() {
 
   const lum = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) {
-    lum[i] = (0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]) < 185 ? 1 : 0;
+    lum[i] = (0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]) < 180 ? 1 : 0;
   }
 
   let top = 0, bottom = H - 1, left = 0, right = W - 1;
@@ -1663,63 +1663,107 @@ async function autoDetectZonesFromTrace() {
   while (bottom > top && !hasInkRow_(lum, W, bottom, 0, W)) bottom--;
   while (left < right && !hasInkCol_(lum, W, H, left, top, bottom)) left++;
   while (right > left && !hasInkCol_(lum, W, H, right, top, bottom)) right--;
-  const cw = Math.max(20, right - left + 1), ch = Math.max(20, bottom - top + 1);
+  const cw = Math.max(24, right - left + 1), ch = Math.max(24, bottom - top + 1);
 
-  const mask = new Uint8Array(W * H);
-  const zones = [];
-  let seq = 1;
+  const wMm = Math.max(20, Number($('lblW')?.value || TPL.wMm || 100));
+  const hMm = Math.max(12, Number($('lblH')?.value || TPL.hMm || 24));
 
-  // 1) QR
-  const qrBoxes = findComponents_(lum, W, left, top, right, bottom, 6, 6, mask)
+  const blocked = new Uint8Array(W * H);
+  const candidates = [];
+
+  // Pass 1: Detect Barcode strips (wide horizontal bars with dense vertical transitions)
+  const rawBars = findComponents_(lum, W, left, top, right, bottom, 28, 12, blocked)
     .filter(b => {
-      const ar = b.w / Math.max(1, b.h);
-      const dens = b.ink / Math.max(1, b.w * b.h);
-      return ar >= 0.72 && ar <= 1.38 && dens >= 0.28 && b.w >= Math.min(cw, ch) * 0.14;
-    });
-  qrBoxes.forEach(b => {
-    markRect_(mask, W, b.x, b.y, b.w, b.h, 1);
-    zones.push(makeDetectedZone_(seq++, 'QR', '{ORDER}', b, left, top, cw, ch, { border: false }));
-  });
-
-  // 2) Barcode
-  const barBoxes = findComponents_(lum, W, left, top, right, bottom, 14, 6, mask)
-    .filter(b => {
-      const ar = b.w / Math.max(1, b.h);
+      const mmW = (b.w / cw) * wMm, mmH = (b.h / ch) * hMm;
+      const arMm = mmW / Math.max(1, mmH);
       const vTrans = countVertTransitions_(lum, W, b);
-      return ar >= 2.0 && b.h >= 12 && vTrans >= b.w * 0.12;
+      const hTrans = countHorizTransitions_(lum, W, b);
+      return arMm >= 2.2 && vTrans >= b.w * 0.16 && vTrans > hTrans * 1.4;
     });
-  barBoxes.forEach(b => {
-    markRect_(mask, W, b.x, b.y, b.w, b.h, 1);
-    zones.push(makeDetectedZone_(seq++, 'BARCODE', '{ORDER}', b, left, top, cw, ch, { border: false }));
+  rawBars.forEach(b => {
+    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
+    candidates.push({ type: 'BARCODE', text: '{ORDER}', b, score: 100 });
   });
 
-  // 3) Table / Box
-  const tblBoxes = findComponents_(lum, W, left, top, right, bottom, 20, 14, mask)
-    .filter(b => b.w >= cw * 0.18 && b.h >= ch * 0.22 && (b.ink / (b.w * b.h)) < 0.35);
-  tblBoxes.forEach(b => {
-    markRect_(mask, W, b.x, b.y, b.w, b.h, 1);
-    zones.push(makeDetectedZone_(seq++, 'TABLE', 'Khách: {CUST}\nSL: {QTY}', b, left, top, cw, ch, { border: true, font: 6.5 }));
+  // Pass 2: Detect QR blocks (near-square in mm, high density, NOT wide strip)
+  const rawQrs = findComponents_(lum, W, left, top, right, bottom, 14, 14, blocked)
+    .filter(b => {
+      const mmW = (b.w / cw) * wMm, mmH = (b.h / ch) * hMm;
+      const arMm = mmW / Math.max(1, mmH);
+      const dens = b.ink / Math.max(1, b.w * b.h);
+      const vTrans = countVertTransitions_(lum, W, b);
+      const hTrans = countHorizTransitions_(lum, W, b);
+      const minSideMm = Math.min(mmW, mmH);
+      return arMm >= 0.78 && arMm <= 1.28 && minSideMm >= 8 && dens >= 0.30 && vTrans >= 10 && hTrans >= 10;
+    });
+  rawQrs.forEach(b => {
+    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
+    candidates.push({ type: 'QR', text: '{ORDER}', b, score: 90 });
   });
 
-  // 4) Text rows
-  const txtBoxes = findComponents_(lum, W, left, top, right, bottom, 4, 4, mask)
-    .filter(b => b.ink >= 14);
-  const mergedTxt = mergeTextRows_(txtBoxes, ch * 0.08);
-  mergedTxt.forEach((b, idx) => {
-    zones.push(makeDetectedZone_(seq++, 'TEXT', idx === 0 ? '#{ORDER}' : '{NOTE}', b, left, top, cw, ch, { border: false, font: 8 }));
+  // Pass 3: Detect Table / Box regions (contains grid lines or enclosed border)
+  const rawTbls = findComponents_(lum, W, left, top, right, bottom, 26, 16, blocked)
+    .filter(b => {
+      const gridInfo = detectGridLines_(lum, W, b);
+      const dens = b.ink / Math.max(1, b.w * b.h);
+      return (gridInfo.hLines >= 2 && gridInfo.vLines >= 2) || (dens < 0.26 && b.w >= cw * 0.14 && b.h >= ch * 0.25);
+    });
+  rawTbls.forEach(b => {
+    markRect_(blocked, W, b.x, b.y, b.w, b.h, 1);
+    const gridInfo = detectGridLines_(lum, W, b);
+    const rows = Math.max(2, Math.min(6, gridInfo.hLines || 2));
+    const cols = Math.max(2, Math.min(4, gridInfo.vLines || 2));
+    candidates.push({ type: 'TABLE', text: 'Khách: {CUST}\nSL: {QTY}', b, score: 80, rows, cols });
   });
 
-  if (!zones.length) {
-    $('syncStatus').textContent = 'Không tách được khối rõ — hãy căn tay trên ảnh nền.';
+  // Pass 4: Remaining text clusters merged along same baseline
+  const rawTxts = findComponents_(lum, W, left, top, right, bottom, 5, 4, blocked)
+    .filter(b => b.ink >= 10);
+  const mergedTxts = mergeTextRows_(rawTxts, ch * 0.09);
+  mergedTxts.forEach((b, idx) => {
+    candidates.push({ type: 'TEXT', text: idx === 0 ? '#{ORDER}' : '{NOTE}', b, score: 50 });
+  });
+
+  // Prune heavy overlaps (keep higher-priority format)
+  const pruned = [];
+  for (const cand of candidates.sort((a, b) => b.score - a.score)) {
+    const overlaps = pruned.some(p => rectOverlapRatio_(p.b, cand.b) > 0.32);
+    if (!overlaps) pruned.push(cand);
+  }
+
+  if (!pruned.length) {
+    $('syncStatus').textContent = 'Không nhận diện được khối chuẩn — hãy căn tay trên ảnh nền.';
     return;
   }
 
   pushUndoSnapshot();
-  TPL.zones = zones.slice(0, 14);
+  const counts = { BARCODE: 0, QR: 0, TABLE: 0, TEXT: 0 };
+  TPL.zones = pruned.slice(0, 14).map((item, i) => {
+    counts[item.type] = (counts[item.type] || 0) + 1;
+    const z = makeDetectedZone_(i + 1, item.type, item.text, item.b, left, top, cw, ch, {
+      border: item.type === 'TABLE',
+      font: item.type === 'TEXT' ? 8 : 6.5
+    });
+    z.name = `${item.type} ${counts[item.type]}`;
+    if (item.type === 'TABLE') {
+      const rCnt = item.rows || 2, cCnt = item.cols || 2;
+      z.table = {
+        rows: rCnt, cols: cCnt,
+        cells: Array.from({ length: rCnt }, (_, ri) =>
+          Array.from({ length: cCnt }, (_, ci) => ({
+            t: ri === 0 && ci === 0 ? 'Mục' : (ri === 0 && ci === 1 ? '{ORDER}' : ''),
+            rs: 1, cs: 1, m: false, b: ri === 0 || ci === 0, h: ri === 0, a: 'left'
+          }))
+        )
+      };
+    }
+    return z;
+  });
+
   TPL.rev = computeTplRevision(TPL);
   SEL_ZONE_ID = TPL.zones[0].id;
   saveDraftState(); renderEditor(); renderLabels(); renderRefMini();
-  $('syncStatus').textContent = `Đã tách ${TPL.zones.length} khối (QR/Bar/Bảng/Chữ) — Undo để hoàn tác.`;
+  $('syncStatus').textContent = `Đã chuẩn hóa ${TPL.zones.length} khối (Bar:${counts.BARCODE||0}, QR:${counts.QR||0}, Bảng:${counts.TABLE||0}, Chữ:${counts.TEXT||0}).`;
 }
 
 function hasInkRow_(lum, W, y, x0, x1) { for (let x = x0; x < x1; x++) if (lum[y * W + x]) return true; return false; }
@@ -1730,6 +1774,35 @@ function countVertTransitions_(lum, W, b) {
   let t = 0, prev = lum[midY * W + b.x];
   for (let x = b.x + 1; x < b.x + b.w; x++) { const cur = lum[midY * W + x]; if (cur !== prev) { t++; prev = cur; } }
   return t;
+}
+function countHorizTransitions_(lum, W, b) {
+  const midX = b.x + Math.floor(b.w / 2);
+  let t = 0, prev = lum[b.y * W + midX];
+  for (let y = b.y + 1; y < b.y + b.h; y++) { const cur = lum[y * W + midX]; if (cur !== prev) { t++; prev = cur; } }
+  return t;
+}
+function detectGridLines_(lum, W, b) {
+  let hLines = 0, vLines = 0;
+  for (let y = b.y; y < b.y + b.h; y++) {
+    let run = 0;
+    for (let x = b.x; x < b.x + b.w; x++) {
+      if (lum[y * W + x]) { run++; if (run >= b.w * 0.65) { hLines++; y += 3; break; } } else run = 0;
+    }
+  }
+  for (let x = b.x; x < b.x + b.w; x++) {
+    let run = 0;
+    for (let y = b.y; y < b.y + b.h; y++) {
+      if (lum[y * W + x]) { run++; if (run >= b.h * 0.65) { vLines++; x += 3; break; } } else run = 0;
+    }
+  }
+  return { hLines, vLines };
+}
+function rectOverlapRatio_(a, b) {
+  const x0 = Math.max(a.x, b.x), y0 = Math.max(a.y, b.y);
+  const x1 = Math.min(a.x + a.w, b.x + b.w), y1 = Math.min(a.y + a.h, b.y + b.h);
+  if (x1 <= x0 || y1 <= y0) return 0;
+  const inter = (x1 - x0) * (y1 - y0);
+  return inter / Math.max(1, Math.min(a.w * a.h, b.w * b.h));
 }
 function findComponents_(lum, W, x0, y0, x1, y1, minW, minH, blocked) {
   const seen = new Uint8Array(W * (y1 + 1));
@@ -1762,7 +1835,7 @@ function mergeTextRows_(boxes, yTol) {
   const sorted = [...boxes].sort((a, b) => a.y - b.y || a.x - b.x);
   const rows = [];
   for (const b of sorted) {
-    const r = rows.find(row => Math.abs(row.y - b.y) <= yTol);
+    const r = rows.find(row => Math.abs(row.y - b.y) <= yTol && Math.abs(row.x - b.x) < 120);
     if (r) {
       const r2 = Math.max(r.x + r.w, b.x + b.w), b2 = Math.max(r.y + r.h, b.y + b.h);
       r.x = Math.min(r.x, b.x); r.y = Math.min(r.y, b.y); r.w = r2 - r.x; r.h = b2 - r.y; r.ink += b.ink;
@@ -1771,8 +1844,8 @@ function mergeTextRows_(boxes, yTol) {
   return rows;
 }
 function makeDetectedZone_(idx, type, text, b, left, top, cw, ch, extra = {}) {
-  const x = Math.max(0, round1(((b.x - left) / cw) * 100));
-  const y = Math.max(0, round1(((b.y - top) / ch) * 100));
+  const x = Math.max(0, Math.min(92, round1(((b.x - left) / cw) * 100)));
+  const y = Math.max(0, Math.min(92, round1(((b.y - top) / ch) * 100)));
   const w = Math.max(6, Math.min(100 - x, round1((b.w / cw) * 100)));
   const h = Math.max(6, Math.min(100 - y, round1((b.h / ch) * 100)));
   return {
