@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v42-TRACE-SPLIT-5ZONE)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v43-TABLE-CELL-ALIGN)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -251,6 +251,23 @@
     .ex-row-handle { position:absolute; left:0; right:0; bottom:-2px; height:5px; cursor:row-resize; background:transparent; z-index:4; }
     .ex-row-handle:hover { background:var(--brand); }
 
+
+    /* v43 Table Cell Alignment & Preview Clipping */
+    .r-zone { overflow:hidden; }
+    .tbl-zone { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
+    .tbl-zone td { padding:0.4mm 0.8mm; font-weight:600; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-sizing:border-box; vertical-align:middle; }
+    .tbl-zone td.va-top { vertical-align:top; }
+    .tbl-zone td.va-middle { vertical-align:middle; }
+    .tbl-zone td.va-bottom { vertical-align:bottom; }
+    .tbl-zone td.al-center { text-align:center; }
+    .tbl-zone td.al-right { text-align:right; }
+    .tbl-zone td.al-left { text-align:left; }
+    .excel-grid-wrap td.va-top { vertical-align:top; }
+    .excel-grid-wrap td.va-bottom { vertical-align:bottom; }
+    .excel-grid-wrap td.al-center input { text-align:center; }
+    .excel-grid-wrap td.al-right input { text-align:right; }
+    .excel-grid-wrap td.al-left input { text-align:left; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -264,7 +281,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v42-TRACE-SPLIT-5ZONE</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v43-TABLE-CELL-ALIGN</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -487,6 +504,9 @@
                   <button type="button" data-ex-align="left">Trái</button>
                   <button type="button" data-ex-align="center">Giữa</button>
                   <button type="button" data-ex-align="right">Phải</button>
+                  <button type="button" data-ex-valign="top">Trên</button>
+                  <button type="button" data-ex-valign="middle">Vừa</button>
+                  <button type="button" data-ex-valign="bottom">Đáy</button>
                 </div>
                 <div class="excel-dim-bar">
                   <span class="meta">Cột <b id="exActiveColIdx">A</b> rộng%:</span>
@@ -607,7 +627,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v42';
+const LS_KEY = 'nth_qr_sheet_tpl_v43';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -752,7 +772,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v41') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v42') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -974,8 +994,11 @@ async function renderLabelToCanvas(row, wMm, hMm, dpi) {
           ctx.fillStyle = cell.h ? '#374151' : '#111827';
           ctx.font = `${cell.b ? '700' : '500'} ${fontPx}px ${FONT_STACK}`;
           const al = cell.a || 'left'; ctx.textAlign = al;
+          const va = cell.va || 'middle';
+          ctx.textBaseline = va === 'top' ? 'top' : va === 'bottom' ? 'bottom' : 'middle';
+          const ty = va === 'top' ? cy + 3 : va === 'bottom' ? cy + cellH - 3 : cy + cellH / 2;
           const tx = al === 'center' ? cx + cellW / 2 : al === 'right' ? cx + cellW - 4 : cx + 4;
-          ctx.fillText(txt, tx, cy + cellH / 2);
+          ctx.fillText(txt, tx, ty);
         }
       }
     } else {
@@ -1052,7 +1075,7 @@ function ensureTableData(z) {
       const row = [];
       for (let c = 0; c < cols; c++) {
         const val = parsed[r] ? (c === 0 ? parsed[r][0] : parsed[r][1]) : '';
-        row.push({ t: val || '', rs: 1, cs: 1, m: false, b: c === 0, h: c === 0, a: 'left', bd: { t:true, r:true, b:true, l:true } });
+        row.push({ t: val || '', rs: 1, cs: 1, m: false, b: c === 0, h: c === 0, a: 'left', va: 'middle', bd: { t:true, r:true, b:true, l:true } });
       }
       cells.push(row);
     }
@@ -1074,7 +1097,7 @@ function ensureTableData(z) {
     for (let j = 0; j < td.cols; j++) {
       const c = td.cells[i]?.[j];
       if (!c) continue;
-      if (!c.bd) c.bd = { t:true, r:true, b:true, l:true };
+      if (!c.bd) c.bd = { t:true, r:true, b:true, l:true }; if (!c.va) c.va = 'middle';
     }
   }
   return td;
@@ -1109,7 +1132,7 @@ function renderTableHtml(z, r, fontSizeOverride) {
       const cell = rowCells[j];
       if (!cell || cell.m) continue;
       const val = r ? expandVar(cell.t || '', r) : (cell.t || '');
-      const cls = [cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`].filter(Boolean).join(' ');
+      const cls = [cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`, `va-${cell.va || 'middle'}`].filter(Boolean).join(' ');
       const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
       const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
       out += `<td class="${cls}" style="${cellBorderCss_(cell)}"${rs}${cs}>${val || (keepEmpty ? '&nbsp;' : '')}</td>`;
@@ -1135,7 +1158,7 @@ function renderExcelEditor(z) {
       const cell = td.cells[i][j];
       if (cell.m) continue;
       const inSel = (i >= rng.rMin && i <= rng.rMax && j >= rng.cMin && j <= rng.cMax);
-      const cls = [inSel ? 'ex-sel' : '', cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : ''].filter(Boolean).join(' ');
+      const cls = [inSel ? 'ex-sel' : '', cell.b ? 'ex-bold' : '', cell.h ? 'ex-hdr' : '', `al-${cell.a || 'left'}`, `va-${cell.va || 'middle'}`].filter(Boolean).join(' ');
       const rs = (cell.rs || 1) > 1 ? ` rowspan="${cell.rs}"` : '';
       const cs = (cell.cs || 1) > 1 ? ` colspan="${cell.cs}"` : '';
       h += `<td class="${cls}"${rs}${cs} data-r="${i}" data-c="${j}"><input data-er="${i}" data-ec="${j}" value="${String(cell.t||'').replace(/"/g,'&quot;')}" /></td>`;
@@ -1972,6 +1995,14 @@ document.querySelectorAll('[data-ex-border]').forEach(btn => {
     }
     TPL.rev = computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
   };
+});
+
+
+document.querySelectorAll('[data-ex-valign]').forEach(btn => btn.onclick = () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange();
+  for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) if (!td.cells[i][j].m) td.cells[i][j].va = btn.dataset.exValign;
+  TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
 });
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
