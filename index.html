@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v35-EXCEL-FAST-DRAW)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v36-EXCEL-CLEAN-INPUT)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -194,6 +194,19 @@
     .excel-editor-tbl td.ex-fill-target { outline:2px dashed var(--ok); outline-offset:-2px; background:var(--ok-soft); }
     .excel-handle { position:absolute; right:-3px; bottom:-3px; width:8px; height:8px; background:var(--brand); border:1px solid #fff; cursor:crosshair; z-index:5; }
 
+
+    /* v36 Clean Excel Formula Bar & Non-overlapping UI */
+    .excel-formula-bar { display:flex; gap:4px; align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:5px; padding:4px 6px; }
+    .excel-formula-bar .cell-ref { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:10.5px; font-weight:700; color:var(--brand); background:var(--brand-soft); padding:2px 6px; border-radius:4px; min-width:34px; text-align:center; flex:0 0 auto; }
+    .excel-formula-bar input { flex:1; border:1px solid var(--border); background:#fff; padding:3px 7px; font-size:11.5px; font-weight:500; }
+    .excel-grid-wrap { max-height:190px; overflow:auto; border:1px solid var(--border-strong); border-radius:5px; background:#fff; }
+    .excel-editor-tbl { width:100%; border-collapse:collapse; table-layout:fixed; }
+    .excel-editor-tbl td { border:1px solid #cbd5e1; padding:0; position:relative; min-width:68px; height:26px; background:#fff; }
+    .excel-editor-tbl td.ex-sel { outline:2px solid var(--brand); outline-offset:-2px; background:var(--brand-soft); z-index:2; }
+    .excel-editor-tbl td input { width:100%; height:100%; border:0; border-radius:0; background:transparent; padding:3px 5px; font-size:11px; outline:none; }
+    .excel-modal-card { width:min(760px,96vw); max-height:90vh; overflow:auto; }
+    .excel-hint { font-size:10.5px; color:var(--muted); line-height:1.35; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -206,7 +219,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v35-EXCEL-FAST-DRAW</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v36-EXCEL-CLEAN-INPUT</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -403,7 +416,7 @@
                 </div>
                 <div class="excel-presets">
                   <span class="meta">Kẻ nhanh:</span>
-                  <input id="exInitRows" type="number" min="1" max="12" value="3" title="Số hàng" />
+                  <input id="exInitRows" type="number" min="1" max="12" value="2" title="Số hàng" />
                   <span class="meta">×</span>
                   <input id="exInitCols" type="number" min="1" max="8" value="2" title="Số cột" />
                   <button type="button" id="exApplySize">Tạo lưới</button>
@@ -413,7 +426,7 @@
                   <label class="check" style="margin-left:auto"><input type="checkbox" id="exKeepEmpty" checked /> Giữ ô trống</label>
                 </div>
                 <div class="excel-bar">
-                  <button type="button" id="exMerge" title="Kéo quét chọn nhiều ô rồi bấm Gộp">Gộp ô</button>
+                  <button type="button" id="exMerge">Gộp ô</button>
                   <button type="button" id="exUnmerge">Tách ô</button>
                   <button type="button" id="exBold"><b>B</b></button>
                   <button type="button" id="exHdr">Nền xám</button>
@@ -422,7 +435,11 @@
                   <button type="button" data-ex-align="center">Giữa</button>
                   <button type="button" data-ex-align="right">Phải</button>
                 </div>
-                <div class="meta" style="font-size:10px">Kéo quét chọn vùng · Kéo chấm xanh góc để sao chép/kéo · Click ô sửa · Bấm thẻ trường để chèn.</div>
+                <div class="excel-formula-bar">
+                  <span class="cell-ref" id="exCellRef">A1</span>
+                  <input id="exFormulaInput" placeholder="Gõ chữ tự do (vd: IN GẤP, ĐÃ QC) hoặc chèn biến {ORDER}..." />
+                </div>
+                <div class="excel-hint">Gõ trực tiếp trên <b>thanh ô</b> phía trên hoặc click thẳng vào từng ô. Bấm thẻ trường nhanh để nối thêm biến vào ô đang chọn.</div>
                 <div class="excel-grid-wrap" id="exGridWrap"></div>
               </div>
             </div>
@@ -521,7 +538,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v35';
+const LS_KEY = 'nth_qr_sheet_tpl_v36';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -666,7 +683,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v34') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v35') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1084,17 +1101,53 @@ function renderExcelEditor(z) {
     });
   });
 
+  const toCellRef = (r, c) => String.fromCharCode(65 + c) + (r + 1);
+  const syncFormulaBar = () => {
+    const refEl = $('exCellRef'), fInp = $('exFormulaInput');
+    if (refEl) refEl.textContent = toCellRef(EX_ANCHOR.r, EX_ANCHOR.c);
+    if (fInp && document.activeElement !== fInp) fInp.value = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c]?.t || '';
+  };
+  syncFormulaBar();
+
+  const patchCanvasTableOnly = () => {
+    const zEl = $('canvas')?.querySelector(`.zone[data-id="${z.id}"] .zone-inner`);
+    if (zEl) {
+      const sample = getFilteredRows().find(r=>SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
+      zEl.innerHTML = renderTableHtml(z, sample, '9px');
+    }
+    TPL.rev = computeTplRevision(TPL);
+    saveDraftState();
+    renderLabels();
+    renderRefMini();
+  };
+
   $('exGridWrap').querySelectorAll('input[data-er]').forEach(inp => {
+    inp.addEventListener('focus', () => {
+      const r = Number(inp.dataset.er), c = Number(inp.dataset.ec);
+      EX_ANCHOR = { r, c };
+      EX_SEL = { r1: r, c1: c, r2: r, c2: c };
+      syncFormulaBar();
+    });
     inp.addEventListener('input', () => {
       const r = Number(inp.dataset.er), c = Number(inp.dataset.ec);
       td.cells[r][c].t = inp.value;
-      TPL.rev = computeTplRevision(TPL);
-      saveDraftState();
-      renderEditor();
-      renderLabels();
-      renderRefMini();
+      const fInp = $('exFormulaInput');
+      if (fInp) fInp.value = inp.value;
+      patchCanvasTableOnly();
     });
   });
+
+  const fInp = $('exFormulaInput');
+  if (fInp) {
+    fInp.oninput = () => {
+      const cell = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c];
+      if (!cell || cell.m) return;
+      cell.t = fInp.value;
+      const cellInp = $('exGridWrap').querySelector(`input[data-er="${EX_ANCHOR.r}"][data-ec="${EX_ANCHOR.c}"]`);
+      if (cellInp) cellInp.value = fInp.value;
+      patchCanvasTableOnly();
+    };
+  }
 }
 
 function renderPropsOnly() {
