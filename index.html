@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v47-POLISHED-STABLE)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v48-INLINE-DBLCLICK-EDIT)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -370,7 +370,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v47-POLISHED-STABLE</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v48-INLINE-DBLCLICK-EDIT</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -730,7 +730,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v47';
+const LS_KEY = 'nth_qr_sheet_tpl_v48';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -875,7 +875,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v46') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v47') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1502,6 +1502,58 @@ function renderEditor() {
   });
   cv.querySelectorAll('.zone-toolbar button').forEach(btn => { btn.onpointerdown = e => e.stopPropagation(); btn.onclick = e => { e.stopPropagation(); const zEl = btn.closest('.zone'); if (!zEl) return; SEL_ZONE_ID = zEl.dataset.id; const act = btn.dataset.zt; if (act==='lock') updateSelectedZone(z=>{z.locked=!z.locked;},{rebuildCanvas:true,rebuildLabels:false}); else if (act==='border') updateSelectedZone(z=>{z.border=!z.border;},{rebuildCanvas:true,rebuildLabels:true}); else if (act==='del'){ pushUndoSnapshot(); TPL.zones=TPL.zones.filter(x=>x.id!==SEL_ZONE_ID); SEL_ZONE_ID=TPL.zones[0]?.id||''; renderEditor(); renderLabels(); } }; });
   cv.querySelectorAll('.zone').forEach(zEl => { zEl.addEventListener('dragover', e=>{e.preventDefault();e.stopPropagation();}); zEl.addEventListener('drop', e=>{e.preventDefault();e.stopPropagation();try{const f=JSON.parse(e.dataTransfer.getData('text/plain'));SEL_ZONE_ID=zEl.dataset.id;const z=getSelectedZone();if(z){toggleFieldOnZone(z,f);saveDraftState();renderEditor();renderLabels();}}catch(_){}}); });
+  cv.querySelectorAll('.zone').forEach(zEl => {
+    zEl.addEventListener('dblclick', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = zEl.dataset.id;
+      const z = TPL.zones.find(x => x.id === id);
+      if (!z || z.locked) return;
+      const t = normalizeZoneType(z);
+      if (t === 'QR' || t === 'BARCODE' || t === 'IMAGE') {
+        $('zText')?.focus();
+        return;
+      }
+      if (t === 'TABLE') {
+        SEL_ZONE_ID = id;
+        renderPropsOnly();
+        const firstInp = $('exGridWrap')?.querySelector(`input[data-er="${EX_ANCHOR.r}"][data-ec="${EX_ANCHOR.c}"]`) || $('exFormulaInput');
+        firstInp?.focus();
+        return;
+      }
+      const inner = zEl.querySelector('.zone-inner');
+      if (!inner || inner.querySelector('textarea.inline-zone-edit')) return;
+      pushUndoSnapshot();
+      const ta = document.createElement('textarea');
+      ta.className = 'inline-zone-edit';
+      ta.value = z.text || '';
+      ta.style.cssText = `width:100%;height:100%;border:1.5px solid var(--brand);border-radius:3px;background:#fff;color:var(--ink);font-family:${FONT_STACK};font-size:${z.font || 8}pt;font-weight:700;text-align:${z.align || 'left'};resize:none;outline:none;padding:2px 4px;`;
+      ta.addEventListener('pointerdown', ev => ev.stopPropagation());
+      ta.addEventListener('mousedown', ev => ev.stopPropagation());
+      let committed = false;
+      const commit = (cancel = false) => {
+        if (committed) return;
+        committed = true;
+        if (!cancel) {
+          z.text = ta.value;
+          TPL.rev = computeTplRevision(TPL);
+          saveDraftState();
+        }
+        renderEditor();
+        renderLabels();
+        renderRefMini();
+      };
+      ta.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { ev.preventDefault(); commit(true); }
+        else if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); commit(false); }
+      });
+      ta.addEventListener('blur', () => commit(false), { once: true });
+      inner.innerHTML = '';
+      inner.appendChild(ta);
+      ta.focus();
+      ta.select();
+    });
+  });
   renderPropsOnly();
 }
 
