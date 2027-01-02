@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v44-STUDIO-CLEAN-LOCK)</title>
+  <title>NTH FACTORY — Sinh &amp; In Tem Sản Xuất (v45-EXCEL-DEL-9ALIGN)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -313,6 +313,26 @@
     .excel-editor-tbl td { height:28px; }
     .excel-editor-tbl td input { padding:3px 6px; font-size:11px; }
 
+
+    /* v45 Clear Mode Badges & 3x3 Alignment Matrix */
+    .insp-badge { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:2px 6px; border-radius:4px; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; }
+    .insp-badge.tbl { background:#fef3c7; color:#92400e; border-color:#fde68a; }
+    .align-9grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+    .align-9grid button { padding:3px 2px; font-size:9.5px; justify-content:center; }
+    .align-9grid button.on { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .tbl-zone td.va-top { vertical-align:top; padding-top:2px; }
+    .tbl-zone td.va-middle { vertical-align:middle; }
+    .tbl-zone td.va-bottom { vertical-align:bottom; padding-bottom:2px; }
+    .zone-inner.pos-tl { justify-content:flex-start; align-items:flex-start; text-align:left; }
+    .zone-inner.pos-tc { justify-content:flex-start; align-items:center; text-align:center; }
+    .zone-inner.pos-tr { justify-content:flex-start; align-items:flex-end; text-align:right; }
+    .zone-inner.pos-ml { justify-content:center; align-items:flex-start; text-align:left; }
+    .zone-inner.pos-mc { justify-content:center; align-items:center; text-align:center; }
+    .zone-inner.pos-mr { justify-content:center; align-items:flex-end; text-align:right; }
+    .zone-inner.pos-bl { justify-content:flex-end; align-items:flex-start; text-align:left; }
+    .zone-inner.pos-bc { justify-content:flex-end; align-items:center; text-align:center; }
+    .zone-inner.pos-br { justify-content:flex-end; align-items:flex-end; text-align:right; }
+
     .modal-backdrop { position:fixed; inset:0; z-index:80; background:rgba(17,24,39,.38); display:flex; align-items:center; justify-content:center; padding:12px; }
     .modal-card { width:min(460px,100%); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
     .hide { display:none !important; }
@@ -326,7 +346,7 @@
   <div class="box bar topbar-sticky">
     <div class="brand">
       <span class="logo-nth" aria-hidden="true">NTH</span>
-      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v44-STUDIO-CLEAN-LOCK</span>
+      <b style="font-size:14px;letter-spacing:-.01em">NTH FACTORY</b> <span class="tag" style="background:var(--brand-soft);border-color:#bfdbfe;color:var(--brand);font-size:10.5px;">v45-EXCEL-DEL-9ALIGN</span>
       <div class="mode-switch" role="tablist">
         <button type="button" class="mode-btn active" data-mode="print">In lô tem</button>
         <button type="button" class="mode-btn" data-mode="edit">Dựng &amp; sửa tem</button>
@@ -501,11 +521,20 @@
                 <label>Loại khối<select id="zType"><option value="TEXT">Chữ / Biến</option><option value="TABLE">Bảng (Nhãn | Giá trị)</option><option value="IMAGE">Ảnh / Logo</option><option value="AUTO_INFO">Theo hồ sơ khách</option><option value="BARCODE">Barcode</option><option value="QR">QR</option></select></label>
                 <label id="zFontWrap">Cỡ chữ (pt)<input id="zFont" type="number" step="0.5" min="4" max="24" /></label>
               </div>
-              <div class="group">
-                <button type="button" class="align-btn" data-align="left">Trái</button>
-                <button type="button" class="align-btn" data-align="center">Giữa</button>
-                <button type="button" class="align-btn" data-align="right">Phải</button>
-                <label class="check" style="margin-left:auto"><input type="checkbox" id="zBorder" /> Viền</label>
+              <div class="bar">
+                <span class="insp-badge" id="inspModeBadge">Sửa chữ / khối</span>
+                <label class="check"><input type="checkbox" id="zBorder" /> Viền</label>
+              </div>
+              <div class="align-9grid" id="zoneAlign9">
+                <button type="button" data-pos9="top-left">Trên-Trái</button>
+                <button type="button" data-pos9="top-center">Trên-Giữa</button>
+                <button type="button" data-pos9="top-right">Trên-Phải</button>
+                <button type="button" data-pos9="middle-left">Giữa-Trái</button>
+                <button type="button" data-pos9="middle-center">Giữa-Giữa</button>
+                <button type="button" data-pos9="middle-right">Giữa-Phải</button>
+                <button type="button" data-pos9="bottom-left">Đáy-Trái</button>
+                <button type="button" data-pos9="bottom-center">Đáy-Giữa</button>
+                <button type="button" data-pos9="bottom-right">Đáy-Phải</button>
               </div>
               <div class="align-matrix">
                 <button type="button" data-snap-edge="align-left">Sát trái</button>
@@ -547,12 +576,16 @@
                   <button type="button" id="exBold"><b>B</b></button>
                   <button type="button" id="exHdr">Nền xám</button>
                   <button type="button" id="exClearCells">Xóa chữ</button>
-                  <button type="button" data-ex-align="left">Trái</button>
-                  <button type="button" data-ex-align="center">Giữa</button>
-                  <button type="button" data-ex-align="right">Phải</button>
-                  <button type="button" data-ex-valign="top">Trên</button>
-                  <button type="button" data-ex-valign="middle">Vừa</button>
-                  <button type="button" data-ex-valign="bottom">Đáy</button>
+                  <span class="insp-badge tbl">Sửa ô bảng</span>
+                  <button type="button" data-ex-pos9="top-left">↖</button>
+                  <button type="button" data-ex-pos9="top-center">↑</button>
+                  <button type="button" data-ex-pos9="top-right">↗</button>
+                  <button type="button" data-ex-pos9="middle-left">←</button>
+                  <button type="button" data-ex-pos9="middle-center">•</button>
+                  <button type="button" data-ex-pos9="middle-right">→</button>
+                  <button type="button" data-ex-pos9="bottom-left">↙</button>
+                  <button type="button" data-ex-pos9="bottom-center">↓</button>
+                  <button type="button" data-ex-pos9="bottom-right">↘</button>
                 </div>
                 <div class="excel-dim-bar">
                   <span class="meta">Cột <b id="exActiveColIdx">A</b> rộng%:</span>
@@ -673,7 +706,7 @@
 </div>
 
 <script>
-const LS_KEY = 'nth_qr_sheet_tpl_v44';
+const LS_KEY = 'nth_qr_sheet_tpl_v45';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzhi3RznNelImqIU6AoYbtkuSrq1MufkQmXCgKuU3CaOCnzbYUFNgv_d0IjK-v1VZ6Vtw/exec';
 const FONT_STACK = '"Be Vietnam Pro","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
 const BASE_FIELDS = [
@@ -818,7 +851,7 @@ function renderRefMini() {
 
 function loadDraftState() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v43') || 'null');
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('nth_qr_sheet_tpl_v44') || 'null');
     if (Array.isArray(s?.rows)) ROWS = s.rows.filter(r => normOrd(r.order_number));
     BE_CUSTOMERS = Array.isArray(s?.beCustomers) ? s.beCustomers : [];
     SELECTED = new Set((s?.selected || []).filter(k => ROWS.some(r => r.order_number === k)));
@@ -1339,7 +1372,9 @@ function renderPropsOnly() {
   const isCode = t==='QR'||t==='BARCODE', isAuto = t==='AUTO_INFO';
   $('zFontWrap').classList.toggle('hide', isCode); $('zTextWrap').classList.toggle('hide', isAuto || t==='TABLE');
   renderExcelEditor(z); $('inspFieldsBlock').classList.toggle('hide', isCode); $('zImageWrap').classList.toggle('hide', t!=='IMAGE');
-  document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('on', b.dataset.align===(z.align||'left')));
+  if ($('inspModeBadge')) { $('inspModeBadge').textContent = t === 'TABLE' ? 'Sửa bảng Excel' : 'Sửa chữ / khối'; $('inspModeBadge').className = 'insp-badge' + (t === 'TABLE' ? ' tbl' : ''); }
+  const cur9 = (z.valign || 'middle') + '-' + (z.align || 'left');
+  document.querySelectorAll('#zoneAlign9 button[data-pos9]').forEach(b => b.classList.toggle('on', b.dataset.pos9 === cur9));
   const activeSet = isAuto ? new Set(getActiveFieldKeys()) : new Set(parseZoneTokens(z.text).map(f=>f.key));
   $('zoneTokenList').innerHTML = Array.from(activeSet).map(k => `<span class="token-chip">${getFieldLabel(k)}<button type="button" data-rm-field="${k}">×</button></span>`).join('') || '<span class="meta">Chưa gán trường</span>';
   $('zoneFieldGrid').innerHTML = FIELD_META.map(f => `<button type="button" class="field-btn ${activeSet.has(f.key)?'on':''}" data-tgl-field="${f.key}">${getFieldLabel(f.key)}</button>`).join('');
@@ -1409,7 +1444,7 @@ function renderEditor() {
     else if (t==='IMAGE') preview = rawTxt?`<img src="${rawTxt}" alt="" style="width:100%;height:100%;object-fit:contain" />`:'<span class="meta">Ảnh</span>';
     else if (t==='TABLE') preview = renderTableHtml(z, sample, '9px');
     else preview = `<div style="font-size:10px;font-weight:600;text-align:${z.align||'left'};white-space:pre-line;line-height:1.2">${rawTxt}</div>`;
-    return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#111827;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
+    return `<div class="zone ${z.id===SEL_ZONE_ID?'sel':''} ${z.locked?'locked':''}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%;width:${z.w}%;height:${z.h}%;${z.border?'border-style:solid;border-color:#111827;':''}"><div class="zone-toolbar"><button type="button" data-zt="lock">${z.locked?'Mở':'Khóa'}</button><button type="button" data-zt="border">Viền</button><button type="button" class="danger" data-zt="del">Xóa</button></div><span class="zone-tag">${z.name}</span><div class="zone-inner pos-${((z.valign||'middle')[0])+((z.align||'left')[0])}">${preview}</div><div class="rz" data-rz="${z.id}"></div></div>`;
   }).join('');
   const traceHtml = (TRACE_DATA_URL && $('chkTraceShow')?.checked) ? `<img class="trace-overlay-img" src="${TRACE_DATA_URL}" style="opacity:${Number($('traceOpacity')?.value||38)/100}" alt="" />` : '';
   cv.innerHTML = traceHtml + gridHtml + manualGuidesHtml + zonesHtml + '<div class="guide-badge hide" id="guideBadge"></div>';
@@ -1503,10 +1538,33 @@ document.addEventListener('pointerdown', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (WORK_MODE !== 'edit' || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
+  if (WORK_MODE !== 'edit') return;
+  const active = document.activeElement;
+  const inExcelInput = Boolean(active?.matches?.('#exGridWrap input[data-er]'));
+  const inOtherForm = !inExcelInput && ['INPUT','TEXTAREA','SELECT'].includes(active?.tagName);
+  if (inOtherForm) return;
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); e.shiftKey ? redoTpl() : undoTpl(); return; }
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y') { e.preventDefault(); redoTpl(); return; }
-  const z = getSelectedZone(); if (!z || z.locked) return;
+  const z = getSelectedZone();
+  if (z && normalizeZoneType(z)==='TABLE' && (e.key==='Delete' || (e.key==='Backspace' && !inExcelInput))) {
+    const td = ensureTableData(z), rg = getExRange();
+    const hasMulti = rg.rMin !== rg.rMax || rg.cMin !== rg.cMax;
+    const anchorCell = td.cells[EX_ANCHOR.r]?.[EX_ANCHOR.c];
+    if (hasMulti || (anchorCell && !anchorCell.m && String(anchorCell.t || '') !== '')) {
+      e.preventDefault();
+      pushUndoSnapshot();
+      for (let i=rg.rMin; i<=rg.rMax; i++) for (let j=rg.cMin; j<=rg.cMax; j++) { const cell = td.cells[i]?.[j]; if (cell && !cell.m) cell.t = ''; }
+      if ($('exFormulaInput')) $('exFormulaInput').value = '';
+      TPL.rev = computeTplRevision(TPL); saveDraftState(); renderExcelEditor(z);
+      const zEl = $('canvas')?.querySelector(`.zone[data-id="${z.id}"] .zone-inner`);
+      if (zEl) {
+        const sample = getFilteredRows().find(r=>SELECTED.has(r.order_number)) || getFilteredRows()[0] || { order_number:'E252311-01', customer:'TDA', source_tab:'DATA TỔNG', date:'2026-12-28', qty:1 };
+        zEl.innerHTML = renderTableHtml(z, sample, '9px');
+      }
+      renderLabels(); renderRefMini(); return;
+    }
+  }
+  if (!z || z.locked) return;
   const step = e.shiftKey ? 5 : 1;
   if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault();
@@ -2068,6 +2126,19 @@ $('btnCleanLayout')?.addEventListener('click', () => {
   TPL.rev = computeTplRevision(TPL);
   saveDraftState(); renderEditor(); renderLabels(); renderRefMini();
   $('syncStatus').textContent = 'Đã giãn & khử chồng khối.';
+});
+
+
+document.querySelectorAll('#zoneAlign9 button[data-pos9]').forEach(btn => btn.onclick = () => {
+  const [va, ha] = btn.dataset.pos9.split('-');
+  updateSelectedZone(z => { z.valign = va; z.align = ha; }, { rebuildCanvas: true, rebuildLabels: true });
+});
+document.querySelectorAll('[data-ex-pos9]').forEach(btn => btn.onclick = () => {
+  const z = getSelectedZone(); if (!z || normalizeZoneType(z)!=='TABLE') return;
+  const [va, ha] = btn.dataset.exPos9.split('-');
+  pushUndoSnapshot(); const td = ensureTableData(z), rg = getExRange();
+  for (let i=rg.rMin;i<=rg.rMax;i++) for (let j=rg.cMin;j<=rg.cMax;j++) if (!td.cells[i][j].m) { td.cells[i][j].va = va; td.cells[i][j].a = ha; }
+  TPL.rev=computeTplRevision(TPL); saveDraftState(); renderEditor(); renderLabels();
 });
 
 loadDraftState(); render(); loadTemplatesFromSheet(); syncNow(true); resetPoll();
